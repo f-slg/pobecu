@@ -12,6 +12,8 @@
 #' @param anio Nombre de la columna de `datos` con el año, o un año fijo
 #'   (número) para toda la tabla. Por defecto se usa la columna `anio` si
 #'   existe. Acepta columnas numéricas, de texto o factor con años enteros.
+#' @param escenario Escenario de población, como en [poblacion()]:
+#'   `"oficial"` (por defecto) o uno de [pob_escenarios()].
 #' @param sexo,edad Desagregación de la población, como en [poblacion()]. Si
 #'   la usas, `datos` debe tener columnas `sexo` (`"hombre"`/`"mujer"`) y/o
 #'   `edad` con los mismos valores que devuelve [poblacion()].
@@ -29,8 +31,10 @@
 #'                          sexo = c("hombre", "mujer"), casos = c(10, 14))
 #' pob_unir(casos_sexo, nivel = "provincia", sexo = TRUE)
 pob_unir <- function(datos, nivel = c("canton", "provincia", "parroquia"),
-                     codigo = NULL, anio = NULL, sexo = FALSE, edad = NULL) {
+                     codigo = NULL, anio = NULL, sexo = FALSE, edad = NULL,
+                     escenario = "oficial") {
   nivel <- match.arg(nivel)
+  escenario <- .validar_escenario(escenario)
   if (!is.data.frame(datos)) stop("`datos` debe ser un data.frame.", call. = FALSE)
   if ("poblacion" %in% names(datos)) {
     stop("`datos` ya tiene una columna `poblacion`.", call. = FALSE)
@@ -66,7 +70,8 @@ pob_unir <- function(datos, nivel = c("canton", "provincia", "parroquia"),
          call. = FALSE)
   }
 
-  pob <- poblacion(nivel, anio = anios_validos, sexo = sexo, edad = edad)
+  pob <- poblacion(nivel, anio = anios_validos, sexo = sexo, edad = edad,
+                   escenario = escenario)
   cols <- .columnas_nivel(nivel)
   clave_pob <- paste(pob[[cols$codigo]], pob$anio,
                      if (sexo) pob$sexo, if (!is.null(edad)) as.character(pob$edad))
@@ -108,7 +113,7 @@ pob_unir <- function(datos, nivel = c("canton", "provincia", "parroquia"),
 #' @param por Base de la tasa: un número finito mayor que cero.
 #'   Por defecto 100 000 habitantes.
 #' @param ... Otros argumentos para [pob_unir()] (`codigo`, `anio`, `sexo`,
-#'   `edad`).
+#'   `edad`, `escenario`).
 #' @return `datos` con las columnas `poblacion` y `tasa`. Si la población
 #'   es cero, la tasa es `NA_real_` y se emite una advertencia. Los casos
 #'   deben ser numéricos, finitos y no negativos; se permiten valores `NA`

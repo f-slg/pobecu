@@ -24,7 +24,7 @@ defunciones, nacimientos, etc.).}
 Por defecto 100 000 habitantes.}
 
 \item{...}{Otros argumentos para \code{\link[=pob_unir]{pob_unir()}} (\code{codigo}, \code{anio}, \code{sexo},
-\code{edad}).}
+\code{edad}, \code{escenario}).}
 }
 \value{
 \code{datos} con las columnas \code{poblacion} y \code{tasa}. Si la población

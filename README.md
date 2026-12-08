@@ -31,6 +31,16 @@ cantonales proceden del **INEC, Revisión 2024, actualización con áreas
 de 2025**. Las cifras parroquiales son **estimaciones propias de
 pobecu**, no proyecciones oficiales del INEC.
 
+> **Novedad en pobecu 0.4.0: escenarios ajustados por la fecundidad
+> registrada.** Desde 2024 nacen en Ecuador entre un 12 % y un 14 %
+> menos niños de los que supone la proyección oficial. `poblacion()`,
+> `pob_unir()`, `pob_tasa()` y `pob_mapa()` aceptan ahora
+> `escenario = "fecundidad_central"` (o `"fecundidad_constante"`,
+> `"fecundidad_baja"`) para usar denominadores corregidos con los
+> nacimientos registrados por el INEC. Por defecto se siguen usando las
+> cifras oficiales. Comparación, método y limitaciones en la [sección
+> 14](#14-escenarios-ajustados-por-la-fecundidad-registrada).
+
 Este README se genera ejecutando
 [README.Rmd](https://github.com/f-slg/pobecu/blob/main/README.Rmd): las
 salidas `#>` son resultados reales de R y las figuras se producen con el
@@ -87,15 +97,15 @@ Para ver la cobertura disponible:
 
 ``` r
 pob_fuentes()
-#> pobecu 0.3.1 · datos datos-v0.1.0
+#> pobecu 0.4.0 · datos datos-v0.1.0
 #> Estimaciones hasta 2022 y proyecciones desde 2023, al 30 de junio de cada año.
-#> 
+#>
 #>      nivel   periodo      area        edad              tipo
 #>   nacional 1950-2050 2010-2035      0-100+           oficial
 #>  provincia 1990-2035 2010-2035      0-100+           oficial
 #>     canton 2010-2035 2010-2035      0-100+           oficial
 #>  parroquia 2010-2035        no 0-4 ... 85+ estimación pobecu
-#> 
+#>
 #> Fuentes:
 #> * INEC, Estimaciones y Proyecciones de Población, Revisión 2024 (actualización con áreas, 2025).
 #>   https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/
@@ -269,8 +279,6 @@ archivo de edades simples se descarga una vez y queda guardado en caché.
 
 ``` r
 poblacion("canton", anio = 2026, canton = "Loja", edad = c(0, 1, 5))
-#> Descargando datos por edad simple (2 MB) por única vez...
-#>   https://github.com/f-slg/pobecu/releases/download/datos-v0.1.0/pobecu_edad_simple.rds
 #>   dpa_canton canton dpa_provin provincia anio edad poblacion
 #> 1       1101   Loja         11      Loja 2026    0      3427
 #> 2       1101   Loja         11      Loja 2026  1-4     15224
@@ -561,8 +569,6 @@ corresponden a la misma división territorial.
 
 ``` r
 mapa <- pob_mapa("canton", anio = 2025, provincia = "Loja")
-#> Descargando capas geoecu (resolución baja) por única vez...
-#>   https://github.com/f-slg/geoecu/releases/download/datos-v0.3.0/geoecu_dpa_baja.gpkg
 detalle_mapa <- sf::st_drop_geometry(mapa)[,
   c("dpa_canton", "canton", "poblacion", "area_km2", "densidad")]
 detalle_mapa$area_km2 <- round(detalle_mapa$area_km2, 2)
@@ -742,15 +748,15 @@ amplía los ejemplos cartográficos.
 ``` r
 citation("pobecu")
 #> To cite package 'pobecu' in publications use:
-#> 
+#>
 #>   Salas Guerrero, R. F. (2026). pobecu: Population of Ecuador by Province, Canton
 #>   and Parish (Población del Ecuador por Provincia, Cantón y Parroquia). R package
-#>   version 0.3.1. https://doi.org/10.32614/CRAN.package.pobecu
-#> 
+#>   version 0.4.0. https://doi.org/10.32614/CRAN.package.pobecu
+#>
 #>   INEC (2024). Estimaciones y Proyecciones de Población del Ecuador, Revisión
 #>   2024. Quito: Instituto Nacional de Estadística y Censos.
 #>   https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/
-#> 
+#>
 #> To see these entries in BibTeX format, use 'print(<citation>, bibtex=TRUE)',
 #> 'toBibtex(.)', or set 'options(citation.bibtex.max=999)'.
 ```
@@ -772,7 +778,7 @@ En BibTeX:
             (Población del Ecuador por Provincia, Cantón y Parroquia)},
   author = {Ronald Fabricio {Salas Guerrero}},
   year   = {2026},
-  note   = {R package version 0.3.1},
+  note   = {R package version 0.4.0},
   doi    = {10.32614/CRAN.package.pobecu},
   url    = {https://CRAN.R-project.org/package=pobecu},
 }
@@ -828,10 +834,10 @@ modelo_territorial <- pob_ajustar(
 )
 #> Warning: 12 ajustes usan respaldo lineal; consulte $diagnosticos.
 table(modelo_territorial$diagnosticos$metodo)
-#> 
-#>           constante_degenerada                respaldo_lineal 
-#>                             82                             12 
-#> StructTS_sin_ruido_observacion       StructTS_tendencia_local 
+#>
+#>           constante_degenerada                respaldo_lineal
+#>                             82                             12
+#> StructTS_sin_ruido_observacion       StructTS_tendencia_local
 #>                            145                           2337
 
 escenarios <- pob_estimar(
@@ -1189,3 +1195,281 @@ Referencias del método:
   amortiguadas](https://otexts.com/fpp3/exponential-smoothing.html#sec-holt).
 - [INEC: metodología y cobertura de sus
   proyecciones](https://www.ecuadorencifras.gob.ec/documentos/web-inec/Poblacion_y_Demografia/Proyecciones_Poblacionales/censo_2022/revision_2024_areas/Boletin_tecnico_proy_rev2025_vfinal.pdf).
+
+## 14. Escenarios ajustados por la fecundidad registrada
+
+La proyección oficial del INEC (Revisión 2024) se construyó con el Censo
+2022 por el método de componentes: fecundidad, mortalidad y migración.
+Para los años posteriores al censo supone una **tasa global de
+fecundidad (TGF) cercana a 1,6 hijos por mujer**. Las Estadísticas de
+Nacidos Vivos del propio INEC muestran que la fecundidad cayó más
+rápido: la TGF calculada con los nacimientos registrados pasó de 1,97 en
+2019 a 1,71 en 2022 y a **1,41 en 2025**. En 2024 y 2025 se registraron
+entre un 12 % y un 14 % menos nacimientos de los que implica la
+proyección, una diferencia que supera el ruido del método (±5 % en
+2015–2019).
+
+pobecu ofrece tres escenarios que corrigen esa diferencia. **No
+reemplazan a las cifras oficiales**, que siguen siendo el valor por
+defecto: sirven para planificar con denominadores más cercanos a los
+nacimientos observados y para medir la sensibilidad de un indicador al
+supuesto de fecundidad.
+
+<figure>
+<img src="man/figures/README-escenarios-nacimientos.png"
+alt="Nacimientos registrados por el INEC, nacimientos implícitos en la proyección oficial y nacimientos de cada escenario de pobecu, 2013-2050" />
+<figcaption aria-hidden="true">Nacimientos registrados por el INEC,
+nacimientos implícitos en la proyección oficial y nacimientos de cada
+escenario de pobecu, 2013-2050</figcaption>
+</figure>
+
+### Escenarios disponibles
+
+``` r
+pob_escenarios()
+#>              escenario tgf_piso tgf_2025 tgf_2030 tgf_2035 tgf_2040 tgf_2050
+#> 1              oficial       NA     1.65     1.60     1.59     1.60     1.62
+#> 2 fecundidad_constante     1.41     1.41     1.41     1.41     1.41     1.41
+#> 3   fecundidad_central     1.20     1.41     1.31     1.25     1.23     1.21
+#> 4      fecundidad_baja     1.00     1.41     1.21     1.10     1.05     1.01
+```
+
+| Escenario | Supuesto de fecundidad desde 2026 |
+|----|----|
+| `"oficial"` (por defecto) | Proyección del INEC sin cambios (TGF implícita ≈ 1,6). |
+| `"fecundidad_constante"` | La TGF se mantiene en el nivel registrado de 2025 (1,41). |
+| `"fecundidad_central"` | La TGF converge a 1,20; recorre la mitad de la distancia cada 5 años. |
+| `"fecundidad_baja"` | La TGF converge a 1,00 con la misma velocidad. |
+
+Las TGF de la tabla están en la escala de los **nacimientos
+registrados**, que es la misma con la que se comparan los escenarios con
+la proyección oficial; no son exactamente la TGF publicada por el INEC.
+
+<figure>
+<img src="man/figures/README-escenarios-tgf.png"
+alt="Tasa global de fecundidad registrada, implícita en la proyección oficial y supuesta en cada escenario" />
+<figcaption aria-hidden="true">Tasa global de fecundidad registrada,
+implícita en la proyección oficial y supuesta en cada
+escenario</figcaption>
+</figure>
+
+### Proyección oficial frente a pobecu
+
+``` r
+escenarios <- c("oficial", "fecundidad_constante", "fecundidad_central",
+                "fecundidad_baja")
+comparacion <- do.call(rbind, lapply(escenarios, function(e) {
+  d <- poblacion("nacional", anio = 2015:2050, escenario = e)
+  d$escenario <- e
+  d
+}))
+#> Nota: los escenarios de fecundidad son una estimación de pobecu con los nacimientos registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios. (Este aviso se muestra una vez por sesión.)
+comparacion$escenario <- factor(
+  comparacion$escenario, levels = escenarios,
+  labels = c("Oficial INEC", "pobecu: fecundidad constante",
+             "pobecu: fecundidad central", "pobecu: fecundidad baja"))
+
+ggplot(comparacion, aes(anio, poblacion / 1e6, color = escenario,
+                        linetype = escenario)) +
+  geom_vline(xintercept = 2022.5, linetype = "dashed", color = "grey60") +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c("#153F57", "#5B8C5A", "#BA6518", "#8E2C2C")) +
+  scale_linetype_manual(values = c("solid", "longdash", "solid", "longdash")) +
+  annotate("text", x = 2022, y = 20.8, hjust = 1, size = 3.4, color = "grey35",
+           label = "Censo 2022:\nlas cohortes nacidas\ndesde 2023 se ajustan") +
+  labs(title = "Ecuador: proyección oficial frente a los escenarios de pobecu",
+       subtitle = "Población total al 30 de junio. Mortalidad y migración: las del INEC",
+       x = "Año", y = "Millones de habitantes", color = NULL, linetype = NULL,
+       caption = paste("Fuente: INEC, Revisión 2024 y Estadísticas de Nacidos Vivos",
+                       "1990-2025; escenarios de pobecu (no oficiales).")) +
+  guides(color = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2)) +
+  tema_pob
+```
+
+<div class="figure">
+
+<img src="man/figures/README-escenarios-nacional-1.png" alt="Población del Ecuador según la proyección oficial del INEC y los escenarios de pobecu ajustados por la fecundidad registrada." width="100%" />
+<p class="caption">
+
+Población del Ecuador según la proyección oficial del INEC y los
+escenarios de pobecu ajustados por la fecundidad registrada.
+</p>
+
+</div>
+
+``` r
+tabla <- reshape(
+  subset(comparacion, anio %in% c(2025, 2030, 2035, 2040, 2050)),
+  idvar = "anio", timevar = "escenario", direction = "wide")
+names(tabla) <- c("anio", "oficial", "constante", "central", "baja")
+tabla$dif_central_pct <- round((tabla$central / tabla$oficial - 1) * 100, 1)
+tabla
+#>    anio  oficial constante  central     baja dif_central_pct
+#> 11 2025 18103660  18042744 18042744 18042744            -0.3
+#> 16 2030 18815497  18591872 18545159 18501373            -1.4
+#> 21 2035 19515303  19146395 18991338 18845999            -2.7
+#> 26 2040 20159630  19645113 19352658 19078536            -4.0
+#> 36 2050 21141923  20278235 19690050 19141954            -6.9
+```
+
+En el escenario central, Ecuador tendría en 2035 unos **524 000
+habitantes menos** que en la proyección oficial (-2,7 %), y en 2050 unos
+1 452 000 menos (-6,9 %). Incluso si la fecundidad dejara de bajar hoy
+(escenario constante), la diferencia en 2035 sería de 369 000 personas.
+El total cambia poco porque solo se corrigen las cohortes nacidas desde
+2023; el efecto se concentra en la **población infantil**, que es la que
+se usa como denominador de coberturas de vacunación, control de niño
+sano, matrícula escolar o tasas de mortalidad en la niñez.
+
+### Población infantil por provincia
+
+``` r
+menores_oficial <- poblacion("provincia", anio = 2030, edad = c(0, 5))
+menores_central <- poblacion("provincia", anio = 2030, edad = c(0, 5),
+                             escenario = "fecundidad_central")
+menores <- subset(menores_oficial, edad == "0-4",
+                  select = c(dpa_provin, provincia, poblacion))
+menores$central <- menores_central$poblacion[
+  match(paste(menores$dpa_provin, "0-4"),
+        paste(menores_central$dpa_provin, menores_central$edad))]
+menores$dif_pct <- (menores$central / menores$poblacion - 1) * 100
+
+ggplot(menores, aes(dif_pct, reorder(provincia, dif_pct))) +
+  geom_col(fill = "#BA6518", width = 0.7) +
+  geom_vline(xintercept = 0, color = "grey30") +
+  geom_text(aes(label = sprintf("%.0f %%", dif_pct)), hjust = 1.15, size = 3.1,
+            color = "grey20") +
+  scale_x_continuous(expand = expansion(mult = c(0.12, 0.02))) +
+  labs(title = "Menores de 5 años en 2030: pobecu (central) frente al INEC",
+       subtitle = "Diferencia porcentual respecto a la proyección oficial",
+       x = "Diferencia (%)", y = NULL,
+       caption = "Las provincias usan su propio diferencial de nacimientos 2024-2025.") +
+  tema_pob
+```
+
+<div class="figure">
+
+<img src="man/figures/README-escenarios-provincias-1.png" alt="Diferencia de la población menor de 5 años en 2030 entre el escenario central de pobecu y la proyección oficial, por provincia." width="100%" />
+<p class="caption">
+
+Diferencia de la población menor de 5 años en 2030 entre el escenario
+central de pobecu y la proyección oficial, por provincia.
+</p>
+
+</div>
+
+``` r
+
+nacional_menores <- c(oficial = sum(menores$poblacion), central = sum(menores$central))
+nacional_menores
+#> oficial central
+#> 1273862 1064181
+```
+
+La caída de nacimientos es mayor en la Sierra: en Azuay, Cañar y Loja la
+diferencia supera el 25 %. En la Amazonía y Galápagos los nacimientos
+registrados son cercanos a los de la proyección y la corrección es
+pequeña.
+
+### Uso en tus análisis
+
+El argumento `escenario` funciona igual en todas las funciones que
+consultan población. Los cantones heredan el factor de su provincia y
+las parroquias el de su cantón, de modo que todos los niveles siguen
+sumando entre sí, también por sexo (salvo diferencias de redondeo).
+
+``` r
+# Denominador de una cobertura de vacunación en menores de 1 año (cantón Loja)
+poblacion("canton", anio = 2030, canton = "1101", edad = c(0, 1),
+          escenario = "fecundidad_central")
+#>   dpa_canton canton dpa_provin provincia anio edad poblacion
+#> 1       1101   Loja         11      Loja 2030    0      2447
+#> 2       1101   Loja         11      Loja 2030   1+    257244
+
+# Coberturas con numeradores ficticios: el mismo numerador da coberturas
+# distintas según el denominador
+vacunados <- data.frame(dpa_provin = c("01", "17"), anio = 2030, edad = "0",
+                        dosis = c(5200, 21000))
+oficial <- pob_tasa(vacunados, "dosis", nivel = "provincia", por = 100,
+                    edad = c(0, 1))
+central <- pob_tasa(vacunados, "dosis", nivel = "provincia", por = 100,
+                    edad = c(0, 1), escenario = "fecundidad_central")
+data.frame(dpa_provin = oficial$dpa_provin,
+           cobertura_oficial = round(oficial$tasa, 1),
+           cobertura_central = round(central$tasa, 1))
+#>   dpa_provin cobertura_oficial cobertura_central
+#> 1         01              43.1              66.3
+#> 2         17              62.5              79.9
+```
+
+Con un denominador menor, la misma cantidad de dosis da una cobertura
+mayor. Compara siempre con el escenario `"oficial"` y reporta ambos
+cuando la diferencia cambie las conclusiones.
+
+### Método
+
+1.  **Fecundidad observada.** Tasas específicas por edad simple de la
+    madre (12 a 49 años): nacimientos registrados por el INEC (serie
+    1.2.1, llevada a la cifra más completa de cada año) divididos para
+    las mujeres de la proyección oficial. Se excluyen 2020 y 2021 por la
+    pandemia de COVID-19.
+2.  **Nacimientos implícitos en la proyección oficial.** El INEC no
+    publica los nacimientos anuales de su proyección; se aproximan con
+    la población de 0 años,
+    $B_t \approx \tfrac{1}{2}\,[P_0(t) + P_0(t+1)] / k$, donde $k$ se
+    calibra con 2015–2019 y recoge sobrevivencia y corrección de
+    subregistro.
+3.  **Nacimientos del escenario.** En 2023–2025 son los registrados.
+    Desde 2026, $B_t = \mathrm{TGF}_t \sum_a s_a\,W_{a,t}$, con el
+    calendario $s_a$ de 2023–2025 y las mujeres $W_{a,t}$ de la
+    proyección; las nacidas desde 2023 ya están reducidas por el propio
+    escenario (eco de cohortes).
+4.  **Ajuste de cohortes.** Cada cohorte nacida desde 2023 se multiplica
+    por $r_t = B^{\text{escenario}}_t / B^{\text{INEC}}_t$ y conserva
+    ese factor al envejecer. Mortalidad y migración por edad son las de
+    la proyección oficial.
+5.  **Coherencia territorial.** Cada provincia aplica su diferencial de
+    nacimientos de 2024–2025 y se reescala para sumar el total nacional
+    por edad. Cantones y parroquias heredan el factor de su provincia o
+    cantón.
+
+**Mortalidad.** Se verificó siguiendo las cohortes de 65 y más años,
+donde la migración es pequeña: en 2022–2024 la proyección supone
+alrededor de un 8 % más defunciones que las registradas (unas 4 500 al
+año), y la mortalidad registrada de 15 a 39 años subió un 73 % respecto
+a 2015–2019. Ambos efectos van en sentido contrario y mueven la
+población menos de 0,1 % al año, frente a −2,7 % de la fecundidad hacia
+2035, por lo que la mortalidad del INEC se mantiene sin cambios.
+
+**Limitaciones.** Los pisos de TGF (1,20 y 1,00) son supuestos de
+escenario; las cifras de 2025 son provisionales y pueden subir con las
+inscripciones tardías; en provincias, cantones y parroquias el factor es
+igual para hombres y mujeres y para las áreas urbana y rural (el
+nacional por sexo es la suma de las provincias); los cantones no tienen
+un diferencial propio porque el INEC solo publica nacimientos cantonales
+por edad de la madre para el último año; y la migración es la de la
+proyección oficial. `pob_ajustar()` y `pob_estimar()` se entrenan
+siempre con las cifras oficiales.
+
+**Reproducibilidad.** Los scripts de
+[`validacion/estadisticas-vitales/`](https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales)
+descargan las estadísticas vitales del INEC, comparan nacimientos y
+defunciones registrados con la proyección, construyen los escenarios y
+verifican la mortalidad. `data-raw/10_escenarios_fecundidad.R` los
+ejecuta y guarda los factores que usa el paquete.
+
+**Declaración sugerida:** “Como análisis de sensibilidad se usaron los
+escenarios de fecundidad de pobecu, que corrigen las cohortes nacidas
+desde 2023 con los nacimientos registrados por el INEC (TGF registrada
+de 1,41 en 2025, convergente a 1,20 en el escenario central) y mantienen
+la mortalidad y la migración de la proyección oficial del INEC (Revisión
+2024). No son cifras oficiales.”
+
+Fuentes:
+
+- [INEC: Estadísticas de Nacidos Vivos y Defunciones Fetales,
+  2025](https://www.ecuadorencifras.gob.ec/nacidos-vivos-y-defunciones-fetales/).
+- [INEC: Estadísticas de Defunciones Generales,
+  2024](https://www.ecuadorencifras.gob.ec/defunciones-generales/).
+- [INEC: Estimaciones y Proyecciones de Población, Revisión
+  2024](https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/).

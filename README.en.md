@@ -214,6 +214,48 @@ escenarios <- pob_estimar(nivel = "todos", anio = 1900:2100, modelo = modelo,
 > The full model description, sensitivity analysis and temporal validation are
 > in the [Spanish README](README.md#13-reconstrucción-y-escenarios-de-población-19002100).
 
+## Fertility-adjusted scenarios (pobecu 0.4.0)
+
+INEC's official projection (Revision 2024) assumes a total fertility rate
+(TFR) close to 1.6 children per woman after the 2022 Census. INEC's own birth
+registration shows a faster decline: the TFR computed from registered births
+fell from 1.97 in 2019 to 1.41 in 2025, and 12-14% fewer births were
+registered in 2024-2025 than the projection implies. pobecu now offers three
+**non-official** scenarios that correct the cohorts born since 2023:
+
+| `escenario` | Fertility assumption from 2026 |
+|---|---|
+| `"oficial"` (default) | INEC projection, unchanged (implied TFR ≈ 1.6) |
+| `"fecundidad_constante"` | TFR stays at the 2025 registered level (1.41) |
+| `"fecundidad_central"` | TFR converges to 1.20 (half-life 5 years) |
+| `"fecundidad_baja"` | TFR converges to 1.00 |
+
+```r
+pob_escenarios()   # assumptions and method (?pob_escenarios)
+poblacion("nacional", anio = c(2030, 2035, 2050), escenario = "fecundidad_central")
+pob_tasa(datos, "casos", nivel = "provincia", escenario = "fecundidad_central")
+```
+
+Births by single age of the mother come from INEC's live birth statistics
+(2020-2021 excluded because of COVID-19); mortality and migration are INEC's.
+The national level covers 2023-2050 and the other levels 2023-2035; provinces
+use their own birth differential and are rescaled to the national total,
+cantons and parishes inherit it, so every level stays coherent. In the
+central scenario Ecuador would have about 524,000 fewer inhabitants in 2035
+(−2.7%) and 1.45 million fewer in 2050 (−6.9%) than in the official
+projection; the effect concentrates on children (−34% under-5s in Azuay in
+2030, −4% in Zamora Chinchipe).
+
+<img src="man/figures/README-escenarios-nacional-1.png" width="100%" alt="Population of Ecuador: INEC official projection versus pobecu fertility-adjusted scenarios, 2015-2050" />
+
+<img src="man/figures/README-escenarios-nacimientos.png" width="100%" alt="Registered births, births implied by the INEC projection and births in each pobecu scenario" />
+
+<img src="man/figures/README-escenarios-provincias-1.png" width="100%" alt="Difference in the under-5 population in 2030 between the central scenario and the official projection, by province" />
+
+> The full method, the mortality check (cohorts aged 65+) and the limitations
+> are in the [Spanish README](README.md#14-escenarios-ajustados-por-la-fecundidad-registrada);
+> the scripts are in `validacion/estadisticas-vitales/`.
+
 ## Glossary
 
 | Spanish | English |
@@ -237,7 +279,7 @@ escenarios <- pob_estimar(nivel = "todos", anio = 1900:2100, modelo = modelo,
 - Primary sources: [INEC population estimates and projections](https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/) and the [2022 Census population structure](https://www.censoecuador.gob.ec/wp-content/uploads/2024/04/01_2022_CPV_Estructura_poblacional.xlsx).
 - Cite with `citation("pobecu")` or the **Cite this repository** button:
   Salas Guerrero, R. F. (2026). *pobecu: Population of Ecuador by Province,
-  Canton and Parish*. R package version 0.3.1.
+  Canton and Parish*. R package version 0.4.0.
   <https://doi.org/10.32614/CRAN.package.pobecu>. When using parish data, state that they are
   pobecu estimates and also cite the INEC census and cantonal projections.
 

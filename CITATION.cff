@@ -7,14 +7,16 @@ abstract: >-
   National Institute of Statistics and Censuses (INEC), Revision 2024, by
   province, canton, sex, age and urban/rural area, identified by the codes of
   the political-administrative division (DPA), plus a parish-level estimate
-  consistent with the official cantonal projections and helpers to compute
-  rates and join population denominators to case tables.
+  consistent with the official cantonal projections, non-official scenarios
+  that adjust the cohorts born since 2023 to the births registered by INEC,
+  and helpers to compute rates and join population denominators to case
+  tables.
 authors:
   - family-names: "Salas Guerrero"
     given-names: "Ronald Fabricio"
     orcid: "https://orcid.org/0000-0001-5077-1522"
-version: "0.3.1"
-date-released: "2026-11-14"
+version: "0.4.0"
+date-released: "2026-12-08"
 doi: 10.32614/CRAN.package.pobecu
 license: MIT
 url: "https://f-slg.github.io/pobecu/"
@@ -35,3 +37,9 @@ references:
       - name: "Instituto Nacional de Estadística y Censos (INEC)"
     year: 2024
     url: "https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/"
+  - type: database
+    title: "Estadísticas de Nacidos Vivos y Defunciones Fetales"
+    authors:
+      - name: "Instituto Nacional de Estadística y Censos (INEC)"
+    year: 2026
+    url: "https://www.ecuadorencifras.gob.ec/nacidos-vivos-y-defunciones-fetales/"
