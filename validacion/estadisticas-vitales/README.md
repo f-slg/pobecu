@@ -129,6 +129,8 @@ intervalo del 80 % de la TGF de Ecuador cambian 0,02 hijos por mujer o menos.
 | pobecu: central | 1,31 | 1,25 | 1,23 | 1,21 |
 | pobecu: baja | 1,21 | 1,10 | 1,05 | 1,01 |
 
+![TGF de Ecuador: registrada, proyección del INEC, WPP 2024, variantes de pobecu y bayesTFR con intervalos de 80 % y 95 %](resultados/bayestfr_tgf.png)
+
 **Nacimientos y población nacional** (mediana e intervalo del 80 %):
 
 | | 2030 | 2035 | 2050 |
@@ -138,6 +140,8 @@ intervalo del 80 % de la TGF de Ecuador cambian 0,02 hijos por mujer o menos.
 | Población, bayesTFR | 18 558 242 (18 467 218-18 636 231) | 19 051 885 (18 773 757-19 272 524) | 19 939 679 (19 009 703-20 740 628) |
 | Población, INEC | 18 815 497 | 19 515 303 | 21 141 923 |
 | Población, pobecu central | 18 545 159 | 18 991 338 | 19 690 050 |
+
+![Diferencia de población frente a la proyección del INEC: variantes de pobecu y bayesTFR con intervalos de 80 % y 95 %](resultados/bayestfr_poblacion.png)
 
 **Interpretación.**
 
