@@ -40,7 +40,7 @@
 #' Las cifras parroquiales son **estimaciones propias de pobecu**, no proyecciones
 #' oficiales del INEC.
 #'
-#' > **Novedad en la versión de desarrollo: escenarios ajustados por la fecundidad
+#' > **Novedad en pobecu 0.4.0: escenarios ajustados por la fecundidad
 #' > registrada.** Desde 2024 nacen en Ecuador entre un 12 % y un 14 % menos niños
 #' > de los que supone la proyección oficial. `poblacion()`, `pob_unir()`,
 #' > `pob_tasa()` y `pob_mapa()` aceptan ahora `escenario = "fecundidad_central"`
@@ -515,7 +515,7 @@ citation("pobecu")
 #'             (Población del Ecuador por Provincia, Cantón y Parroquia)},
 #'   author = {Ronald Fabricio {Salas Guerrero}},
 #'   year   = {2026},
-#'   note   = {R package version 0.3.1},
+#'   note   = {R package version 0.4.0},
 #'   doi    = {10.32614/CRAN.package.pobecu},
 #'   url    = {https://CRAN.R-project.org/package=pobecu},
 #' }

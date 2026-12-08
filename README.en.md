@@ -214,7 +214,7 @@ escenarios <- pob_estimar(nivel = "todos", anio = 1900:2100, modelo = modelo,
 > The full model description, sensitivity analysis and temporal validation are
 > in the [Spanish README](README.md#13-reconstrucción-y-escenarios-de-población-19002100).
 
-## Fertility-adjusted scenarios (development version)
+## Fertility-adjusted scenarios (pobecu 0.4.0)
 
 INEC's official projection (Revision 2024) assumes a total fertility rate
 (TFR) close to 1.6 children per woman after the 2022 Census. INEC's own birth
@@ -279,7 +279,7 @@ projection; the effect concentrates on children (−34% under-5s in Azuay in
 - Primary sources: [INEC population estimates and projections](https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/) and the [2022 Census population structure](https://www.censoecuador.gob.ec/wp-content/uploads/2024/04/01_2022_CPV_Estructura_poblacional.xlsx).
 - Cite with `citation("pobecu")` or the **Cite this repository** button:
   Salas Guerrero, R. F. (2026). *pobecu: Population of Ecuador by Province,
-  Canton and Parish*. R package version 0.3.1.
+  Canton and Parish*. R package version 0.4.0.
   <https://doi.org/10.32614/CRAN.package.pobecu>. When using parish data, state that they are
   pobecu estimates and also cite the INEC census and cantonal projections.
 

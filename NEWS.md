@@ -1,4 +1,4 @@
-# pobecu (development version)
+# pobecu 0.4.0
 
 * Nuevos escenarios ajustados por la fecundidad registrada: `poblacion()`,
   `pob_unir()`, `pob_tasa()` y `pob_mapa()` aceptan `escenario =

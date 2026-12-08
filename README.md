@@ -31,10 +31,10 @@ cantonales proceden del **INEC, Revisión 2024, actualización con áreas
 de 2025**. Las cifras parroquiales son **estimaciones propias de
 pobecu**, no proyecciones oficiales del INEC.
 
-> **Novedad en la versión de desarrollo: escenarios ajustados por la
-> fecundidad registrada.** Desde 2024 nacen en Ecuador entre un 12 % y
-> un 14 % menos niños de los que supone la proyección oficial.
-> `poblacion()`, `pob_unir()`, `pob_tasa()` y `pob_mapa()` aceptan ahora
+> **Novedad en pobecu 0.4.0: escenarios ajustados por la fecundidad
+> registrada.** Desde 2024 nacen en Ecuador entre un 12 % y un 14 %
+> menos niños de los que supone la proyección oficial. `poblacion()`,
+> `pob_unir()`, `pob_tasa()` y `pob_mapa()` aceptan ahora
 > `escenario = "fecundidad_central"` (o `"fecundidad_constante"`,
 > `"fecundidad_baja"`) para usar denominadores corregidos con los
 > nacimientos registrados por el INEC. Por defecto se siguen usando las
@@ -97,7 +97,7 @@ Para ver la cobertura disponible:
 
 ``` r
 pob_fuentes()
-#> pobecu 0.3.1.9000 · datos datos-v0.1.0
+#> pobecu 0.4.0 · datos datos-v0.1.0
 #> Estimaciones hasta 2022 y proyecciones desde 2023, al 30 de junio de cada año.
 #>
 #>      nivel   periodo      area        edad              tipo
@@ -751,7 +751,7 @@ citation("pobecu")
 #>
 #>   Salas Guerrero, R. F. (2026). pobecu: Population of Ecuador by Province, Canton
 #>   and Parish (Población del Ecuador por Provincia, Cantón y Parroquia). R package
-#>   version 0.3.1.9000. https://doi.org/10.32614/CRAN.package.pobecu
+#>   version 0.4.0. https://doi.org/10.32614/CRAN.package.pobecu
 #>
 #>   INEC (2024). Estimaciones y Proyecciones de Población del Ecuador, Revisión
 #>   2024. Quito: Instituto Nacional de Estadística y Censos.
@@ -778,7 +778,7 @@ En BibTeX:
             (Población del Ecuador por Provincia, Cantón y Parroquia)},
   author = {Ronald Fabricio {Salas Guerrero}},
   year   = {2026},
-  note   = {R package version 0.3.1},
+  note   = {R package version 0.4.0},
   doi    = {10.32614/CRAN.package.pobecu},
   url    = {https://CRAN.R-project.org/package=pobecu},
 }
