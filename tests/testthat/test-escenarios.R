@@ -38,8 +38,25 @@ test_that("la población ajustada es menor y ordenada entre variantes", {
     poblacion("nacional", anio = 2035, escenario = e)$poblacion
   }, numeric(1)))
   expect_true(all(diff(tot) < 0))
-  # cifras de validacion/estadisticas-vitales/03_fecundidad.R
-  expect_equal(unname(tot["fecundidad_central"]), 18991338, tolerance = 1e-6)
+})
+
+test_that("los totales coinciden con la validación que generó los factores", {
+  # data-raw/10_escenarios_fecundidad.R guarda los totales de
+  # validacion/estadisticas-vitales/03_fecundidad.R junto con los factores
+  control <- attr(.esc_supuestos, "control")
+  expect_true(all(esc %in% control$escenario))
+  suppressMessages({
+    for (e in esc) {
+      cn <- control[control$escenario == e & control$nivel == "nacional", ]
+      n <- poblacion("nacional", anio = cn$anio, escenario = e)
+      expect_lte(max(abs(n$poblacion - cn$poblacion[match(n$anio, cn$anio)])), 1)
+      cp <- control[control$escenario == e & control$nivel == "provincia", ]
+      p <- poblacion("provincia", anio = unique(cp$anio), escenario = e)
+      i <- match(paste(p$dpa_provin, p$anio), paste(cp$codigo, cp$anio))
+      expect_false(anyNA(i))
+      expect_lte(max(abs(p$poblacion - cp$poblacion[i])), 1)
+    }
+  })
 })
 
 test_that("provincias, cantones y parroquias suman al nivel superior", {
@@ -58,6 +75,36 @@ test_that("provincias, cantones y parroquias suman al nivel superior", {
       expect_equal(sum(par$poblacion), cue, tolerance = 1e-3)
     }
   })
+})
+
+test_that("por sexo, las provincias suman al total nacional", {
+  suppressMessages({
+    for (e in esc) {
+      nac <- poblacion("nacional", anio = c(2025, 2030, 2035), sexo = TRUE, escenario = e)
+      prov <- poblacion("provincia", anio = c(2025, 2030, 2035), sexo = TRUE,
+                        escenario = e)
+      s <- aggregate(poblacion ~ anio + sexo, prov, sum)
+      i <- match(paste(nac$anio, nac$sexo), paste(s$anio, s$sexo))
+      # solo diferencias de redondeo: a lo sumo media persona por provincia
+      expect_lte(max(abs(s$poblacion[i] - nac$poblacion)), 24 / 2 + 1)
+      can <- poblacion("canton", anio = 2030, sexo = TRUE, provincia = "Azuay",
+                       escenario = e)
+      pa <- prov[prov$anio == 2030 & prov$dpa_provin == "01", ]
+      sc <- aggregate(poblacion ~ sexo, can, sum)
+      expect_lte(max(abs(sc$poblacion - pa$poblacion[match(sc$sexo, pa$sexo)])),
+                 nrow(can) / 4 + 1)
+    }
+  })
+})
+
+test_that("una unidad sin factores da un error en lugar de cifras mezcladas", {
+  d <- data.frame(codigo = c("0101", "9999"), anio = 2030L, sexo = "hombre",
+                  edad_inicio = 0L, poblacion = c(10, 10))
+  expect_error(.aplicar_escenario(d, "canton", "fecundidad_central", "quinquenal"),
+               "9999")
+  # fuera del periodo ajustado no hay nada que comprobar
+  d$anio <- 2020L
+  expect_identical(.aplicar_escenario(d, "canton", "fecundidad_central", "quinquenal"), d)
 })
 
 test_that("pob_unir y pob_tasa pasan el escenario", {
@@ -82,6 +129,8 @@ test_that("escenario inválido da un error claro", {
 
 test_that("el aviso de cifras no oficiales sale una vez por sesión", {
   .pobecu_env$aviso_escenario <- NULL
+  # una consulta que no cambia nada no gasta el aviso
+  expect_silent(poblacion("nacional", anio = 2015:2022, escenario = "fecundidad_baja"))
   expect_message(poblacion("nacional", anio = 2030, escenario = "fecundidad_baja"),
                  "no son cifras oficiales")
   expect_silent(poblacion("nacional", anio = 2030, escenario = "fecundidad_baja"))

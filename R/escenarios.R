@@ -30,8 +30,11 @@
 #' Niveles: el nacional cubre 2023-2050; las provincias usan su propio
 #' diferencial de nacimientos (promedio 2024-2025) y se reescalan para sumar
 #' el total nacional por edad; los cantones heredan el factor de su provincia
-#' y las parroquias el de su cantón, por grupo de edad. El factor es el mismo
-#' para hombres y mujeres y para las áreas urbana y rural.
+#' y las parroquias el de su cantón, por sexo y grupo de edad. En provincias,
+#' cantones y parroquias el factor es el mismo para hombres y mujeres y para
+#' las áreas urbana y rural; el nacional por sexo de 2023-2035 es la suma de
+#' las provincias. Así, todos los niveles suman entre sí, también por sexo
+#' (salvo diferencias de redondeo).
 #'
 #' Estos escenarios **no son cifras oficiales**. Los pisos de TGF son
 #' supuestos de pobecu y 2025 son cifras provisionales del INEC. Los modelos
@@ -58,6 +61,7 @@
 pob_escenarios <- function() {
   res <- .esc_supuestos
   attr(res, "parametros") <- NULL
+  attr(res, "control") <- NULL
   res$tgf_piso <- round(res$tgf_piso, 2)
   res
 }
@@ -76,23 +80,32 @@ pob_escenarios <- function() {
 }
 
 # Multiplica `poblacion` por el factor del escenario. `d` es una tabla interna
-# de poblacion() (codigo, anio, edad_inicio y, en edades simples, edad).
+# de poblacion() (codigo, anio, sexo y edad_inicio, que en edades simples es la
+# edad). Las claves sin factor son cohortes no corregidas (factor 1); una unidad
+# del periodo ajustado sin ningun factor indica tablas desactualizadas.
 .aplicar_escenario <- function(d, nivel, escenario, fuente) {
   if (escenario == "oficial" || !nrow(d)) return(d)
-  if (fuente == "simple") {
-    f <- .esc_simple[.esc_simple$escenario == escenario &
-                       .esc_simple$nivel == nivel, , drop = FALSE]
-    clave_f <- paste(f$codigo, f$anio, f$edad)
-    clave_d <- paste(d$codigo, d$anio, d$edad_inicio)
-  } else {
-    nivel_f <- if (nivel == "parroquia") "canton" else nivel
-    f <- .esc_quinquenal[.esc_quinquenal$escenario == escenario &
-                           .esc_quinquenal$nivel == nivel_f, , drop = FALSE]
-    codigo <- if (nivel == "parroquia") substr(d$codigo, 1, 4) else d$codigo
-    clave_f <- paste(f$codigo, f$anio, f$edad_inicio)
-    clave_d <- paste(codigo, d$anio, d$edad_inicio)
+  simple <- fuente == "simple"
+  tabla <- if (simple) .esc_simple else .esc_quinquenal
+  nivel_f <- if (nivel == "parroquia") "canton" else nivel
+  f <- tabla[tabla$escenario == escenario & tabla$nivel == nivel_f, , drop = FALSE]
+  codigo <- if (nivel == "parroquia") substr(d$codigo, 1, 4) else as.character(d$codigo)
+
+  en_periodo <- d$anio %in% f$anio
+  faltan <- setdiff(unique(codigo[en_periodo]), f$codigo)
+  if (length(faltan)) {
+    stop("No hay factores del escenario \"", escenario, "\" para ",
+         length(faltan), " unidad(es) del nivel ", nivel_f, ": ",
+         paste(utils::head(faltan, 5), collapse = ", "),
+         if (length(faltan) > 5) ", ...", ". Las tablas de escenarios no ",
+         "corresponden a los datos de poblaci\u00f3n.", call. = FALSE)
   }
+
+  edad_f <- if (simple) f$edad else f$edad_inicio
+  clave_f <- paste(f$codigo, f$anio, f$sexo, edad_f)
+  clave_d <- paste(codigo, d$anio, as.character(d$sexo), d$edad_inicio)
   factor <- f$factor[match(clave_d, clave_f)]
+  if (all(is.na(factor))) return(d)
   factor[is.na(factor)] <- 1
   d$poblacion <- as.numeric(d$poblacion) * factor
   .aviso_escenario()

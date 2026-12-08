@@ -46,8 +46,11 @@ nacidas hasta 2022 y todos los años hasta 2022 no cambian.
 Niveles: el nacional cubre 2023-2050; las provincias usan su propio
 diferencial de nacimientos (promedio 2024-2025) y se reescalan para sumar
 el total nacional por edad; los cantones heredan el factor de su provincia
-y las parroquias el de su cantón, por grupo de edad. El factor es el mismo
-para hombres y mujeres y para las áreas urbana y rural.
+y las parroquias el de su cantón, por sexo y grupo de edad. En provincias,
+cantones y parroquias el factor es el mismo para hombres y mujeres y para
+las áreas urbana y rural; el nacional por sexo de 2023-2035 es la suma de
+las provincias. Así, todos los niveles suman entre sí, también por sexo
+(salvo diferencias de redondeo).
 
 Estos escenarios \strong{no son cifras oficiales}. Los pisos de TGF son
 supuestos de pobecu y 2025 son cifras provisionales del INEC. Los modelos

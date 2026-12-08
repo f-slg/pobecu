@@ -1376,7 +1376,7 @@ pequeña.
 El argumento `escenario` funciona igual en todas las funciones que
 consultan población. Los cantones heredan el factor de su provincia y
 las parroquias el de su cantón, de modo que todos los niveles siguen
-sumando entre sí.
+sumando entre sí, también por sexo (salvo diferencias de redondeo).
 
 ``` r
 # Denominador de una cobertura de vacunación en menores de 1 año (cantón Loja)
@@ -1443,12 +1443,13 @@ población menos de 0,1 % al año, frente a −2,7 % de la fecundidad hacia
 
 **Limitaciones.** Los pisos de TGF (1,20 y 1,00) son supuestos de
 escenario; las cifras de 2025 son provisionales y pueden subir con las
-inscripciones tardías; el factor es igual para hombres y mujeres y para
-las áreas urbana y rural; los cantones no tienen un diferencial propio
-porque el INEC solo publica nacimientos cantonales por edad de la madre
-para el último año; y la migración es la de la proyección oficial.
-`pob_ajustar()` y `pob_estimar()` se entrenan siempre con las cifras
-oficiales.
+inscripciones tardías; en provincias, cantones y parroquias el factor es
+igual para hombres y mujeres y para las áreas urbana y rural (el
+nacional por sexo es la suma de las provincias); los cantones no tienen
+un diferencial propio porque el INEC solo publica nacimientos cantonales
+por edad de la madre para el último año; y la migración es la de la
+proyección oficial. `pob_ajustar()` y `pob_estimar()` se entrenan
+siempre con las cifras oficiales.
 
 **Reproducibilidad.** Los scripts de
 [`validacion/estadisticas-vitales/`](https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales)

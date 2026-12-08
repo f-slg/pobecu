@@ -2,58 +2,98 @@
 # pobecu · Paso 10: escenarios ajustados por fecundidad registrada
 #
 # Genera R/sysdata.rda con los factores que usa `poblacion(escenario = ...)`:
-#   .esc_simple     factor por escenario, nivel, código, año y edad simple
-#   .esc_quinquenal factor por grupo quinquenal (promedio ponderado por la
-#                   población INEC de cada edad simple)
-#   .esc_supuestos  TGF observada, implícita en el INEC y de cada variante
+#   .esc_simple     factor por escenario, nivel, código, año, sexo y edad simple
+#   .esc_quinquenal factor por grupo quinquenal y sexo (promedio ponderado por
+#                   la población INEC de cada edad simple y sexo)
+#   .esc_supuestos  TGF observada, implícita en el INEC y de cada variante;
+#                   atributo "control" con totales de la validación (pruebas)
 #
 # Los factores se calculan en validacion/estadisticas-vitales/ (scripts 01 y
-# 03), que descargan las estadísticas vitales del INEC. Este paso los ejecuta
-# y compacta. Solo se guardan las cohortes corregidas (factor distinto de 1).
+# 03), que descargan las estadísticas vitales del INEC. Ese cálculo da un
+# factor por unidad, año y edad, igual para ambos sexos. Aquí:
+#   - provincias y cantones conservan ese factor para hombres y mujeres;
+#   - el nacional por sexo de 2023-2035 es la suma de las provincias, para que
+#     también por sexo las provincias sumen al país (el total por edad no
+#     cambia); desde 2036 no hay provincias y se conserva el factor común;
+#   - los factores quinquenales se ponderan con la población de cada sexo.
+# Solo se guardan los factores distintos de 1.
 #
 # Uso: Rscript data-raw/10_escenarios_fecundidad.R
 # -----------------------------------------------------------------------------
 dir_val <- "validacion/estadisticas-vitales"
 for (s in c("01_registros_vs_proyeccion.R", "03_fecundidad.R")) {
   message("Ejecutando ", s)
-  status <- system2("Rscript", file.path(dir_val, s), stdout = FALSE)
-  if (status != 0) stop("Falló ", s)
+  if (system2("Rscript", file.path(dir_val, s), stdout = FALSE) != 0) stop("Falló ", s)
 }
 x <- readRDS(file.path(dir_val, "resultados", "fecundidad_factores.rds"))
-f <- x$factores
+f <- as.data.frame(x$factores[, c("escenario", "nivel", "codigo", "anio", "edad", "factor")])
+f$codigo <- as.character(f$codigo)
 
-# --- Edad simple ----------------------------------------------------------------
-esc_simple <- f[abs(f$factor - 1) > 1e-12,
-                c("escenario", "nivel", "codigo", "anio", "edad", "factor")]
-
-# --- Grupos quinquenales ----------------------------------------------------------
-f$edad_inicio <- 5L * (f$edad %/% 5L)
-clave <- interaction(f$escenario, f$nivel, f$codigo, f$anio, f$edad_inicio, drop = TRUE)
-num <- tapply(f$pob_inec * f$factor, clave, sum)
-den <- tapply(f$pob_inec, clave, sum)
-primera <- f[!duplicated(clave), c("escenario", "nivel", "codigo", "anio", "edad_inicio")]
-primera$factor <- as.numeric(num[as.character(clave[!duplicated(clave)])] /
-                               den[as.character(clave[!duplicated(clave)])])
-# Un grupo incompleto (cohortes de 1-4 años no corregidas) también se pondera:
-# las edades sin corrección tienen factor 1 y no están en `f`, así que se suman
+# --- Población INEC por sexo y edad simple (2023 y después, menores de 30) ------
+# Unos años traen "total" y otros solo "urbana" y "rural": se usa "total" si
+# existe y, si no, la suma.
 inec <- readRDS("data-raw/build/inec_edad_simple.rds")$datos
-inec <- inec[inec$nivel %in% c("nacional", "provincia", "canton") & inec$anio >= 2023 &
-               inec$edad < 30, ]
-tiene_total <- tapply(inec$area == "total", paste(inec$nivel, inec$codigo, inec$anio), any)
-usar <- ifelse(tiene_total[paste(inec$nivel, inec$codigo, inec$anio)],
-               inec$area == "total", inec$area %in% c("urbana", "rural"))
-inec <- inec[usar, ]
-inec$edad_inicio <- 5L * (inec$edad %/% 5L)
-pob_grupo <- aggregate(poblacion ~ nivel + codigo + anio + edad_inicio, inec, sum)
-primera$pob_grupo <- pob_grupo$poblacion[match(
-  paste(primera$nivel, primera$codigo, primera$anio, primera$edad_inicio),
-  paste(pob_grupo$nivel, pob_grupo$codigo, pob_grupo$anio, pob_grupo$edad_inicio))]
-stopifnot(!anyNA(primera$pob_grupo))
-den_parcial <- as.numeric(den[as.character(clave[!duplicated(clave)])])
-primera$factor <- (primera$factor * den_parcial + (primera$pob_grupo - den_parcial)) /
-  primera$pob_grupo
-esc_quinquenal <- primera[abs(primera$factor - 1) > 1e-12,
-                          c("escenario", "nivel", "codigo", "anio", "edad_inicio", "factor")]
+inec <- inec[inec$nivel %in% c("nacional", "provincia", "canton") &
+               inec$anio >= 2023 & inec$edad < 30, ]
+clave_u <- paste(inec$nivel, inec$codigo, inec$anio)
+tiene_total <- tapply(inec$area == "total", clave_u, any)[clave_u]
+inec <- inec[ifelse(tiene_total, inec$area == "total",
+                    inec$area %in% c("urbana", "rural")), ]
+pob <- aggregate(poblacion ~ nivel + codigo + anio + sexo + edad, inec, sum)
+pob$codigo <- as.character(pob$codigo)
+pob$sexo <- as.character(pob$sexo)
+
+# --- Factores por sexo y edad simple ---------------------------------------------
+fs <- merge(f, pob, by = c("nivel", "codigo", "anio", "edad"))
+stopifnot(nrow(fs) == 2 * nrow(f))
+fs$ajustada <- fs$factor * fs$poblacion
+total_previo <- aggregate(ajustada ~ escenario + anio + edad,
+                          fs[fs$nivel == "nacional", ], sum)
+
+prov <- fs[fs$nivel == "provincia", ]
+suma <- aggregate(cbind(ajustada, poblacion) ~ escenario + anio + edad + sexo, prov, sum)
+nac <- which(fs$nivel == "nacional" & fs$anio <= max(prov$anio))
+i <- match(paste(fs$escenario[nac], fs$anio[nac], fs$edad[nac], fs$sexo[nac]),
+           paste(suma$escenario, suma$anio, suma$edad, suma$sexo))
+stopifnot(!anyNA(i))
+message("Diferencia máxima entre la suma provincial y el nacional del INEC ",
+        "(personas, por sexo y edad): ", max(abs(suma$poblacion[i] - fs$poblacion[nac])))
+fs$factor[nac] <- suma$ajustada[i] / fs$poblacion[nac]
+fs$ajustada <- fs$factor * fs$poblacion
+
+# El total nacional por año y edad no cambia
+total_nuevo <- aggregate(ajustada ~ escenario + anio + edad, fs[fs$nivel == "nacional", ], sum)
+j <- match(paste(total_previo$escenario, total_previo$anio, total_previo$edad),
+           paste(total_nuevo$escenario, total_nuevo$anio, total_nuevo$edad))
+stopifnot(max(abs(total_nuevo$ajustada[j] - total_previo$ajustada)) < 1e-6)
+
+# --- Grupos quinquenales por sexo -------------------------------------------------
+# Las edades del grupo sin factor (cohortes no corregidas) cuentan con factor 1.
+fs$edad_inicio <- 5L * (fs$edad %/% 5L)
+pob$edad_inicio <- 5L * (pob$edad %/% 5L)
+num <- aggregate(cbind(ajustada, poblacion) ~ escenario + nivel + codigo + anio + sexo +
+                   edad_inicio, fs, sum)
+den <- aggregate(poblacion ~ nivel + codigo + anio + sexo + edad_inicio, pob, sum)
+names(den)[names(den) == "poblacion"] <- "pob_grupo"
+q <- merge(num, den, by = c("nivel", "codigo", "anio", "sexo", "edad_inicio"))
+stopifnot(nrow(q) == nrow(num), all(q$pob_grupo >= q$poblacion))
+q$factor <- (q$ajustada + (q$pob_grupo - q$poblacion)) / q$pob_grupo
+
+# --- Totales de control (para las pruebas del paquete) ----------------------------
+control <- do.call(rbind, lapply(c("constante", "central", "baja"), function(v) {
+  leer <- function(n) {
+    read.csv(file.path(dir_val, "resultados", sprintf("fecundidad_%s_%s.csv", v, n)),
+             colClasses = c(codigo = "character"))
+  }
+  n <- leer("nacional")
+  n <- n[n$anio %in% c(2025, 2030, 2035, 2040, 2050), ]
+  p <- leer("provincias")
+  p <- p[p$anio %in% c(2030, 2035), ]
+  data.frame(escenario = paste0("fecundidad_", v),
+             nivel = c(rep("nacional", nrow(n)), rep("provincia", nrow(p))),
+             codigo = c(n$codigo, p$codigo), anio = c(n$anio, p$anio),
+             poblacion = c(n$pob_ajustada, p$pob_ajustada), stringsAsFactors = FALSE)
+}))
 
 # --- Supuestos -------------------------------------------------------------------
 s <- x$supuestos
@@ -74,18 +114,21 @@ esc_supuestos <- data.frame(
   stringsAsFactors = FALSE
 )
 attr(esc_supuestos, "parametros") <- s$parametros
+attr(esc_supuestos, "control") <- control
 
 # --- Guardar -------------------------------------------------------------------
-for (v in c("escenario", "nivel", "codigo")) {
-  esc_simple[[v]] <- as.character(esc_simple[[v]])
-  esc_quinquenal[[v]] <- as.character(esc_quinquenal[[v]])
+ordenar <- function(d, edad) {
+  d <- d[abs(d$factor - 1) > 1e-12, c("escenario", "nivel", "codigo", "anio", "sexo",
+                                       edad, "factor")]
+  for (v in c("escenario", "nivel", "codigo", "sexo")) d[[v]] <- as.character(d[[v]])
+  d$anio <- as.integer(d$anio)
+  d[[edad]] <- as.integer(d[[edad]])
+  d <- d[do.call(order, unname(as.list(d[c("escenario", "nivel", "codigo", "anio", "sexo", edad)]))), ]
+  rownames(d) <- NULL
+  d
 }
-esc_simple$anio <- as.integer(esc_simple$anio)
-esc_simple$edad <- as.integer(esc_simple$edad)
-esc_quinquenal$anio <- as.integer(esc_quinquenal$anio)
-rownames(esc_simple) <- rownames(esc_quinquenal) <- NULL
-.esc_simple <- esc_simple
-.esc_quinquenal <- esc_quinquenal
+.esc_simple <- ordenar(fs, "edad")
+.esc_quinquenal <- ordenar(q, "edad_inicio")
 .esc_supuestos <- esc_supuestos
 save(.esc_simple, .esc_quinquenal, .esc_supuestos, file = "R/sysdata.rda",
      compress = "xz")
