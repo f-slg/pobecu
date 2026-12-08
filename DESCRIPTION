@@ -2,7 +2,7 @@ Package: pobecu
 Type: Package
 Title: Population of Ecuador by Province, Canton and Parish (Población del
     Ecuador por Provincia, Cantón y Parroquia)
-Version: 0.3.1
+Version: 0.3.1.9000
 Authors@R:
     person("Ronald Fabricio", "Salas Guerrero",
            email = "fabriciosalasguerrero@gmail.com",
@@ -28,7 +28,9 @@ Description: Provides the official population estimates and projections of
     boundaries of provinces, cantons and parishes. Documentation is in
     Spanish. Includes conditional territorial population scenarios for
     1900-2100 using structural time series, damped extrapolation and
-    hierarchical compositional allocation with Monte Carlo bands.
+    hierarchical compositional allocation with Monte Carlo bands, and
+    non-official scenarios that adjust the cohorts born since 2023 to the
+    births registered by INEC under three fertility assumptions.
 License: MIT + file LICENSE
 URL: https://f-slg.github.io/pobecu/, https://github.com/f-slg/pobecu
 BugReports: https://github.com/f-slg/pobecu/issues

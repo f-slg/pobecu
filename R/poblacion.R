@@ -40,6 +40,13 @@
 #'   se descargan la primera vez (ver [pobecu_datos_disponibles()]) y no
 #'   están disponibles para parroquias.
 #'
+#' @param escenario `"oficial"` (por defecto) para las cifras del INEC, o un
+#'   escenario de pobecu ajustado por la fecundidad registrada:
+#'   `"fecundidad_constante"`, `"fecundidad_central"` o `"fecundidad_baja"`.
+#'   Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
+#'   nacional y 2023-2035 en los demás). No son cifras oficiales; ver
+#'   [pob_escenarios()].
+#'
 #' @return Un `data.frame` con los códigos y nombres del nivel (`dpa_provin`,
 #'   `provincia`, `dpa_canton`, `canton`, `dpa_parroq`, `parroquia`, según
 #'   corresponda), `anio`, las columnas de desagregación pedidas (`sexo`,
@@ -66,13 +73,19 @@
 #' plot(nac$anio, nac$poblacion / 1e6, type = "l",
 #'      xlab = "Año", ylab = "Millones de habitantes")
 #'
+#' # Escenario ajustado por la fecundidad registrada (no oficial)
+#' poblacion("provincia", anio = 2035, provincia = "Azuay", edad = c(0, 5, 15),
+#'           escenario = "fecundidad_central")
+#'
 #' @examplesIf pobecu_datos_disponibles()
 #' # Edades simples (se descargan la primera vez)
 #' poblacion("provincia", anio = 2025, provincia = "Pichincha", edad = "simple")
 poblacion <- function(nivel = c("canton", "provincia", "parroquia", "nacional"),
                       anio = NULL, provincia = NULL, canton = NULL,
-                      sexo = FALSE, area = FALSE, edad = NULL) {
+                      sexo = FALSE, area = FALSE, edad = NULL,
+                      escenario = "oficial") {
   nivel <- match.arg(nivel)
+  escenario <- .validar_escenario(escenario)
   anio <- .validar_anio(anio, nivel)
   .validar_logico(sexo, "sexo")
   .validar_logico(area, "area")
@@ -105,6 +118,7 @@ poblacion <- function(nivel = c("canton", "provincia", "parroquia", "nacional"),
   d <- d[d$anio %in% anio, , drop = FALSE]
   if (!is.null(cod_prov)) d <- d[substr(d$codigo, 1, 2) %in% cod_prov, , drop = FALSE]
   if (!is.null(cod_cant)) d <- d[substr(d$codigo, 1, 4) %in% cod_cant, , drop = FALSE]
+  d <- .aplicar_escenario(d, nivel, escenario, modo$fuente)
 
   # Edad
   if (!is.null(modo$cortes)) {

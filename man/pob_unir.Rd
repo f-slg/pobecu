@@ -10,7 +10,8 @@ pob_unir(
   codigo = NULL,
   anio = NULL,
   sexo = FALSE,
-  edad = NULL
+  edad = NULL,
+  escenario = "oficial"
 )
 }
 \arguments{
@@ -28,6 +29,9 @@ existe. Acepta columnas numéricas, de texto o factor con años enteros.}
 \item{sexo, edad}{Desagregación de la población, como en \code{\link[=poblacion]{poblacion()}}. Si
 la usas, \code{datos} debe tener columnas \code{sexo} (\code{"hombre"}/\code{"mujer"}) y/o
 \code{edad} con los mismos valores que devuelve \code{\link[=poblacion]{poblacion()}}.}
+
+\item{escenario}{Escenario de población, como en \code{\link[=poblacion]{poblacion()}}:
+\code{"oficial"} (por defecto) o uno de \code{\link[=pob_escenarios]{pob_escenarios()}}.}
 }
 \value{
 \code{datos} con una columna adicional \code{poblacion}. Las filas sin

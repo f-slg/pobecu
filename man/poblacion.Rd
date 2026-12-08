@@ -11,7 +11,8 @@ poblacion(
   canton = NULL,
   sexo = FALSE,
   area = FALSE,
-  edad = NULL
+  edad = NULL,
+  escenario = "oficial"
 )
 }
 \arguments{
@@ -51,6 +52,13 @@ Los grupos quinquenales (y los cortes múltiplos de 5) vienen dentro del
 paquete. Las edades simples, las etapas y los demás cortes usan datos que
 se descargan la primera vez (ver \code{\link[=pobecu_datos_disponibles]{pobecu_datos_disponibles()}}) y no
 están disponibles para parroquias.}
+
+\item{escenario}{\code{"oficial"} (por defecto) para las cifras del INEC, o un
+escenario de pobecu ajustado por la fecundidad registrada:
+\code{"fecundidad_constante"}, \code{"fecundidad_central"} o \code{"fecundidad_baja"}.
+Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
+nacional y 2023-2035 en los demás). No son cifras oficiales; ver
+\code{\link[=pob_escenarios]{pob_escenarios()}}.}
 }
 \value{
 Un \code{data.frame} con los códigos y nombres del nivel (\code{dpa_provin},
@@ -89,6 +97,10 @@ poblacion("parroquia", anio = 2030, canton = "Puyango", edad = "quinquenal")
 nac <- poblacion("nacional")
 plot(nac$anio, nac$poblacion / 1e6, type = "l",
      xlab = "Año", ylab = "Millones de habitantes")
+
+# Escenario ajustado por la fecundidad registrada (no oficial)
+poblacion("provincia", anio = 2035, provincia = "Azuay", edad = c(0, 5, 15),
+          escenario = "fecundidad_central")
 
 \dontshow{if (pobecu_datos_disponibles()) withAutoprint(\{ # examplesIf}
 # Edades simples (se descargan la primera vez)

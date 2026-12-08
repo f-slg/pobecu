@@ -14,3 +14,7 @@ data-raw/insumos/
 *.xlsx
 guia-pobecu.html
 README.html
+
+# Resultados pesados de la validación de estadísticas vitales
+validacion/estadisticas-vitales/resultados/*.gz
+validacion/estadisticas-vitales/resultados/*.rds

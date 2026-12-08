@@ -13,7 +13,8 @@ pob_mapa(
   area = FALSE,
   edad = NULL,
   resolucion = c("baja", "alta"),
-  crs = 4326
+  crs = 4326,
+  escenario = "oficial"
 )
 }
 \arguments{
@@ -54,6 +55,13 @@ están disponibles para parroquias.}
 
 \item{resolucion, crs}{Resolución y sistema de coordenadas de la capa, como
 en \code{geoecu::read_cantones()}.}
+
+\item{escenario}{\code{"oficial"} (por defecto) para las cifras del INEC, o un
+escenario de pobecu ajustado por la fecundidad registrada:
+\code{"fecundidad_constante"}, \code{"fecundidad_central"} o \code{"fecundidad_baja"}.
+Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
+nacional y 2023-2035 en los demás). No son cifras oficiales; ver
+\code{\link[=pob_escenarios]{pob_escenarios()}}.}
 }
 \value{
 Un objeto \code{sf} con las columnas de \code{\link[=agrupar_unidades]{agrupar_unidades()}}, las de
