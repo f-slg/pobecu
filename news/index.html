@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,10 @@
       <small>Source: <a href="https://github.com/f-slg/pobecu/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="pobecu-development-version">pobecu (development version)<a class="anchor" aria-label="anchor" href="#pobecu-development-version"></a></h2>
+<ul><li>Nueva prueba en <code>validacion/estadisticas-vitales/</code> (<code>05_bayestfr_simulacion.R</code> y <code>06_bayestfr_comparacion.R</code>): proyección probabilística de la TGF con bayesTFR, el modelo de la ONU, alimentado con la TGF registrada de Ecuador. No cambia el paquete; la hoja de ruta para incorporarlo está en el issue <a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">#21</a>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="pobecu-040">pobecu 0.4.0<a class="anchor" aria-label="anchor" href="#pobecu-040"></a></h2>
 <ul><li>Nuevos escenarios ajustados por la fecundidad registrada: <code><a href="../reference/poblacion.html">poblacion()</a></code>, <code><a href="../reference/pob_unir.html">pob_unir()</a></code>, <code><a href="../reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="../reference/pob_mapa.html">pob_mapa()</a></code> aceptan <code>escenario = "fecundidad_constante"</code>, <code>"fecundidad_central"</code> o <code>"fecundidad_baja"</code> (por defecto, <code>"oficial"</code>). Corrigen las cohortes nacidas desde 2023 con los nacimientos registrados por el INEC (TGF de 1,41 en 2025, frente a cerca de 1,6 en la proyección oficial) y, desde 2026, con tres supuestos de fecundidad. Mortalidad y migración son las del INEC. Cubren 2023-2050 en el nivel nacional y 2023-2035 en provincias, cantones y parroquias, y todos los niveles suman entre sí. No son cifras oficiales; un aviso lo recuerda una vez por sesión.</li>
