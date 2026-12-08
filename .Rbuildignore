@@ -15,3 +15,5 @@
 ^guia-pobecu\.html$
 ^README\.en\.md$
 ^CITATION\.cff$
+^\.proc$
+^\.clustersize$
