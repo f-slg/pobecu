@@ -1,3 +1,10 @@
+# pobecu (development version)
+
+* Nueva prueba en `validacion/estadisticas-vitales/` (`05_bayestfr_simulacion.R`
+  y `06_bayestfr_comparacion.R`): proyección probabilística de la TGF con
+  bayesTFR, el modelo de la ONU, alimentado con la TGF registrada de Ecuador.
+  No cambia el paquete; la hoja de ruta para incorporarlo está en el issue #21.
+
 # pobecu 0.4.0
 
 * Nuevos escenarios ajustados por la fecundidad registrada: `poblacion()`,
