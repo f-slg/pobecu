@@ -15,7 +15,8 @@ pob_unir(
   codigo = NULL,
   anio = NULL,
   sexo = FALSE,
-  edad = NULL
+  edad = NULL,
+  escenario = "oficial"
 )
 ```
 
@@ -47,6 +48,13 @@ pob_unir(
   Si la usas, `datos` debe tener columnas `sexo` (`"hombre"`/`"mujer"`)
   y/o `edad` con los mismos valores que devuelve
   [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md).
+
+- escenario:
+
+  Escenario de población, como en
+  [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md):
+  `"oficial"` (por defecto) o uno de
+  [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md).
 
 ## Value
 

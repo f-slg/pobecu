@@ -40,7 +40,7 @@ pob_tasa(
 
   Otros argumentos para
   [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md)
-  (`codigo`, `anio`, `sexo`, `edad`).
+  (`codigo`, `anio`, `sexo`, `edad`, `escenario`).
 
 ## Value
 

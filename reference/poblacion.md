@@ -15,7 +15,8 @@ poblacion(
   canton = NULL,
   sexo = FALSE,
   area = FALSE,
-  edad = NULL
+  edad = NULL,
+  escenario = "oficial"
 )
 ```
 
@@ -74,6 +75,16 @@ poblacion(
   datos que se descargan la primera vez (ver
   [`pobecu_datos_disponibles()`](https://f-slg.github.io/pobecu/reference/pobecu_datos_disponibles.md))
   y no están disponibles para parroquias.
+
+- escenario:
+
+  `"oficial"` (por defecto) para las cifras del INEC, o un escenario de
+  pobecu ajustado por la fecundidad registrada:
+  `"fecundidad_constante"`, `"fecundidad_central"` o
+  `"fecundidad_baja"`. Solo cambia las cohortes nacidas desde 2023 (años
+  2023-2050 en el nivel nacional y 2023-2035 en los demás). No son
+  cifras oficiales; ver
+  [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md).
 
 ## Value
 
@@ -640,6 +651,14 @@ nac <- poblacion("nacional")
 plot(nac$anio, nac$poblacion / 1e6, type = "l",
      xlab = "Año", ylab = "Millones de habitantes")
 
+
+# Escenario ajustado por la fecundidad registrada (no oficial)
+poblacion("provincia", anio = 2035, provincia = "Azuay", edad = c(0, 5, 15),
+          escenario = "fecundidad_central")
+#>   dpa_provin provincia anio edad poblacion
+#> 1         01     Azuay 2035  0-4     37650
+#> 2         01     Azuay 2035 5-14     95483
+#> 3         01     Azuay 2035  15+    700178
 
 # Edades simples (se descargan la primera vez)
 poblacion("provincia", anio = 2025, provincia = "Pichincha", edad = "simple")

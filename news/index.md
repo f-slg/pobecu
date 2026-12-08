@@ -1,6 +1,33 @@
 # Changelog
 
+## pobecu 0.4.0
+
+- Nuevos escenarios ajustados por la fecundidad registrada:
+  [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
+  [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),
+  [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) y
+  [`pob_mapa()`](https://f-slg.github.io/pobecu/reference/pob_mapa.md)
+  aceptan `escenario = "fecundidad_constante"`, `"fecundidad_central"` o
+  `"fecundidad_baja"` (por defecto, `"oficial"`). Corrigen las cohortes
+  nacidas desde 2023 con los nacimientos registrados por el INEC (TGF de
+  1,41 en 2025, frente a cerca de 1,6 en la proyección oficial) y, desde
+  2026, con tres supuestos de fecundidad. Mortalidad y migración son las
+  del INEC. Cubren 2023-2050 en el nivel nacional y 2023-2035 en
+  provincias, cantones y parroquias, y todos los niveles suman entre sí.
+  No son cifras oficiales; un aviso lo recuerda una vez por sesión.
+- Nueva
+  [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md):
+  supuestos de fecundidad de cada escenario y documentación del método.
+- Nueva carpeta `validacion/estadisticas-vitales/` en el repositorio:
+  comparación de nacimientos y defunciones registrados con la proyección
+  del INEC, construcción de los escenarios y verificación de la
+  mortalidad (excluye 2020-2021 por la pandemia).
+- README: nueva sección 14 con la comparación entre la proyección
+  oficial y los escenarios de pobecu.
+
 ## pobecu 0.3.1
+
+CRAN release: 2026-11-14
 
 - Los datos por edad simple se verifican: la descarga se comprueba con
   una huella MD5, se guarda con un nombre temporal y se renombra al

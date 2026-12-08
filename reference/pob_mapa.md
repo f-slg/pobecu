@@ -17,7 +17,8 @@ pob_mapa(
   area = FALSE,
   edad = NULL,
   resolucion = c("baja", "alta"),
-  crs = 4326
+  crs = 4326,
+  escenario = "oficial"
 )
 ```
 
@@ -80,6 +81,16 @@ pob_mapa(
 
   Resolución y sistema de coordenadas de la capa, como en
   [`geoecu::read_cantones()`](https://f-slg.github.io/geoecu/reference/read_dpa.html).
+
+- escenario:
+
+  `"oficial"` (por defecto) para las cifras del INEC, o un escenario de
+  pobecu ajustado por la fecundidad registrada:
+  `"fecundidad_constante"`, `"fecundidad_central"` o
+  `"fecundidad_baja"`. Solo cambia las cohortes nacidas desde 2023 (años
+  2023-2050 en el nivel nacional y 2023-2035 en los demás). No son
+  cifras oficiales; ver
+  [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md).
 
 ## Value
 

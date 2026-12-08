@@ -8,18 +8,18 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/f-slg/pobecu/blob/v0.3.1/inst/CITATION)
+[`inst/CITATION`](https://github.com/f-slg/pobecu/blob/main/inst/CITATION)
 
 Salas Guerrero, R. F. (2026). pobecu: Population of Ecuador by Province,
 Canton and Parish (Población del Ecuador por Provincia, Cantón y
-Parroquia). R package version 0.3.1.
+Parroquia). R package version 0.4.0.
 https://doi.org/10.32614/CRAN.package.pobecu
 
     @Manual{,
       title = {pobecu: Population of Ecuador by Province, Canton and Parish (Población del Ecuador por Provincia, Cantón y Parroquia)},
       author = {Ronald Fabricio {Salas Guerrero}},
       year = {2026},
-      note = {R package version 0.3.1},
+      note = {R package version 0.4.0},
       doi = {10.32614/CRAN.package.pobecu},
       url = {https://CRAN.R-project.org/package=pobecu},
     }
