@@ -252,6 +252,15 @@ projection; the effect concentrates on children (−34% under-5s in Azuay in
 
 <img src="man/figures/README-escenarios-provincias-1.png" width="100%" alt="Difference in the under-5 population in 2030 between the central scenario and the official projection, by province" />
 
+An exploratory check with bayesTFR, the Bayesian model the UN Population
+Division uses to project fertility for all countries, fed with Ecuador's
+registered TFR, gives a median of 1.33 children per woman in 2035 (80%
+interval 1.04–1.56) and 1.30 in 2050. INEC's assumption falls at the 89th–98th
+percentiles of that distribution, the central scenario at the 35th–39th, the
+constant one at the 66th–68th and the low one at the 14th–21st
+([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio);
+roadmap in [issue #21](https://github.com/f-slg/pobecu/issues/21)).
+
 > The full method, the mortality check (cohorts aged 65+) and the limitations
 > are in the [Spanish README](README.md#14-escenarios-ajustados-por-la-fecundidad-registrada);
 > the scripts are in `validacion/estadisticas-vitales/`.

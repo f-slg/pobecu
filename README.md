@@ -1451,6 +1451,22 @@ por edad de la madre para el último año; y la migración es la de la
 proyección oficial. `pob_ajustar()` y `pob_estimar()` se entrenan
 siempre con las cifras oficiales.
 
+**Contraste con el modelo de la ONU (exploratorio).** Para evaluar esos
+pisos se proyectó la TGF de Ecuador con bayesTFR, el modelo bayesiano
+con el que la División de Población de la ONU proyecta la fecundidad de
+todos los países, alimentado con la TGF registrada. Su mediana es de
+1,33 hijos por mujer en 2035 (intervalo del 80 %: 1,04–1,56) y de 1,30
+en 2050 (0,93–1,63). El supuesto del INEC queda en los percentiles 89 a
+98 de esa distribución: según el modelo, la probabilidad de que la TGF
+lo supere es del 2 % en 2030 y del 7 % en 2035. La variante central de
+pobecu cae hacia el percentil 35–39, la constante hacia el 66–68 y la
+baja hacia el 14–21. Con la mediana, la población de 2035 sería de 19,05
+millones, un 2,4 % menos que en la proyección oficial. Es una corrida
+exploratoria; método, convergencia, gráficos y límites en la
+[validación](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio),
+y los pasos para incorporarla al paquete en el [issue
+\#21](https://github.com/f-slg/pobecu/issues/21).
+
 **Reproducibilidad.** Los scripts de
 [`validacion/estadisticas-vitales/`](https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales)
 descargan las estadísticas vitales del INEC, comparan nacimientos y
