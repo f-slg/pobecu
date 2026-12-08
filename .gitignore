@@ -18,3 +18,7 @@ README.html
 # Resultados pesados de la validación de estadísticas vitales
 validacion/estadisticas-vitales/resultados/*.gz
 validacion/estadisticas-vitales/resultados/*.rds
+validacion/estadisticas-vitales/simulaciones/
+# Archivos de control de snowFT (cadenas en paralelo de 05_bayestfr_simulacion.R)
+.proc
+.clustersize
