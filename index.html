@@ -73,9 +73,9 @@
 <!-- badges: start -->
 
 <p><strong>Población del Ecuador por provincia, cantón y parroquia, lista para analizar en R.</strong> Consulta denominadores por año, sexo, edad y área de residencia; calcula tasas y construye mapas con códigos de la División Político-Administrativa (DPA).</p>
-<p>Este es un paquete independiente. Las cifras nacionales, provinciales y cantonales proceden del <strong>INEC, Revisión 2024, actualización con áreas de 2025</strong>. Las cifras parroquiales son <strong>estimaciones propias de pobecu</strong>, no proyecciones oficiales del INEC.</p>
+<p>Este es un paquete independiente. Las cifras nacionales, provinciales y cantonales proceden del <strong>Instituto Nacional de Estadística y Censos (INEC), Revisión 2024, actualización con áreas de 2025</strong>. Las cifras parroquiales son <strong>estimaciones propias de pobecu</strong>, no proyecciones oficiales del INEC.</p>
 <blockquote>
-<p><strong>Novedad en pobecu 0.4.0: escenarios ajustados por la fecundidad registrada.</strong> Desde 2024 nacen en Ecuador entre un 12 % y un 14 % menos niños de los que supone la proyección oficial. <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> aceptan ahora <code>escenario = "fecundidad_central"</code> (o <code>"fecundidad_constante"</code>, <code>"fecundidad_baja"</code>) para usar denominadores corregidos con los nacimientos registrados por el INEC. Por defecto se siguen usando las cifras oficiales. Comparación, método y limitaciones en la <a href="#id_14-escenarios-ajustados-por-la-fecundidad-registrada">sección 14</a>.</p>
+<p><strong>Novedad en pobecu 0.4.0: escenarios ajustados por la fecundidad registrada.</strong> Desde 2024 nacen en Ecuador entre un 12 % y un 14 % menos niños de los que supone la proyección oficial. <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> aceptan ahora <code>escenario = "fecundidad_central"</code> (o <code>"fecundidad_constante"</code>, <code>"fecundidad_baja"</code>) para usar denominadores corregidos con los nacimientos registrados por el INEC. Por defecto se siguen usando las cifras oficiales. Qué cambia, qué escenario usar, método, limitaciones y un contraste con el modelo de fecundidad de las Naciones Unidas en la <a href="#id_14-escenarios-ajustados-por-la-fecundidad-registrada">sección 14</a>.</p>
 </blockquote>
 <p>Este README se genera ejecutando <a href="https://github.com/f-slg/pobecu/blob/main/README.Rmd" class="external-link">README.Rmd</a>: las salidas <code>#&gt;</code> son resultados reales de R y las figuras se producen con el código que las precede. Puedes abrir el Rmd en RStudio y elegir <strong>Knit → Knit to HTML</strong> para ver código, resultados y gráficos en un documento navegable. También tienes el <a href="https://github.com/f-slg/pobecu/blob/main/inst/examples/guia-pobecu.R" class="external-link">guion completo para R</a>: ejecútalo por bloques en RStudio o con <code>source("inst/examples/guia-pobecu.R", echo = TRUE)</code> desde la raíz del repositorio para imprimir código, resultados y gráficos.</p>
 <div class="section level2">
@@ -1237,9 +1237,118 @@ N_{j,t}=N_{\mathrm{padre},t}\,p_{j,t}.</annotation></semantics></math></p>
 </h2>
 <p>La proyección oficial del INEC (Revisión 2024) se construyó con el Censo 2022 por el método de componentes: fecundidad, mortalidad y migración. Para los años posteriores al censo supone una <strong>tasa global de fecundidad (TGF) cercana a 1,6 hijos por mujer</strong>. Las Estadísticas de Nacidos Vivos del propio INEC muestran que la fecundidad cayó más rápido: la TGF calculada con los nacimientos registrados pasó de 1,97 en 2019 a 1,71 en 2022 y a <strong>1,41 en 2025</strong>. En 2024 y 2025 se registraron entre un 12 % y un 14 % menos nacimientos de los que implica la proyección, una diferencia que supera el ruido del método (±5 % en 2015–2019).</p>
 <p>pobecu ofrece tres escenarios que corrigen esa diferencia. <strong>No reemplazan a las cifras oficiales</strong>, que siguen siendo el valor por defecto: sirven para planificar con denominadores más cercanos a los nacimientos observados y para medir la sensibilidad de un indicador al supuesto de fecundidad.</p>
+<p><strong>En resumen:</strong></p>
+<ul>
+<li>Los escenarios corrigen solo a las personas nacidas desde 2023. Los años hasta 2022, también en las parroquias, y las personas nacidas antes de 2023 no cambian.</li>
+<li>En el escenario central, Ecuador tendría en 2035 unos 524 000 habitantes menos que en la proyección oficial (−2,7 %). El efecto se concentra en la niñez: en 2030 habría un 16,5 % menos de menores de 5 años, desde −4 % en Zamora Chinchipe hasta −34 % en Azuay.</li>
+<li>bayesTFR, el modelo con el que la División de Población de las Naciones Unidas (ONU) proyecta la fecundidad de todos los países, alimentado con la TGF registrada, ubica la variante central cerca de su mediana y el supuesto oficial en su extremo alto. Es un contraste exploratorio.</li>
+<li>Para cifras comparables con las publicaciones oficiales, usa <code>"oficial"</code>; para planificar servicios para la niñez, compáralo con <code>"fecundidad_central"</code>.</li>
+</ul>
 <figure><img src="reference/figures/README-escenarios-nacimientos.png" alt="Nacimientos registrados por el INEC, nacimientos implícitos en la proyección oficial y nacimientos de cada escenario de pobecu, 2013-2050"><figcaption aria-hidden="true">
 Nacimientos registrados por el INEC, nacimientos implícitos en la proyección oficial y nacimientos de cada escenario de pobecu, 2013-2050
 </figcaption></figure><div class="section level3">
+<h3 id="nacimientos-registrados-frente-a-la-proyección-oficial">Nacimientos registrados frente a la proyección oficial<a class="anchor" aria-label="anchor" href="#nacimientos-registrados-frente-a-la-proyecci%C3%B3n-oficial"></a>
+</h3>
+<p>El INEC no publica los nacimientos anuales de su proyección; pobecu los aproxima con la población de 0 años, calibrada con 2015–2019 (paso 2 del método, más abajo). Los nacimientos registrados son los de las Estadísticas de Nacidos Vivos, llevados a la cifra más completa de cada año:</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr>
+<th>Año</th>
+<th align="right">Nacimientos registrados</th>
+<th align="right">Implícitos en la proyección</th>
+<th align="right">Diferencia</th>
+<th align="right">TGF registrada</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>2015</td>
+<td align="right">290 264</td>
+<td align="right">301 600</td>
+<td align="right">−3,7 %</td>
+<td align="right">2,12</td>
+</tr>
+<tr>
+<td>2016</td>
+<td align="right">281 814</td>
+<td align="right">295 700</td>
+<td align="right">−4,7 %</td>
+<td align="right">2,03</td>
+</tr>
+<tr>
+<td>2017</td>
+<td align="right">292 059</td>
+<td align="right">289 400</td>
+<td align="right">+0,9 %</td>
+<td align="right">2,07</td>
+</tr>
+<tr>
+<td>2018</td>
+<td align="right">294 518</td>
+<td align="right">282 900</td>
+<td align="right">+4,1 %</td>
+<td align="right">2,05</td>
+</tr>
+<tr>
+<td>2019</td>
+<td align="right">287 092</td>
+<td align="right">276 100</td>
+<td align="right">+4,0 %</td>
+<td align="right">1,97</td>
+</tr>
+<tr>
+<td>2020 ¹</td>
+<td align="right">268 120</td>
+<td align="right">268 600</td>
+<td align="right">−0,2 %</td>
+<td align="right">—</td>
+</tr>
+<tr>
+<td>2021 ¹</td>
+<td align="right">252 726</td>
+<td align="right">261 100</td>
+<td align="right">−3,2 %</td>
+<td align="right">—</td>
+</tr>
+<tr>
+<td>2022</td>
+<td align="right">251 475</td>
+<td align="right">254 700</td>
+<td align="right">−1,3 %</td>
+<td align="right">1,71</td>
+</tr>
+<tr>
+<td>2023</td>
+<td align="right">240 077</td>
+<td align="right">249 900</td>
+<td align="right">−3,9 %</td>
+<td align="right">1,63</td>
+</tr>
+<tr>
+<td>2024</td>
+<td align="right">216 360</td>
+<td align="right">246 500</td>
+<td align="right"><strong>−12,2 %</strong></td>
+<td align="right">1,47</td>
+</tr>
+<tr>
+<td>2025 ²</td>
+<td align="right">208 985</td>
+<td align="right">244 100</td>
+<td align="right"><strong>−14,4 %</strong></td>
+<td align="right">1,41</td>
+</tr>
+</tbody>
+</table>
+<p>¹ Pandemia de COVID-19: se excluyen de todos los cálculos. ² Cifra provisional, que puede subir con las inscripciones tardías. Los nacimientos implícitos se redondean a la centena porque son una aproximación.</p>
+<p>Entre 2015 y 2019 la diferencia osciló entre −4,7 % y +4,1 %, sin una dirección fija: es el margen del método. Desde 2024 supera el 12 % y sigue creciendo: en la proyección los nacimientos bajan alrededor de un 1 % al año, y los registrados bajaron un 10 % solo en 2024.</p>
+</div>
+<div class="section level3">
 <h3 id="escenarios-disponibles">Escenarios disponibles<a class="anchor" aria-label="anchor" href="#escenarios-disponibles"></a>
 </h3>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
@@ -1279,14 +1388,55 @@ Nacimientos registrados por el INEC, nacimientos implícitos en la proyección o
 </tbody>
 </table>
 <p>Las TGF de la tabla están en la escala de los <strong>nacimientos registrados</strong>, que es la misma con la que se comparan los escenarios con la proyección oficial; no son exactamente la TGF publicada por el INEC.</p>
+<p>Las variantes central y baja se acercan a su piso de forma exponencial: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mi>t</mi></msub><mo>=</mo><msub><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mi>∞</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>41</mn><mo>−</mo><msub><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mi>∞</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mn>2</mn><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mn>2025</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\mathrm{TGF}_t = \mathrm{TGF}_\infty + (1{,}41 - \mathrm{TGF}_\infty)\,2^{-(t-2025)/5}</annotation></semantics></math>, con <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">F</mi></mrow><mi>∞</mi></msub><annotation encoding="application/x-tex">\mathrm{TGF}_\infty</annotation></semantics></math> igual a 1,20 o 1,00. Cada 5 años recorren la mitad de la distancia que les falta: la central pasa por 1,31 en 2030, 1,25 en 2035 y 1,21 en 2050.</p>
 <figure><img src="reference/figures/README-escenarios-tgf.png" alt="Tasa global de fecundidad registrada, implícita en la proyección oficial y supuesta en cada escenario"><figcaption aria-hidden="true">
 Tasa global de fecundidad registrada, implícita en la proyección oficial y supuesta en cada escenario
 </figcaption></figure>
 </div>
 <div class="section level3">
+<h3 id="qué-cambia-y-qué-no">Qué cambia y qué no<a class="anchor" aria-label="anchor" href="#qu%C3%A9-cambia-y-qu%C3%A9-no"></a>
+</h3>
+<p>Los escenarios solo modifican a las personas nacidas desde 2023, el primer año que el Censo 2022 no observó. En cada año <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> cambian las edades de 0 a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2023</mn></mrow><annotation encoding="application/x-tex">t - 2023</annotation></semantics></math>; el resto de la pirámide es el de la proyección oficial:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Cociente entre el escenario central y la proyección oficial por edad simple</span></span>
+<span><span class="va">cociente</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2030</span>, <span class="fl">2035</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">of</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="va">a</span>, edad <span class="op">=</span> <span class="st">"simple"</span><span class="op">)</span></span>
+<span>  <span class="va">ce</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="va">a</span>, edad <span class="op">=</span> <span class="st">"simple"</span>,</span>
+<span>                  escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>anio <span class="op">=</span> <span class="va">a</span>, edad <span class="op">=</span> <span class="va">of</span><span class="op">$</span><span class="va">edad</span>, cociente <span class="op">=</span> <span class="va">ce</span><span class="op">$</span><span class="va">poblacion</span> <span class="op">/</span> <span class="va">of</span><span class="op">$</span><span class="va">poblacion</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Nota: los escenarios de fecundidad son una estimación de pobecu con los nacimientos registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios. (Este aviso se muestra una vez por sesión.)</span></span>
+<span></span>
+<span><span class="co"># Edades que cambian cada año: solo las nacidas desde 2023</span></span>
+<span><span class="va">cambian</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">cociente</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cociente</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">edad</span> <span class="op">~</span> <span class="va">anio</span>, data <span class="op">=</span> <span class="va">cambian</span>, FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="st">"a"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   anio   edad</span></span>
+<span><span class="co">#&gt; 1 2025  0 a 2</span></span>
+<span><span class="co">#&gt; 2 2030  0 a 7</span></span>
+<span><span class="co">#&gt; 3 2035 0 a 12</span></span>
+<span></span>
+<span><span class="co"># En 2030 cambian las edades de 0 a 7 años; desde los 8 la población es la oficial</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="va">cociente</span> <span class="op">~</span> <span class="va">anio</span> <span class="op">+</span> <span class="va">edad</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">cociente</span>, <span class="va">anio</span> <span class="op">==</span> <span class="fl">2030</span> <span class="op">&amp;</span> <span class="va">edad</span> <span class="op">&lt;=</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       edad</span></span>
+<span><span class="co">#&gt; anio       0     1     2     3     4     5     6     7     8     9</span></span>
+<span><span class="co">#&gt;   2030 0.819 0.827 0.835 0.844 0.852 0.867 0.919 0.980 1.000 1.000</span></span></code></pre></div>
+<p>En 2030, la población de 7 años apenas cambia (−2 %), porque los nacimientos de 2023 aún eran cercanos a la proyección; los menores de 5 años son entre un 15 % y un 18 % menos. Cada cohorte conserva su factor al envejecer. Lo que <strong>no</strong> cambia:</p>
+<ul>
+<li>
+<strong>Los años hasta 2022</strong>, en todos los niveles, incluidas las estimaciones parroquiales de 2010–2022. Los escenarios no sirven para reconstruir el pasado: ese tramo se apoya en los censos.</li>
+<li>
+<strong>La mortalidad y la migración por edad y sexo</strong>, que son las de la proyección del INEC.</li>
+<li>
+<strong>La distribución dentro de cada provincia.</strong> Cada provincia aplica su propio diferencial de nacimientos, pero los cantones heredan el factor de su provincia y las parroquias el de su cantón: la participación de cada cantón en su provincia y de cada parroquia en su cantón es la misma que sin escenario, salvo redondeo.</li>
+<li>
+<strong>La proporción por sexo y área.</strong> En provincias, cantones y parroquias el factor es igual para hombres y mujeres y para las áreas urbana y rural.</li>
+</ul>
+<p>El nivel nacional se ajusta de 2023 a 2050 y los demás niveles de 2023 a 2035, los años que cubre la proyección del INEC en cada nivel. Desde 2035, las primeras mujeres nacidas en 2023 cumplen 12 años y el escenario reduce también, poco a poco, los nacimientos que tendrán (eco de cohortes).</p>
+</div>
+<div class="section level3">
 <h3 id="proyección-oficial-frente-a-pobecu">Proyección oficial frente a pobecu<a class="anchor" aria-label="anchor" href="#proyecci%C3%B3n-oficial-frente-a-pobecu"></a>
 </h3>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">escenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oficial"</span>, <span class="st">"fecundidad_constante"</span>, <span class="st">"fecundidad_central"</span>,</span>
 <span>                <span class="st">"fecundidad_baja"</span><span class="op">)</span></span>
 <span><span class="va">comparacion</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1294,7 +1444,6 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 <span>  <span class="va">d</span><span class="op">$</span><span class="va">escenario</span> <span class="op">&lt;-</span> <span class="va">e</span></span>
 <span>  <span class="va">d</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Nota: los escenarios de fecundidad son una estimación de pobecu con los nacimientos registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios. (Este aviso se muestra una vez por sesión.)</span></span>
 <span><span class="va">comparacion</span><span class="op">$</span><span class="va">escenario</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>  <span class="va">comparacion</span><span class="op">$</span><span class="va">escenario</span>, levels <span class="op">=</span> <span class="va">escenarios</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Oficial INEC"</span>, <span class="st">"pobecu: fecundidad constante"</span>,</span>
@@ -1320,7 +1469,7 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 Población del Ecuador según la proyección oficial del INEC y los escenarios de pobecu ajustados por la fecundidad registrada.
 </p>
 </div>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tabla</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">comparacion</span>, <span class="va">anio</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2030</span>, <span class="fl">2035</span>, <span class="fl">2040</span>, <span class="fl">2050</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  idvar <span class="op">=</span> <span class="st">"anio"</span>, timevar <span class="op">=</span> <span class="st">"escenario"</span>, direction <span class="op">=</span> <span class="st">"wide"</span><span class="op">)</span></span>
@@ -1338,7 +1487,7 @@ Población del Ecuador según la proyección oficial del INEC y los escenarios d
 <div class="section level3">
 <h3 id="población-infantil-por-provincia">Población infantil por provincia<a class="anchor" aria-label="anchor" href="#poblaci%C3%B3n-infantil-por-provincia"></a>
 </h3>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">menores_oficial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"provincia"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">menores_central</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"provincia"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>                             escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
@@ -1365,7 +1514,7 @@ Población del Ecuador según la proyección oficial del INEC y los escenarios d
 Diferencia de la población menor de 5 años en 2030 entre el escenario central de pobecu y la proyección oficial, por provincia.
 </p>
 </div>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">nacional_menores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>oficial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">menores</span><span class="op">$</span><span class="va">poblacion</span><span class="op">)</span>, central <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">menores</span><span class="op">$</span><span class="va">central</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">nacional_menores</span></span>
@@ -1377,7 +1526,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <h3 id="uso-en-tus-análisis">Uso en tus análisis<a class="anchor" aria-label="anchor" href="#uso-en-tus-an%C3%A1lisis"></a>
 </h3>
 <p>El argumento <code>escenario</code> funciona igual en todas las funciones que consultan población. Los cantones heredan el factor de su provincia y las parroquias el de su cantón, de modo que todos los niveles siguen sumando entre sí, también por sexo (salvo diferencias de redondeo).</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Denominador de una cobertura de vacunación en menores de 1 año (cantón Loja)</span></span>
 <span><span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"canton"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>          escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
@@ -1400,6 +1549,76 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <span><span class="co">#&gt; 1         01              43.1              66.3</span></span>
 <span><span class="co">#&gt; 2         17              62.5              79.9</span></span></code></pre></div>
 <p>Con un denominador menor, la misma cantidad de dosis da una cobertura mayor. Compara siempre con el escenario <code>"oficial"</code> y reporta ambos cuando la diferencia cambie las conclusiones.</p>
+<p>Para un análisis de sensibilidad, calcula el mismo denominador con los cuatro escenarios:</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Menores de 1 año del cantón Loja en 2030 según cada escenario</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"canton"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>                 escenario <span class="op">=</span> <span class="va">e</span><span class="op">)</span></span>
+<span>  <span class="va">d</span><span class="op">$</span><span class="va">poblacion</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">edad</span> <span class="op">==</span> <span class="st">"0"</span><span class="op">]</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="co">#&gt;              oficial fecundidad_constante   fecundidad_central      fecundidad_baja</span></span>
+<span><span class="co">#&gt;                 3389                 2631                 2447                 2275</span></span></code></pre></div>
+<p>En las parroquias, el escenario se aplica con el factor de su cantón:</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Menores de 5 años en las parroquias más pobladas del cantón Loja, 2030</span></span>
+<span><span class="va">parr_oficial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"parroquia"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>,</span>
+<span>                          edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">parr_central</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"parroquia"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>,</span>
+<span>                          edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
+<span><span class="va">parr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">parr_oficial</span>, <span class="va">edad</span> <span class="op">==</span> <span class="st">"0-4"</span>,</span>
+<span>               select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">dpa_parroq</span>, <span class="va">parroquia</span>, <span class="va">poblacion</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">parr</span><span class="op">$</span><span class="va">central</span> <span class="op">&lt;-</span> <span class="va">parr_central</span><span class="op">$</span><span class="va">poblacion</span><span class="op">[</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">parr</span><span class="op">$</span><span class="va">dpa_parroq</span>, <span class="st">"0-4"</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">parr_central</span><span class="op">$</span><span class="va">dpa_parroq</span>, <span class="va">parr_central</span><span class="op">$</span><span class="va">edad</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">parr</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">parr</span><span class="op">$</span><span class="va">poblacion</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    dpa_parroq  parroquia poblacion central</span></span>
+<span><span class="co">#&gt; 1      110150       Loja     15503   11383</span></span>
+<span><span class="co">#&gt; 13     110156  Malacatos       618     454</span></span>
+<span><span class="co">#&gt; 15     110157  San Lucas       413     303</span></span>
+<span><span class="co">#&gt; 23     110161 Vilcabamba       355     261</span></span>
+<span><span class="co">#&gt; 21     110160     Taquil       313     230</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="qué-escenario-usar">¿Qué escenario usar?<a class="anchor" aria-label="anchor" href="#qu%C3%A9-escenario-usar"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Si necesitas…</th>
+<th>Usa</th>
+<th>Por qué</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Cifras comparables con las publicaciones del INEC y del Ministerio de Salud Pública, o series históricas</td>
+<td><code>"oficial"</code></td>
+<td>Es la proyección oficial vigente y el valor por defecto.</td>
+</tr>
+<tr>
+<td>Planificar servicios para la niñez: vacunas, control de niño sano, cupos escolares, insumos</td>
+<td>
+<code>"fecundidad_central"</code>, junto con <code>"oficial"</code>
+</td>
+<td>Parte de los nacimientos ya registrados y supone que la caída continúa a un ritmo moderado; queda cerca de la mediana de bayesTFR, algo por debajo.</td>
+</tr>
+<tr>
+<td>Un límite superior plausible si la fecundidad deja de bajar</td>
+<td><code>"fecundidad_constante"</code></td>
+<td>Mantiene la TGF de 2025; dos de cada tres trayectorias de bayesTFR quedan por debajo.</td>
+</tr>
+<tr>
+<td>Una prueba de estrés con una caída intensa y sostenida</td>
+<td><code>"fecundidad_baja"</code></td>
+<td>Escenario de cola: solo entre el 14 % y el 21 % de las trayectorias de bayesTFR quedan por debajo.</td>
+</tr>
+</tbody>
+</table>
+<p>Entre <code>"fecundidad_baja"</code> y <code>"fecundidad_constante"</code> queda alrededor de la mitad de las trayectorias de bayesTFR; el supuesto oficial queda por encima del 89 % de ellas (ver el contraste, más abajo). Cuando el escenario cambie una conclusión, reporta ambas cifras e incluye la declaración sugerida al final de esta sección.</p>
 </div>
 <div class="section level3">
 <h3 id="método">Método<a class="anchor" aria-label="anchor" href="#m%C3%A9todo"></a>
@@ -1417,9 +1636,328 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <strong>Coherencia territorial.</strong> Cada provincia aplica su diferencial de nacimientos de 2024–2025 y se reescala para sumar el total nacional por edad. Cantones y parroquias heredan el factor de su provincia o cantón.</li>
 </ol>
 <p><strong>Mortalidad.</strong> Se verificó siguiendo las cohortes de 65 y más años, donde la migración es pequeña: en 2022–2024 la proyección supone alrededor de un 8 % más defunciones que las registradas (unas 4 500 al año), y la mortalidad registrada de 15 a 39 años subió un 73 % respecto a 2015–2019. Ambos efectos van en sentido contrario y mueven la población menos de 0,1 % al año, frente a −2,7 % de la fecundidad hacia 2035, por lo que la mortalidad del INEC se mantiene sin cambios.</p>
-<p><strong>Limitaciones.</strong> Los pisos de TGF (1,20 y 1,00) son supuestos de escenario; las cifras de 2025 son provisionales y pueden subir con las inscripciones tardías; en provincias, cantones y parroquias el factor es igual para hombres y mujeres y para las áreas urbana y rural (el nacional por sexo es la suma de las provincias); los cantones no tienen un diferencial propio porque el INEC solo publica nacimientos cantonales por edad de la madre para el último año; y la migración es la de la proyección oficial. <code><a href="reference/pob_ajustar.html">pob_ajustar()</a></code> y <code><a href="reference/pob_estimar.html">pob_estimar()</a></code> se entrenan siempre con las cifras oficiales.</p>
-<p><strong>Contraste con el modelo de la ONU (exploratorio).</strong> Para evaluar esos pisos se proyectó la TGF de Ecuador con bayesTFR, el modelo bayesiano con el que la División de Población de la ONU proyecta la fecundidad de todos los países, alimentado con la TGF registrada. Su mediana es de 1,33 hijos por mujer en 2035 (intervalo del 80 %: 1,04–1,56) y de 1,30 en 2050 (0,93–1,63). El supuesto del INEC queda en los percentiles 89 a 98 de esa distribución: según el modelo, la probabilidad de que la TGF lo supere es del 2 % en 2030 y del 7 % en 2035. La variante central de pobecu cae hacia el percentil 35–39, la constante hacia el 66–68 y la baja hacia el 14–21. Con la mediana, la población de 2035 sería de 19,05 millones, un 2,4 % menos que en la proyección oficial. Es una corrida exploratoria; método, convergencia, gráficos y límites en la <a href="https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio" class="external-link">validación</a>, y los pasos para incorporarla al paquete en el <a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">issue #21</a>.</p>
-<p><strong>Reproducibilidad.</strong> Los scripts de <a href="https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales" class="external-link"><code>validacion/estadisticas-vitales/</code></a> descargan las estadísticas vitales del INEC, comparan nacimientos y defunciones registrados con la proyección, construyen los escenarios y verifican la mortalidad. <code>data-raw/10_escenarios_fecundidad.R</code> los ejecuta y guarda los factores que usa el paquete.</p>
+<p><strong>Limitaciones.</strong> Los pisos de TGF (1,20 y 1,00) son supuestos de escenario; las cifras de 2025 son provisionales y pueden subir con las inscripciones tardías; en provincias, cantones y parroquias el factor es igual para hombres y mujeres y para las áreas urbana y rural (el nacional por sexo es la suma de las provincias); los cantones no tienen un diferencial propio porque el INEC solo publica nacimientos cantonales por edad de la madre para el último año; y la migración es la de la proyección oficial. <code><a href="reference/pob_ajustar.html">pob_ajustar()</a></code> y <code><a href="reference/pob_estimar.html">pob_estimar()</a></code> se entrenan siempre con las cifras oficiales. Los escenarios son trayectorias deterministas: no expresan la incertidumbre de la fecundidad futura, de la que el contraste con bayesTFR da una primera medida.</p>
+</div>
+<div class="section level3">
+<h3 id="contraste-con-el-modelo-de-fecundidad-de-la-onu-bayestfr">Contraste con el modelo de fecundidad de la ONU (bayesTFR)<a class="anchor" aria-label="anchor" href="#contraste-con-el-modelo-de-fecundidad-de-la-onu-bayestfr"></a>
+</h3>
+<p>Los pisos de las variantes central y baja (1,20 y 1,00) son supuestos de pobecu. Para contrastarlos se proyectó la TGF de Ecuador con <strong>bayesTFR</strong>, el modelo bayesiano jerárquico con el que la División de Población de la ONU proyecta la fecundidad de todos los países en <em>World Population Prospects</em> (WPP). El modelo aprende de la evolución de la fecundidad de unos 200 países y la combina con la serie de cada uno; en lugar de un valor, produce miles de trayectorias posibles, de las que se obtienen la mediana y los intervalos de probabilidad. Es una <strong>corrida exploratoria</strong>: todavía no forma parte del paquete.</p>
+<ul>
+<li>
+<strong>Modelo.</strong> Versión anual de bayesTFR (Liu y Raftery 2020) con dos fases: el descenso de la fecundidad (fase II, una curva doble logística propia de cada país) y la postransición (fase III, que oscila alrededor de un nivel de largo plazo aprendido de los países que ya terminaron el descenso).</li>
+<li>
+<strong>Datos.</strong> TGF anual de WPP 2024 para todos los países (1950–2023). Para Ecuador, WPP 2024 hasta 2019 y, desde 2022, la variación de la TGF registrada aplicada al nivel de WPP (empalme); 2020 y 2021 se interpolan. WPP 2024 no recoge la caída reciente: estima 1,82 hijos por mujer en 2023, frente a 1,63 de registro.</li>
+<li>
+<strong>Simulación.</strong> Cadenas de Markov Monte Carlo (MCMC): 8 cadenas de 10 000 iteraciones en la fase II y de 50 000 en la fase III, y 2000 trayectorias hasta 2050. Una cadena quedó atascada y se excluyó con una regla automática.</li>
+<li>
+<strong>Propagación.</strong> Las trayectorias se llevan a la escala de los nacimientos registrados (1,41 en 2025) y cada una pasa por el mismo cálculo de nacimientos y cohortes de los escenarios, con la mortalidad y la migración del INEC. Ese cálculo reproduce exactamente las tres variantes.</li>
+</ul>
+<figure><img src="reference/figures/README-escenarios-bayestfr.png" alt="TGF de Ecuador proyectada por bayesTFR, con intervalos de 80 % y 95 %, frente a la TGF registrada, la proyección del INEC, WPP 2024 y las variantes de pobecu, 2013-2050"><figcaption aria-hidden="true">
+TGF de Ecuador proyectada por bayesTFR, con intervalos de 80 % y 95 %, frente a la TGF registrada, la proyección del INEC, WPP 2024 y las variantes de pobecu, 2013-2050
+</figcaption></figure><p><strong>TGF de Ecuador</strong> (hijos por mujer, escala de nacimientos registrados):</p>
+<table class="table">
+<colgroup>
+<col width="40%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+</colgroup>
+<thead><tr>
+<th></th>
+<th>2030</th>
+<th>2035</th>
+<th>2040</th>
+<th>2050</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>bayesTFR: mediana</td>
+<td><strong>1,35</strong></td>
+<td><strong>1,33</strong></td>
+<td><strong>1,32</strong></td>
+<td><strong>1,30</strong></td>
+</tr>
+<tr>
+<td>bayesTFR: intervalo del 80 %</td>
+<td>1,14–1,52</td>
+<td>1,04–1,56</td>
+<td>1,00–1,59</td>
+<td>0,93–1,63</td>
+</tr>
+<tr>
+<td>bayesTFR: intervalo del 95 %</td>
+<td>1,03–1,60</td>
+<td>0,89–1,68</td>
+<td>0,84–1,75</td>
+<td>0,74–1,81</td>
+</tr>
+<tr>
+<td>Proyección oficial del INEC</td>
+<td>1,60</td>
+<td>1,59</td>
+<td>1,60</td>
+<td>1,62</td>
+</tr>
+<tr>
+<td>WPP 2024 (ONU)</td>
+<td>1,69</td>
+<td>1,67</td>
+<td>1,65</td>
+<td>1,63</td>
+</tr>
+<tr>
+<td>pobecu: constante</td>
+<td>1,41</td>
+<td>1,41</td>
+<td>1,41</td>
+<td>1,41</td>
+</tr>
+<tr>
+<td>pobecu: central</td>
+<td>1,31</td>
+<td>1,25</td>
+<td>1,23</td>
+<td>1,21</td>
+</tr>
+<tr>
+<td>pobecu: baja</td>
+<td>1,21</td>
+<td>1,10</td>
+<td>1,05</td>
+<td>1,01</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ubicación de cada supuesto</strong> en la distribución de bayesTFR. El percentil es el porcentaje de trayectorias con una TGF menor que la del supuesto:</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr>
+<th></th>
+<th>2030</th>
+<th>2035</th>
+<th>2040</th>
+<th>2050</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Percentil de pobecu: constante</td>
+<td>68</td>
+<td>67</td>
+<td>68</td>
+<td>66</td>
+</tr>
+<tr>
+<td>Percentil de pobecu: central</td>
+<td>39</td>
+<td>36</td>
+<td>35</td>
+<td>37</td>
+</tr>
+<tr>
+<td>Percentil de pobecu: baja</td>
+<td>21</td>
+<td>15</td>
+<td>14</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Percentil de la proyección oficial del INEC</td>
+<td>98</td>
+<td>93</td>
+<td>91</td>
+<td>89</td>
+</tr>
+<tr>
+<td>Probabilidad de que la TGF baje de 1,20</td>
+<td>19 %</td>
+<td>27 %</td>
+<td>31 %</td>
+<td>36 %</td>
+</tr>
+<tr>
+<td>Probabilidad de que la TGF quede por debajo de la de 2025 (1,41)</td>
+<td>68 %</td>
+<td>67 %</td>
+<td>68 %</td>
+<td>66 %</td>
+</tr>
+<tr>
+<td>Probabilidad de que la TGF supere el supuesto del INEC</td>
+<td>2 %</td>
+<td>7 %</td>
+<td>9 %</td>
+<td>11 %</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nacimientos y población nacional</strong> (mediana e intervalo del 80 %; población en millones):</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr>
+<th></th>
+<th>2030</th>
+<th>2035</th>
+<th>2040</th>
+<th>2050</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Nacimientos, bayesTFR</td>
+<td>202 800 (170 800–228 300)</td>
+<td>199 900 (157 600–235 600)</td>
+<td>193 100 (146 300–233 900)</td>
+<td>161 400 (113 000–206 700)</td>
+</tr>
+<tr>
+<td>Nacimientos, proyección oficial</td>
+<td>240 800</td>
+<td>240 500</td>
+<td>236 100</td>
+<td>216 000</td>
+</tr>
+<tr>
+<td>Nacimientos, pobecu central</td>
+<td>196 400</td>
+<td>189 100</td>
+<td>180 000</td>
+<td>148 700</td>
+</tr>
+<tr>
+<td>Población, bayesTFR</td>
+<td>18,56 (18,47–18,64)</td>
+<td>19,05 (18,77–19,27)</td>
+<td>19,48 (18,98–19,88)</td>
+<td>19,94 (19,01–20,74)</td>
+</tr>
+<tr>
+<td>Población, proyección oficial</td>
+<td>18,82</td>
+<td>19,52</td>
+<td>20,16</td>
+<td>21,14</td>
+</tr>
+<tr>
+<td>Población, pobecu central</td>
+<td>18,55</td>
+<td>18,99</td>
+<td>19,35</td>
+<td>19,69</td>
+</tr>
+<tr>
+<td>Diferencia con la oficial: mediana de bayesTFR</td>
+<td>−1,4 %</td>
+<td>−2,4 %</td>
+<td>−3,4 %</td>
+<td>−5,7 %</td>
+</tr>
+<tr>
+<td>Diferencia con la oficial: pobecu central</td>
+<td>−1,4 %</td>
+<td>−2,7 %</td>
+<td>−4,0 %</td>
+<td>−6,9 %</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lectura de los resultados.</strong></p>
+<ul>
+<li>
+<strong>El supuesto oficial queda en el extremo alto.</strong> Según el modelo, la probabilidad de que la TGF lo supere es del 2 % en 2030 y del 11 % en 2050. La población oficial de 2030 y 2035 queda por encima de las 2000 trayectorias, porque los nacimientos de 2023–2025 ya registrados fueron menores que los proyectados.</li>
+<li>
+<strong>El modelo espera que la caída se frene, no que se revierta.</strong> La mediana pasa de 1,41 (2025) a 1,33 (2035) y 1,30 (2050), y dos de cada tres trayectorias quedan por debajo del nivel de 2025. El nivel de largo plazo de la fase III, estimado con los 41 países que ya terminaron el descenso, ronda 1,3–1,4 hijos por mujer.</li>
+<li>
+<strong>Las tres variantes de pobecu son plausibles.</strong> Caen dentro del intervalo del 95 %: la central, algo por debajo de la mediana; la constante, algo por encima; la baja, en la cola inferior.</li>
+<li>
+<strong>Efecto en la población.</strong> Con la mediana, Ecuador tendría unos 463 000 habitantes menos que en la proyección oficial en 2035 (−2,4 %) y 1,2 millones menos en 2050 (−5,7 %), un efecto algo menor que el del escenario central (−2,7 % y −6,9 %).</li>
+</ul>
+<p><strong>Convergencia y límites.</strong> Una de las 8 cadenas de la fase II quedó atrapada con hiperparámetros en el borde de su rango y se excluyó con una regla automática: se descarta una cadena si la media de algún hiperparámetro se aleja más de 10 desviaciones típicas de la mediana de las cadenas. Con las 7 restantes, 2 de 112 parámetros superan 1,1 en el diagnóstico de Gelman-Rubin, que compara la variación entre cadenas y dentro de ellas; los parámetros de Ecuador convergen, y con o sin las cadenas dudosas la mediana y el intervalo del 80 % cambian 0,02 hijos por mujer o menos. La ONU usa cadenas de 62 000 iteraciones, así que esta corrida es exploratoria. Además, el empalme hereda la escala de WPP, la cifra de 2025 es provisional, el nivel de largo plazo se estima con pocos países, la mortalidad y la migración son las del INEC y el análisis es solo nacional. Método completo, diagnósticos y gráficos en la <a href="https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio" class="external-link">validación de bayesTFR</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="validación-y-reproducibilidad">Validación y reproducibilidad<a class="anchor" aria-label="anchor" href="#validaci%C3%B3n-y-reproducibilidad"></a>
+</h3>
+<p>Todo el proceso se reproduce con los scripts de <a href="https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales" class="external-link"><code>validacion/estadisticas-vitales/</code></a>, que se ejecutan desde la raíz del repositorio y descargan los datos del INEC:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Script</th>
+<th>Qué hace</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>01_registros_vs_proyeccion.R</code></td>
+<td>Compara los nacimientos y las defunciones registrados con los de la proyección oficial, nacional y por provincia.</td>
+</tr>
+<tr>
+<td><code>02_escenario_nacimientos.R</code></td>
+<td>Primer escenario exploratorio (brecha de nacimientos constante); no se usa en el paquete.</td>
+</tr>
+<tr>
+<td><code>03_fecundidad.R</code></td>
+<td>Tasas de fecundidad por edad de la madre, TGF registrada e implícita en la proyección, las tres variantes y los factores por cohorte de todos los niveles.</td>
+</tr>
+<tr>
+<td><code>04_mortalidad.R</code></td>
+<td>Verifica la mortalidad: seguimiento de cohortes de 65 y más años, tasas por edad y esperanza de vida de registro.</td>
+</tr>
+<tr>
+<td><code>05_bayestfr_simulacion.R</code></td>
+<td>Simulación de bayesTFR (entre una y dos horas con 8 núcleos).</td>
+</tr>
+<tr>
+<td><code>06_bayestfr_comparacion.R</code></td>
+<td>Compara las trayectorias de bayesTFR con las variantes, la proyección oficial y WPP 2024.</td>
+</tr>
+<tr>
+<td><code>data-raw/10_escenarios_fecundidad.R</code></td>
+<td>Ejecuta 01 y 03 y guarda en <code>R/sysdata.rda</code> los factores que usa el paquete.</td>
+</tr>
+</tbody>
+</table>
+<p>Las pruebas automáticas del paquete (<code>tests/testthat/test-escenarios.R</code>) comprueban en cada cambio que el escenario <code>"oficial"</code> no altera nada, que los años hasta 2022 y las cohortes anteriores a 2023 quedan intactos, que los totales coinciden con la validación que generó los factores, que provincias, cantones y parroquias suman al nivel superior (también por sexo) y que una unidad sin factores produce un error en lugar de cifras mezcladas.</p>
+</div>
+<div class="section level3">
+<h3 id="hoja-de-ruta-hacia-pobecu-050">Hoja de ruta hacia pobecu 0.5.0<a class="anchor" aria-label="anchor" href="#hoja-de-ruta-hacia-pobecu-050"></a>
+</h3>
+<p>El <a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">issue #21</a> reúne los pasos para convertir el contraste con bayesTFR en un escenario del paquete:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Convergencia estándar:</strong> cadenas de 62 000 iteraciones, como la ONU, y todos los parámetros por debajo de 1,1 en el diagnóstico de Gelman-Rubin.</li>
+<li>
+<strong>Validación fuera de muestra:</strong> ajustar el modelo con datos hasta 2019 y hasta 2022 y medir si habría anticipado la caída de 2022–2025.</li>
+<li>
+<strong>Sensibilidad</strong> al empalme, al tratamiento de 2020–2021 y a la corrección de la cifra provisional de 2025.</li>
+<li>
+<strong>Provincias</strong> con su propia TGF registrada (<code>tfr.predict.subnat()</code> de bayesTFR), en lugar del diferencial fijo de 2024–2025.</li>
+<li>
+<strong>Escenario <code>"fecundidad_bayesiana"</code></strong> (mediana, con límites del 80 %), coherente entre niveles y sin dependencias nuevas; <code>"oficial"</code> seguirá como valor por defecto.</li>
+<li>
+<strong>Parroquias:</strong> repartir a los menores de 5 años de cada cantón con los nacimientos registrados por parroquia de residencia de la madre.</li>
+<li>
+<strong>Artículo en el sitio web</strong> con el método, la validación y las referencias.</li>
+<li>
+<strong>Actualización anual</strong> con cada publicación de estadísticas vitales del INEC y <strong>validación prospectiva</strong> con los nacimientos de 2026.</li>
+</ol>
+<p>Estos cambios se publicarán primero en GitHub, como versión de desarrollo; la siguiente versión en CRAN no se enviará antes de junio de 2027.</p>
+</div>
+<div class="section level3">
+<h3 id="cómo-citar-y-fuentes">Cómo citar y fuentes<a class="anchor" aria-label="anchor" href="#c%C3%B3mo-citar-y-fuentes"></a>
+</h3>
 <p><strong>Declaración sugerida:</strong> “Como análisis de sensibilidad se usaron los escenarios de fecundidad de pobecu, que corrigen las cohortes nacidas desde 2023 con los nacimientos registrados por el INEC (TGF registrada de 1,41 en 2025, convergente a 1,20 en el escenario central) y mantienen la mortalidad y la migración de la proyección oficial del INEC (Revisión 2024). No son cifras oficiales.”</p>
 <p>Fuentes:</p>
 <ul>
@@ -1429,6 +1967,21 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <a href="https://www.ecuadorencifras.gob.ec/defunciones-generales/" class="external-link">INEC: Estadísticas de Defunciones Generales, 2024</a>.</li>
 <li>
 <a href="https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/" class="external-link">INEC: Estimaciones y Proyecciones de Población, Revisión 2024</a>.</li>
+<li>
+<a href="https://population.un.org/wpp/" class="external-link">Naciones Unidas, División de Población: World Population Prospects 2024</a>.</li>
+</ul>
+<p>Referencias del contraste con bayesTFR:</p>
+<ul>
+<li>Alkema, L., Raftery, A. E., Gerland, P., Clark, S. J., Pelletier, F., Buettner, T. y Heilig, G. K. (2011). Probabilistic projections of the total fertility rate for all countries. <em>Demography</em>, 48(3), 815–839. <a href="https://doi.org/10.1007/s13524-011-0040-5" class="external-link uri">https://doi.org/10.1007/s13524-011-0040-5</a>
+</li>
+<li>Raftery, A. E., Alkema, L. y Gerland, P. (2014). Bayesian population projections for the United Nations. <em>Statistical Science</em>, 29(1), 58–68. <a href="https://doi.org/10.1214/13-STS419" class="external-link uri">https://doi.org/10.1214/13-STS419</a>
+</li>
+<li>Liu, P. y Raftery, A. E. (2020). Accounting for uncertainty about past values in probabilistic projections of the total fertility rate for most countries. <em>The Annals of Applied Statistics</em>, 14(2), 685–705. <a href="https://doi.org/10.1214/19-AOAS1294" class="external-link uri">https://doi.org/10.1214/19-AOAS1294</a>
+</li>
+<li>Ševčíková, H., Alkema, L. y Raftery, A. E. (2011). bayesTFR: An R package for probabilistic projections of the total fertility rate. <em>Journal of Statistical Software</em>, 43(1), 1–29. <a href="https://doi.org/10.18637/jss.v043.i01" class="external-link uri">https://doi.org/10.18637/jss.v043.i01</a>
+</li>
+<li>Ševčíková, H., Raftery, A. E. y Gerland, P. (2018). Probabilistic projection of subnational total fertility rates. <em>Demographic Research</em>, 38(60), 1843–1884. <a href="https://doi.org/10.4054/DemRes.2018.38.60" class="external-link uri">https://doi.org/10.4054/DemRes.2018.38.60</a>
+</li>
 </ul>
 </div>
 </div>

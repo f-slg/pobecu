@@ -11,9 +11,10 @@ residencia; calcula tasas y construye mapas con códigos de la División
 Político-Administrativa (DPA).
 
 Este es un paquete independiente. Las cifras nacionales, provinciales y
-cantonales proceden del **INEC, Revisión 2024, actualización con áreas
-de 2025**. Las cifras parroquiales son **estimaciones propias de
-pobecu**, no proyecciones oficiales del INEC.
+cantonales proceden del **Instituto Nacional de Estadística y Censos
+(INEC), Revisión 2024, actualización con áreas de 2025**. Las cifras
+parroquiales son **estimaciones propias de pobecu**, no proyecciones
+oficiales del INEC.
 
 > **Novedad en pobecu 0.4.0: escenarios ajustados por la fecundidad
 > registrada.** Desde 2024 nacen en Ecuador entre un 12 % y un 14 %
@@ -25,8 +26,9 @@ pobecu**, no proyecciones oficiales del INEC.
 > aceptan ahora `escenario = "fecundidad_central"` (o
 > `"fecundidad_constante"`, `"fecundidad_baja"`) para usar denominadores
 > corregidos con los nacimientos registrados por el INEC. Por defecto se
-> siguen usando las cifras oficiales. Comparación, método y limitaciones
-> en la [sección
+> siguen usando las cifras oficiales. Qué cambia, qué escenario usar,
+> método, limitaciones y un contraste con el modelo de fecundidad de las
+> Naciones Unidas en la [sección
 > 14](#id_14-escenarios-ajustados-por-la-fecundidad-registrada).
 
 Este README se genera ejecutando
@@ -1222,12 +1224,62 @@ defecto: sirven para planificar con denominadores más cercanos a los
 nacimientos observados y para medir la sensibilidad de un indicador al
 supuesto de fecundidad.
 
+**En resumen:**
+
+- Los escenarios corrigen solo a las personas nacidas desde 2023. Los
+  años hasta 2022, también en las parroquias, y las personas nacidas
+  antes de 2023 no cambian.
+- En el escenario central, Ecuador tendría en 2035 unos 524 000
+  habitantes menos que en la proyección oficial (−2,7 %). El efecto se
+  concentra en la niñez: en 2030 habría un 16,5 % menos de menores de 5
+  años, desde −4 % en Zamora Chinchipe hasta −34 % en Azuay.
+- bayesTFR, el modelo con el que la División de Población de las
+  Naciones Unidas (ONU) proyecta la fecundidad de todos los países,
+  alimentado con la TGF registrada, ubica la variante central cerca de
+  su mediana y el supuesto oficial en su extremo alto. Es un contraste
+  exploratorio.
+- Para cifras comparables con las publicaciones oficiales, usa
+  `"oficial"`; para planificar servicios para la niñez, compáralo con
+  `"fecundidad_central"`.
+
 ![Nacimientos registrados por el INEC, nacimientos implícitos en la
 proyección oficial y nacimientos de cada escenario de pobecu,
 2013-2050](reference/figures/README-escenarios-nacimientos.png)
 
 Nacimientos registrados por el INEC, nacimientos implícitos en la
 proyección oficial y nacimientos de cada escenario de pobecu, 2013-2050
+
+### Nacimientos registrados frente a la proyección oficial
+
+El INEC no publica los nacimientos anuales de su proyección; pobecu los
+aproxima con la población de 0 años, calibrada con 2015–2019 (paso 2 del
+método, más abajo). Los nacimientos registrados son los de las
+Estadísticas de Nacidos Vivos, llevados a la cifra más completa de cada
+año:
+
+| Año | Nacimientos registrados | Implícitos en la proyección | Diferencia | TGF registrada |
+|----|---:|---:|---:|---:|
+| 2015 | 290 264 | 301 600 | −3,7 % | 2,12 |
+| 2016 | 281 814 | 295 700 | −4,7 % | 2,03 |
+| 2017 | 292 059 | 289 400 | +0,9 % | 2,07 |
+| 2018 | 294 518 | 282 900 | +4,1 % | 2,05 |
+| 2019 | 287 092 | 276 100 | +4,0 % | 1,97 |
+| 2020 ¹ | 268 120 | 268 600 | −0,2 % | — |
+| 2021 ¹ | 252 726 | 261 100 | −3,2 % | — |
+| 2022 | 251 475 | 254 700 | −1,3 % | 1,71 |
+| 2023 | 240 077 | 249 900 | −3,9 % | 1,63 |
+| 2024 | 216 360 | 246 500 | **−12,2 %** | 1,47 |
+| 2025 ² | 208 985 | 244 100 | **−14,4 %** | 1,41 |
+
+¹ Pandemia de COVID-19: se excluyen de todos los cálculos. ² Cifra
+provisional, que puede subir con las inscripciones tardías. Los
+nacimientos implícitos se redondean a la centena porque son una
+aproximación.
+
+Entre 2015 y 2019 la diferencia osciló entre −4,7 % y +4,1 %, sin una
+dirección fija: es el margen del método. Desde 2024 supera el 12 % y
+sigue creciendo: en la proyección los nacimientos bajan alrededor de un
+1 % al año, y los registrados bajaron un 10 % solo en 2024.
 
 ### Escenarios disponibles
 
@@ -1252,12 +1304,76 @@ Las TGF de la tabla están en la escala de los **nacimientos
 registrados**, que es la misma con la que se comparan los escenarios con
 la proyección oficial; no son exactamente la TGF publicada por el INEC.
 
+Las variantes central y baja se acercan a su piso de forma exponencial:
+$`\mathrm{TGF}_t = \mathrm{TGF}_\infty + (1{,}41 - \mathrm{TGF}_\infty)\,2^{-(t-2025)/5}`$,
+con $`\mathrm{TGF}_\infty`$ igual a 1,20 o 1,00. Cada 5 años recorren la
+mitad de la distancia que les falta: la central pasa por 1,31 en 2030,
+1,25 en 2035 y 1,21 en 2050.
+
 ![Tasa global de fecundidad registrada, implícita en la proyección
 oficial y supuesta en cada
 escenario](reference/figures/README-escenarios-tgf.png)
 
 Tasa global de fecundidad registrada, implícita en la proyección oficial
 y supuesta en cada escenario
+
+### Qué cambia y qué no
+
+Los escenarios solo modifican a las personas nacidas desde 2023, el
+primer año que el Censo 2022 no observó. En cada año $`t`$ cambian las
+edades de 0 a $`t - 2023`$; el resto de la pirámide es el de la
+proyección oficial:
+
+``` r
+
+# Cociente entre el escenario central y la proyección oficial por edad simple
+cociente <- do.call(rbind, lapply(c(2025, 2030, 2035), function(a) {
+  of <- poblacion("nacional", anio = a, edad = "simple")
+  ce <- poblacion("nacional", anio = a, edad = "simple",
+                  escenario = "fecundidad_central")
+  data.frame(anio = a, edad = of$edad, cociente = ce$poblacion / of$poblacion)
+}))
+#> Nota: los escenarios de fecundidad son una estimación de pobecu con los nacimientos registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios. (Este aviso se muestra una vez por sesión.)
+
+# Edades que cambian cada año: solo las nacidas desde 2023
+cambian <- subset(cociente, abs(cociente - 1) > 1e-9)
+aggregate(edad ~ anio, data = cambian, FUN = function(x) paste(min(x), "a", max(x)))
+#>   anio   edad
+#> 1 2025  0 a 2
+#> 2 2030  0 a 7
+#> 3 2035 0 a 12
+
+# En 2030 cambian las edades de 0 a 7 años; desde los 8 la población es la oficial
+round(xtabs(cociente ~ anio + edad, data = subset(cociente, anio == 2030 & edad <= 9)), 3)
+#>       edad
+#> anio       0     1     2     3     4     5     6     7     8     9
+#>   2030 0.819 0.827 0.835 0.844 0.852 0.867 0.919 0.980 1.000 1.000
+```
+
+En 2030, la población de 7 años apenas cambia (−2 %), porque los
+nacimientos de 2023 aún eran cercanos a la proyección; los menores de 5
+años son entre un 15 % y un 18 % menos. Cada cohorte conserva su factor
+al envejecer. Lo que **no** cambia:
+
+- **Los años hasta 2022**, en todos los niveles, incluidas las
+  estimaciones parroquiales de 2010–2022. Los escenarios no sirven para
+  reconstruir el pasado: ese tramo se apoya en los censos.
+- **La mortalidad y la migración por edad y sexo**, que son las de la
+  proyección del INEC.
+- **La distribución dentro de cada provincia.** Cada provincia aplica su
+  propio diferencial de nacimientos, pero los cantones heredan el factor
+  de su provincia y las parroquias el de su cantón: la participación de
+  cada cantón en su provincia y de cada parroquia en su cantón es la
+  misma que sin escenario, salvo redondeo.
+- **La proporción por sexo y área.** En provincias, cantones y
+  parroquias el factor es igual para hombres y mujeres y para las áreas
+  urbana y rural.
+
+El nivel nacional se ajusta de 2023 a 2050 y los demás niveles de 2023 a
+2035, los años que cubre la proyección del INEC en cada nivel. Desde
+2035, las primeras mujeres nacidas en 2023 cumplen 12 años y el
+escenario reduce también, poco a poco, los nacimientos que tendrán (eco
+de cohortes).
 
 ### Proyección oficial frente a pobecu
 
@@ -1270,7 +1386,6 @@ comparacion <- do.call(rbind, lapply(escenarios, function(e) {
   d$escenario <- e
   d
 }))
-#> Nota: los escenarios de fecundidad son una estimación de pobecu con los nacimientos registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios. (Este aviso se muestra una vez por sesión.)
 comparacion$escenario <- factor(
   comparacion$escenario, levels = escenarios,
   labels = c("Oficial INEC", "pobecu: fecundidad constante",
@@ -1409,6 +1524,59 @@ Con un denominador menor, la misma cantidad de dosis da una cobertura
 mayor. Compara siempre con el escenario `"oficial"` y reporta ambos
 cuando la diferencia cambie las conclusiones.
 
+Para un análisis de sensibilidad, calcula el mismo denominador con los
+cuatro escenarios:
+
+``` r
+
+# Menores de 1 año del cantón Loja en 2030 según cada escenario
+sapply(escenarios, function(e) {
+  d <- poblacion("canton", anio = 2030, canton = "1101", edad = c(0, 1),
+                 escenario = e)
+  d$poblacion[d$edad == "0"]
+})
+#>              oficial fecundidad_constante   fecundidad_central      fecundidad_baja
+#>                 3389                 2631                 2447                 2275
+```
+
+En las parroquias, el escenario se aplica con el factor de su cantón:
+
+``` r
+
+# Menores de 5 años en las parroquias más pobladas del cantón Loja, 2030
+parr_oficial <- poblacion("parroquia", anio = 2030, canton = "1101",
+                          edad = c(0, 5))
+parr_central <- poblacion("parroquia", anio = 2030, canton = "1101",
+                          edad = c(0, 5), escenario = "fecundidad_central")
+parr <- subset(parr_oficial, edad == "0-4",
+               select = c(dpa_parroq, parroquia, poblacion))
+parr$central <- parr_central$poblacion[
+  match(paste(parr$dpa_parroq, "0-4"),
+        paste(parr_central$dpa_parroq, parr_central$edad))]
+head(parr[order(-parr$poblacion), ], 5)
+#>    dpa_parroq  parroquia poblacion central
+#> 1      110150       Loja     15503   11383
+#> 13     110156  Malacatos       618     454
+#> 15     110157  San Lucas       413     303
+#> 23     110161 Vilcabamba       355     261
+#> 21     110160     Taquil       313     230
+```
+
+### ¿Qué escenario usar?
+
+| Si necesitas… | Usa | Por qué |
+|----|----|----|
+| Cifras comparables con las publicaciones del INEC y del Ministerio de Salud Pública, o series históricas | `"oficial"` | Es la proyección oficial vigente y el valor por defecto. |
+| Planificar servicios para la niñez: vacunas, control de niño sano, cupos escolares, insumos | `"fecundidad_central"`, junto con `"oficial"` | Parte de los nacimientos ya registrados y supone que la caída continúa a un ritmo moderado; queda cerca de la mediana de bayesTFR, algo por debajo. |
+| Un límite superior plausible si la fecundidad deja de bajar | `"fecundidad_constante"` | Mantiene la TGF de 2025; dos de cada tres trayectorias de bayesTFR quedan por debajo. |
+| Una prueba de estrés con una caída intensa y sostenida | `"fecundidad_baja"` | Escenario de cola: solo entre el 14 % y el 21 % de las trayectorias de bayesTFR quedan por debajo. |
+
+Entre `"fecundidad_baja"` y `"fecundidad_constante"` queda alrededor de
+la mitad de las trayectorias de bayesTFR; el supuesto oficial queda por
+encima del 89 % de ellas (ver el contraste, más abajo). Cuando el
+escenario cambie una conclusión, reporta ambas cifras e incluye la
+declaración sugerida al final de esta sección.
+
 ### Método
 
 1.  **Fecundidad observada.** Tasas específicas por edad simple de la
@@ -1455,30 +1623,185 @@ proyección oficial.
 [`pob_ajustar()`](https://f-slg.github.io/pobecu/reference/pob_ajustar.md)
 y
 [`pob_estimar()`](https://f-slg.github.io/pobecu/reference/pob_estimar.md)
-se entrenan siempre con las cifras oficiales.
+se entrenan siempre con las cifras oficiales. Los escenarios son
+trayectorias deterministas: no expresan la incertidumbre de la
+fecundidad futura, de la que el contraste con bayesTFR da una primera
+medida.
 
-**Contraste con el modelo de la ONU (exploratorio).** Para evaluar esos
-pisos se proyectó la TGF de Ecuador con bayesTFR, el modelo bayesiano
-con el que la División de Población de la ONU proyecta la fecundidad de
-todos los países, alimentado con la TGF registrada. Su mediana es de
-1,33 hijos por mujer en 2035 (intervalo del 80 %: 1,04–1,56) y de 1,30
-en 2050 (0,93–1,63). El supuesto del INEC queda en los percentiles 89 a
-98 de esa distribución: según el modelo, la probabilidad de que la TGF
-lo supere es del 2 % en 2030 y del 7 % en 2035. La variante central de
-pobecu cae hacia el percentil 35–39, la constante hacia el 66–68 y la
-baja hacia el 14–21. Con la mediana, la población de 2035 sería de 19,05
-millones, un 2,4 % menos que en la proyección oficial. Es una corrida
-exploratoria; método, convergencia, gráficos y límites en la
-[validación](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio),
-y los pasos para incorporarla al paquete en el [issue
-\#21](https://github.com/f-slg/pobecu/issues/21).
+### Contraste con el modelo de fecundidad de la ONU (bayesTFR)
 
-**Reproducibilidad.** Los scripts de
-[`validacion/estadisticas-vitales/`](https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales)
-descargan las estadísticas vitales del INEC, comparan nacimientos y
-defunciones registrados con la proyección, construyen los escenarios y
-verifican la mortalidad. `data-raw/10_escenarios_fecundidad.R` los
-ejecuta y guarda los factores que usa el paquete.
+Los pisos de las variantes central y baja (1,20 y 1,00) son supuestos de
+pobecu. Para contrastarlos se proyectó la TGF de Ecuador con
+**bayesTFR**, el modelo bayesiano jerárquico con el que la División de
+Población de la ONU proyecta la fecundidad de todos los países en *World
+Population Prospects* (WPP). El modelo aprende de la evolución de la
+fecundidad de unos 200 países y la combina con la serie de cada uno; en
+lugar de un valor, produce miles de trayectorias posibles, de las que se
+obtienen la mediana y los intervalos de probabilidad. Es una **corrida
+exploratoria**: todavía no forma parte del paquete.
+
+- **Modelo.** Versión anual de bayesTFR (Liu y Raftery 2020) con dos
+  fases: el descenso de la fecundidad (fase II, una curva doble
+  logística propia de cada país) y la postransición (fase III, que
+  oscila alrededor de un nivel de largo plazo aprendido de los países
+  que ya terminaron el descenso).
+- **Datos.** TGF anual de WPP 2024 para todos los países (1950–2023).
+  Para Ecuador, WPP 2024 hasta 2019 y, desde 2022, la variación de la
+  TGF registrada aplicada al nivel de WPP (empalme); 2020 y 2021 se
+  interpolan. WPP 2024 no recoge la caída reciente: estima 1,82 hijos
+  por mujer en 2023, frente a 1,63 de registro.
+- **Simulación.** Cadenas de Markov Monte Carlo (MCMC): 8 cadenas de 10
+  000 iteraciones en la fase II y de 50 000 en la fase III, y 2000
+  trayectorias hasta 2050. Una cadena quedó atascada y se excluyó con
+  una regla automática.
+- **Propagación.** Las trayectorias se llevan a la escala de los
+  nacimientos registrados (1,41 en 2025) y cada una pasa por el mismo
+  cálculo de nacimientos y cohortes de los escenarios, con la mortalidad
+  y la migración del INEC. Ese cálculo reproduce exactamente las tres
+  variantes.
+
+![TGF de Ecuador proyectada por bayesTFR, con intervalos de 80 % y 95 %,
+frente a la TGF registrada, la proyección del INEC, WPP 2024 y las
+variantes de pobecu,
+2013-2050](reference/figures/README-escenarios-bayestfr.png)
+
+TGF de Ecuador proyectada por bayesTFR, con intervalos de 80 % y 95 %,
+frente a la TGF registrada, la proyección del INEC, WPP 2024 y las
+variantes de pobecu, 2013-2050
+
+**TGF de Ecuador** (hijos por mujer, escala de nacimientos registrados):
+
+|                              | 2030      | 2035      | 2040      | 2050      |
+|------------------------------|-----------|-----------|-----------|-----------|
+| bayesTFR: mediana            | **1,35**  | **1,33**  | **1,32**  | **1,30**  |
+| bayesTFR: intervalo del 80 % | 1,14–1,52 | 1,04–1,56 | 1,00–1,59 | 0,93–1,63 |
+| bayesTFR: intervalo del 95 % | 1,03–1,60 | 0,89–1,68 | 0,84–1,75 | 0,74–1,81 |
+| Proyección oficial del INEC  | 1,60      | 1,59      | 1,60      | 1,62      |
+| WPP 2024 (ONU)               | 1,69      | 1,67      | 1,65      | 1,63      |
+| pobecu: constante            | 1,41      | 1,41      | 1,41      | 1,41      |
+| pobecu: central              | 1,31      | 1,25      | 1,23      | 1,21      |
+| pobecu: baja                 | 1,21      | 1,10      | 1,05      | 1,01      |
+
+**Ubicación de cada supuesto** en la distribución de bayesTFR. El
+percentil es el porcentaje de trayectorias con una TGF menor que la del
+supuesto:
+
+|  | 2030 | 2035 | 2040 | 2050 |
+|----|----|----|----|----|
+| Percentil de pobecu: constante | 68 | 67 | 68 | 66 |
+| Percentil de pobecu: central | 39 | 36 | 35 | 37 |
+| Percentil de pobecu: baja | 21 | 15 | 14 | 16 |
+| Percentil de la proyección oficial del INEC | 98 | 93 | 91 | 89 |
+| Probabilidad de que la TGF baje de 1,20 | 19 % | 27 % | 31 % | 36 % |
+| Probabilidad de que la TGF quede por debajo de la de 2025 (1,41) | 68 % | 67 % | 68 % | 66 % |
+| Probabilidad de que la TGF supere el supuesto del INEC | 2 % | 7 % | 9 % | 11 % |
+
+**Nacimientos y población nacional** (mediana e intervalo del 80 %;
+población en millones):
+
+|  | 2030 | 2035 | 2040 | 2050 |
+|----|----|----|----|----|
+| Nacimientos, bayesTFR | 202 800 (170 800–228 300) | 199 900 (157 600–235 600) | 193 100 (146 300–233 900) | 161 400 (113 000–206 700) |
+| Nacimientos, proyección oficial | 240 800 | 240 500 | 236 100 | 216 000 |
+| Nacimientos, pobecu central | 196 400 | 189 100 | 180 000 | 148 700 |
+| Población, bayesTFR | 18,56 (18,47–18,64) | 19,05 (18,77–19,27) | 19,48 (18,98–19,88) | 19,94 (19,01–20,74) |
+| Población, proyección oficial | 18,82 | 19,52 | 20,16 | 21,14 |
+| Población, pobecu central | 18,55 | 18,99 | 19,35 | 19,69 |
+| Diferencia con la oficial: mediana de bayesTFR | −1,4 % | −2,4 % | −3,4 % | −5,7 % |
+| Diferencia con la oficial: pobecu central | −1,4 % | −2,7 % | −4,0 % | −6,9 % |
+
+**Lectura de los resultados.**
+
+- **El supuesto oficial queda en el extremo alto.** Según el modelo, la
+  probabilidad de que la TGF lo supere es del 2 % en 2030 y del 11 %
+  en 2050. La población oficial de 2030 y 2035 queda por encima de las
+  2000 trayectorias, porque los nacimientos de 2023–2025 ya registrados
+  fueron menores que los proyectados.
+- **El modelo espera que la caída se frene, no que se revierta.** La
+  mediana pasa de 1,41 (2025) a 1,33 (2035) y 1,30 (2050), y dos de cada
+  tres trayectorias quedan por debajo del nivel de 2025. El nivel de
+  largo plazo de la fase III, estimado con los 41 países que ya
+  terminaron el descenso, ronda 1,3–1,4 hijos por mujer.
+- **Las tres variantes de pobecu son plausibles.** Caen dentro del
+  intervalo del 95 %: la central, algo por debajo de la mediana; la
+  constante, algo por encima; la baja, en la cola inferior.
+- **Efecto en la población.** Con la mediana, Ecuador tendría unos 463
+  000 habitantes menos que en la proyección oficial en 2035 (−2,4 %) y
+  1,2 millones menos en 2050 (−5,7 %), un efecto algo menor que el del
+  escenario central (−2,7 % y −6,9 %).
+
+**Convergencia y límites.** Una de las 8 cadenas de la fase II quedó
+atrapada con hiperparámetros en el borde de su rango y se excluyó con
+una regla automática: se descarta una cadena si la media de algún
+hiperparámetro se aleja más de 10 desviaciones típicas de la mediana de
+las cadenas. Con las 7 restantes, 2 de 112 parámetros superan 1,1 en el
+diagnóstico de Gelman-Rubin, que compara la variación entre cadenas y
+dentro de ellas; los parámetros de Ecuador convergen, y con o sin las
+cadenas dudosas la mediana y el intervalo del 80 % cambian 0,02 hijos
+por mujer o menos. La ONU usa cadenas de 62 000 iteraciones, así que
+esta corrida es exploratoria. Además, el empalme hereda la escala de
+WPP, la cifra de 2025 es provisional, el nivel de largo plazo se estima
+con pocos países, la mortalidad y la migración son las del INEC y el
+análisis es solo nacional. Método completo, diagnósticos y gráficos en
+la [validación de
+bayesTFR](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio).
+
+### Validación y reproducibilidad
+
+Todo el proceso se reproduce con los scripts de
+[`validacion/estadisticas-vitales/`](https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales),
+que se ejecutan desde la raíz del repositorio y descargan los datos del
+INEC:
+
+| Script | Qué hace |
+|----|----|
+| `01_registros_vs_proyeccion.R` | Compara los nacimientos y las defunciones registrados con los de la proyección oficial, nacional y por provincia. |
+| `02_escenario_nacimientos.R` | Primer escenario exploratorio (brecha de nacimientos constante); no se usa en el paquete. |
+| `03_fecundidad.R` | Tasas de fecundidad por edad de la madre, TGF registrada e implícita en la proyección, las tres variantes y los factores por cohorte de todos los niveles. |
+| `04_mortalidad.R` | Verifica la mortalidad: seguimiento de cohortes de 65 y más años, tasas por edad y esperanza de vida de registro. |
+| `05_bayestfr_simulacion.R` | Simulación de bayesTFR (entre una y dos horas con 8 núcleos). |
+| `06_bayestfr_comparacion.R` | Compara las trayectorias de bayesTFR con las variantes, la proyección oficial y WPP 2024. |
+| `data-raw/10_escenarios_fecundidad.R` | Ejecuta 01 y 03 y guarda en `R/sysdata.rda` los factores que usa el paquete. |
+
+Las pruebas automáticas del paquete (`tests/testthat/test-escenarios.R`)
+comprueban en cada cambio que el escenario `"oficial"` no altera nada,
+que los años hasta 2022 y las cohortes anteriores a 2023 quedan
+intactos, que los totales coinciden con la validación que generó los
+factores, que provincias, cantones y parroquias suman al nivel superior
+(también por sexo) y que una unidad sin factores produce un error en
+lugar de cifras mezcladas.
+
+### Hoja de ruta hacia pobecu 0.5.0
+
+El [issue \#21](https://github.com/f-slg/pobecu/issues/21) reúne los
+pasos para convertir el contraste con bayesTFR en un escenario del
+paquete:
+
+1.  **Convergencia estándar:** cadenas de 62 000 iteraciones, como la
+    ONU, y todos los parámetros por debajo de 1,1 en el diagnóstico de
+    Gelman-Rubin.
+2.  **Validación fuera de muestra:** ajustar el modelo con datos hasta
+    2019 y hasta 2022 y medir si habría anticipado la caída de
+    2022–2025.
+3.  **Sensibilidad** al empalme, al tratamiento de 2020–2021 y a la
+    corrección de la cifra provisional de 2025.
+4.  **Provincias** con su propia TGF registrada (`tfr.predict.subnat()`
+    de bayesTFR), en lugar del diferencial fijo de 2024–2025.
+5.  **Escenario `"fecundidad_bayesiana"`** (mediana, con límites del 80
+    %), coherente entre niveles y sin dependencias nuevas; `"oficial"`
+    seguirá como valor por defecto.
+6.  **Parroquias:** repartir a los menores de 5 años de cada cantón con
+    los nacimientos registrados por parroquia de residencia de la madre.
+7.  **Artículo en el sitio web** con el método, la validación y las
+    referencias.
+8.  **Actualización anual** con cada publicación de estadísticas vitales
+    del INEC y **validación prospectiva** con los nacimientos de 2026.
+
+Estos cambios se publicarán primero en GitHub, como versión de
+desarrollo; la siguiente versión en CRAN no se enviará antes de junio de
+2027.
+
+### Cómo citar y fuentes
 
 **Declaración sugerida:** “Como análisis de sensibilidad se usaron los
 escenarios de fecundidad de pobecu, que corrigen las cohortes nacidas
@@ -1495,6 +1818,30 @@ Fuentes:
   2024](https://www.ecuadorencifras.gob.ec/defunciones-generales/).
 - [INEC: Estimaciones y Proyecciones de Población, Revisión
   2024](https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/).
+- [Naciones Unidas, División de Población: World Population Prospects
+  2024](https://population.un.org/wpp/).
+
+Referencias del contraste con bayesTFR:
+
+- Alkema, L., Raftery, A. E., Gerland, P., Clark, S. J., Pelletier, F.,
+  Buettner, T. y Heilig, G. K. (2011). Probabilistic projections of the
+  total fertility rate for all countries. *Demography*, 48(3), 815–839.
+  <https://doi.org/10.1007/s13524-011-0040-5>
+- Raftery, A. E., Alkema, L. y Gerland, P. (2014). Bayesian population
+  projections for the United Nations. *Statistical Science*, 29(1),
+  58–68. <https://doi.org/10.1214/13-STS419>
+- Liu, P. y Raftery, A. E. (2020). Accounting for uncertainty about past
+  values in probabilistic projections of the total fertility rate for
+  most countries. *The Annals of Applied Statistics*, 14(2), 685–705.
+  <https://doi.org/10.1214/19-AOAS1294>
+- Ševčíková, H., Alkema, L. y Raftery, A. E. (2011). bayesTFR: An R
+  package for probabilistic projections of the total fertility rate.
+  *Journal of Statistical Software*, 43(1), 1–29.
+  <https://doi.org/10.18637/jss.v043.i01>
+- Ševčíková, H., Raftery, A. E. y Gerland, P. (2018). Probabilistic
+  projection of subnational total fertility rates. *Demographic
+  Research*, 38(60), 1843–1884.
+  <https://doi.org/10.4054/DemRes.2018.38.60>
 
 # Package index
 

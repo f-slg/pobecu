@@ -274,6 +274,14 @@ poblacion("nacional", anio = c(2030, 2035, 2050), escenario = "fecundidad_centra
 pob_tasa(datos, "casos", nivel = "provincia", escenario = "fecundidad_central")
 ```
 
+**What changes and what does not.** Only people born since 2023 are
+adjusted: in year *t*, ages 0 to *t* − 2023 change (0–7 in 2030, 0–12 in
+2035) and the rest of the pyramid is INEC’s. Years up to 2022 are
+unchanged at every level, including the 2010–2022 parish estimates, so
+the scenarios do not revise the past. Cantons inherit their province’s
+factor and parishes their canton’s, so each unit keeps its share within
+the level above.
+
 Births by single age of the mother come from INEC’s live birth
 statistics (2020-2021 excluded because of COVID-19); mortality and
 migration are INEC’s. The national level covers 2023-2050 and the other
@@ -296,20 +304,63 @@ scenario](reference/figures/README-escenarios-nacimientos.png)
 scenario and the official projection, by
 province](reference/figures/README-escenarios-provincias-1.png)
 
-An exploratory check with bayesTFR, the Bayesian model the UN Population
-Division uses to project fertility for all countries, fed with Ecuador’s
-registered TFR, gives a median of 1.33 children per woman in 2035 (80%
-interval 1.04–1.56) and 1.30 in 2050. INEC’s assumption falls at the
-89th–98th percentiles of that distribution, the central scenario at the
-35th–39th, the constant one at the 66th–68th and the low one at the
-14th–21st
-([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio);
-roadmap in [issue \#21](https://github.com/f-slg/pobecu/issues/21)).
+**Which scenario to use.**
 
-> The full method, the mortality check (cohorts aged 65+) and the
-> limitations are in the [Spanish
-> README](https://f-slg.github.io/pobecu/README.html#14-escenarios-ajustados-por-la-fecundidad-registrada);
-> the scripts are in `validacion/estadisticas-vitales/`.
+| If you need… | Use |
+|----|----|
+| Figures comparable with INEC or Ministry of Public Health publications, or historical series | `"oficial"` (default) |
+| Planning services for children (vaccines, well-child visits, school places, supplies) | `"fecundidad_central"`, alongside `"oficial"` |
+| A plausible upper bound if fertility stops falling | `"fecundidad_constante"` |
+| A stress test with a sharp, sustained decline | `"fecundidad_baja"` |
+
+### Comparison with the UN fertility model (bayesTFR, exploratory)
+
+The floors of the central and low scenarios (1.20 and 1.00) are pobecu
+assumptions. To check them, Ecuador’s TFR was projected with bayesTFR,
+the Bayesian hierarchical model the United Nations (UN) Population
+Division uses in *World Population Prospects* (WPP). It was fed with WPP
+2024 for all countries and, for Ecuador, with the registered TFR spliced
+onto WPP from 2022 (8 Markov chain Monte Carlo chains, 2,000
+trajectories to 2050). Results on the registered-births scale:
+
+| TFR (children per woman) | 2030 | 2035 | 2040 | 2050 |
+|----|----|----|----|----|
+| bayesTFR median | **1.35** | **1.33** | **1.32** | **1.30** |
+| bayesTFR 80% interval | 1.14–1.52 | 1.04–1.56 | 1.00–1.59 | 0.93–1.63 |
+| INEC official projection | 1.60 | 1.59 | 1.60 | 1.62 |
+| WPP 2024 (UN) | 1.69 | 1.67 | 1.65 | 1.63 |
+| pobecu central scenario | 1.31 | 1.25 | 1.23 | 1.21 |
+| Percentile of INEC’s assumption | 98 | 93 | 91 | 89 |
+| Percentile of the central scenario | 39 | 36 | 35 | 37 |
+| Percentile of the constant / low scenarios | 68 / 21 | 67 / 15 | 68 / 14 | 66 / 16 |
+
+![Ecuador's TFR projected by bayesTFR with 80% and 95% intervals,
+compared with the registered TFR, the INEC projection, WPP 2024 and the
+pobecu scenarios](reference/figures/README-escenarios-bayestfr.png)
+
+The model expects the decline to slow down rather than reverse, and
+INEC’s assumption lies at the top of the distribution (2% probability of
+being exceeded in 2030, 11% in 2050). With the bayesTFR median, Ecuador
+would have about 463,000 fewer inhabitants than in the official
+projection in 2035 (−2.4%) and 1.2 million fewer in 2050 (−5.7%). This
+is an exploratory run: the UN uses chains of 62,000 iterations, and 2 of
+112 parameters have not fully converged, although Ecuador’s results
+change by 0.02 children per woman or less across chain choices
+([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio)).
+
+**Roadmap** ([issue \#21](https://github.com/f-slg/pobecu/issues/21)):
+standard convergence, out-of-sample validation with data up to 2019 and
+2022, provinces with their own registered TFR, a
+`"fecundidad_bayesiana"` scenario with 80% bounds, allocation of
+under-5s to parishes using births registered by the mother’s parish of
+residence, and annual updates. Changes go to GitHub first; the next CRAN
+release will not be submitted before June 2027.
+
+> The full method, the registered-versus-projected births table, the
+> mortality check (cohorts aged 65+), the limitations and the validation
+> scripts are in the [Spanish
+> README](https://f-slg.github.io/pobecu/README.html#14-escenarios-ajustados-por-la-fecundidad-registrada)
+> and in `validacion/estadisticas-vitales/`.
 
 ## Glossary
 
