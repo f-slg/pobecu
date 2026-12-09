@@ -27,8 +27,8 @@ indicators and to build maps together with the sister package
 
 This is an independent package. National, provincial and cantonal figures come
 from **INEC** (National Institute of Statistics and Censuses), **Revision 2024,
-updated with areas in 2025**. Parish figures are **pobecu's own estimates**, not
-official INEC projections.
+2025 area update**. Parish figures are **pobecu's own estimates**, not official
+INEC projections.
 
 <img src="man/figures/README-principal.png" width="100%" alt="Three panels: population of Ecuador 1950-2050, population pyramids for 2025 and 2050, and population density of the 221 cantons in 2025" />
 
@@ -43,7 +43,7 @@ official INEC projections.
 
 `anio` (year) refers to **30 June**. Figures up to 2022 are demographic
 estimates; from 2023 onwards they are projections. The 2022 figures are not the
-census count.
+census counts.
 
 ## Installation and first query
 
@@ -68,9 +68,9 @@ pob_fuentes()                                   # available coverage
 
 ## Querying territories and years
 
-Names are matched ignoring case and accents, and numeric codes recover their
-leading zeros. For repeated names (e.g. Bolívar, Olmedo) also give the
-province or use the DPA code.
+Names are matched ignoring case and accents, and numeric codes are normalized
+to restore their leading zeros. For repeated names (e.g. Bolívar, Olmedo), also
+give the province or use the DPA code.
 
 ```r
 poblacion("provincia", anio = 2025)
@@ -188,7 +188,7 @@ reproducible audit that reads the original INEC Excel files with a reader
 independent of the one used to build the package. More than **six million
 cells** — every single-year and five-year age group at the three official
 levels, sex and area totals, the 2010 and 2022 census counts of the 1,042
-parishes and the parish-to-canton sums — match with **zero differences**.
+parishes and the parish-to-canton sums — show **zero differences**.
 
 ## Reconstruction and scenarios 1900–2100
 
@@ -207,12 +207,14 @@ escenarios <- pob_estimar(nivel = "todos", anio = 1900:2100, modelo = modelo,
 
 <img src="man/figures/README-modelo-nacional-1.png" width="100%" alt="Population of Ecuador 1900-2100: INEC trajectory 1950-2050 and the model extension with conditional bands" />
 
-> **Interpretation.** The 1900 end is a reconstruction on 2022 Census units,
-> not a claim about historical jurisdictions; the 2100 end is a scenario
+> **Interpretation.** The 1900 figure is a reconstruction on 2022 Census units,
+> not a claim about historical jurisdictions, and no local observations from
+> 1900 are available here to validate it. The 2100 figure is a scenario
 > conditional on assumptions, not an official projection or a validated
-> forecast. Bands exclude parameter, source and territorial-change uncertainty.
-> The full model description, sensitivity analysis and temporal validation are
-> in the [Spanish README](README.md#13-reconstrucción-y-escenarios-de-población-19002100).
+> forecast. Bands exclude uncertainty from parameters, data sources and
+> territorial changes. The full model description, sensitivity analysis and
+> temporal validation are in the
+> [Spanish README](README.md#13-reconstrucción-y-escenarios-de-población-19002100).
 
 ## Fertility-adjusted scenarios (pobecu 0.4.0)
 
