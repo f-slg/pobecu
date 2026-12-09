@@ -5,6 +5,13 @@
   bayesTFR, el modelo de la ONU, alimentado con la TGF registrada de Ecuador.
   No cambia el paquete; la hoja de ruta para incorporarlo está en el issue #21.
 
+* README: la sección 14 detalla los nacimientos registrados frente a la
+  proyección, qué edades y años cambian en cada escenario, cuál usar según el
+  análisis, el contraste con bayesTFR (tablas y figura) y la hoja de ruta hacia
+  la 0.5.0; el README en inglés lo resume. `03_fecundidad.R` y
+  `06_bayestfr_comparacion.R` copian a `man/figures/` las figuras que muestra
+  el README.
+
 # pobecu 0.4.0
 
 * Nuevos escenarios ajustados por la fecundidad registrada: `poblacion()`,

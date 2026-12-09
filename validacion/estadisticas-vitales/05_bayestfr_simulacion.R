@@ -5,7 +5,7 @@
 # bayesTFR (CRAN) y wpp2024 (https://github.com/PPgp/wpp2024).
 #
 # Método: modelo bayesiano jerárquico de la División de Población de la ONU,
-# versión anual (Alkema et al. 2011; Raftery et al. 2013; Liu y Raftery 2020).
+# versión anual (Alkema et al. 2011; Raftery et al. 2014; Liu y Raftery 2020).
 #   - Datos: estimaciones anuales de la TGF de World Population Prospects 2024
 #     (WPP 2024) para todos los países, 1950-2023.
 #   - Ecuador: WPP 2024 hasta 2019 y, desde 2022, la variación relativa de la
@@ -19,7 +19,7 @@
 #   - Se usa use.wpp.data = FALSE con un archivo completo: con TRUE, bayesTFR
 #     descarta los años del archivo propio que no están en WPP (2024-2025).
 #
-# Ejecutar desde la raíz del repositorio (cerca de una hora con 8 núcleos):
+# Ejecutar desde la raíz del repositorio (entre una y dos horas con 8 núcleos):
 #   Rscript validacion/estadisticas-vitales/05_bayestfr_simulacion.R
 # Longitud: variables de entorno BAYESTFR_ITER (fase II, 10000 por cadena),
 # BAYESTFR_CADENAS (8) y BAYESTFR_ITER3 (fase III, 50000 por cadena). La ONU
