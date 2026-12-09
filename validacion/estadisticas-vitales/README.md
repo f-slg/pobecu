@@ -11,12 +11,15 @@ repositorio, en este orden:
 | `02_escenario_nacimientos.R` | Primer escenario exploratorio: brecha de nacimientos constante desde 2026. No se usa en el paquete. |
 | `03_fecundidad.R` | Tasas de fecundidad por edad simple de la madre, TGF observada e implícita en el INEC, tres variantes de TGF y escenarios por cohortes para todos los niveles. Guarda `resultados/fecundidad_factores.rds`. |
 | `04_mortalidad.R` | Verifica la mortalidad: muertes de 65+ y 80+ supuestas por la proyección (seguimiento de cohortes) frente a las registradas; tasas por edad y esperanza de vida de registro. |
-| `05_bayestfr_simulacion.R` | Proyección probabilística de la TGF con bayesTFR, el modelo de la ONU (versión anual): WPP 2024 para todos los países y la serie de Ecuador empalmada con la TGF registrada; fases II y III y 2000 trayectorias hasta 2050. Tarda cerca de dos horas con 8 núcleos. |
+| `05_bayestfr_simulacion.R` | Proyección probabilística de la TGF con bayesTFR, el modelo de la ONU (versión anual): WPP 2024 para todos los países y la serie de Ecuador empalmada con la TGF registrada; fases II y III y 2000 trayectorias hasta 2050. Tarda entre una y dos horas con 8 núcleos, según el equipo. |
 | `06_bayestfr_comparacion.R` | Lleva las trayectorias a la escala de registro, calcula los nacimientos y la población nacional de cada una con el método de 03 (validado contra las tres variantes) y las compara con las variantes, el INEC y WPP 2024. |
 | `funciones_escenario.R` | Funciones comunes de 02, 03 y 06. |
 
 `data-raw/10_escenarios_fecundidad.R` ejecuta 01 y 03 y guarda en
-`R/sysdata.rda` los factores que usa el paquete.
+`R/sysdata.rda` los factores que usa el paquete. 03 y 06 copian además sus
+figuras principales a `man/figures/` (`README-escenarios-tgf.png`,
+`README-escenarios-nacimientos.png` y `README-escenarios-bayestfr.png`), que
+se muestran en la sección 14 del README del paquete.
 
 Los años 2020 y 2021 (COVID-19) se excluyen de todo ajuste. Los insumos del
 INEC (`insumos/`) y los archivos pesados de `resultados/` (`*.rds`, `*.gz`) no
@@ -26,6 +29,53 @@ se versionan; se regeneran al ejecutar los scripts. Requieren `dplyr`, `tidyr`,
 además `bayesTFR` y `snowFT` (CRAN) y `wpp2024`
 (`remotes::install_github("PPgp/wpp2024")`); la simulación se guarda en
 `simulaciones/`, que tampoco se versiona.
+
+## Cómo ejecutar
+
+Desde la raíz del repositorio:
+
+```sh
+# Estadísticas vitales frente a la proyección, variantes y mortalidad
+Rscript validacion/estadisticas-vitales/01_registros_vs_proyeccion.R
+Rscript validacion/estadisticas-vitales/03_fecundidad.R
+Rscript validacion/estadisticas-vitales/04_mortalidad.R
+
+# Factores que usa el paquete (ejecuta 01 y 03 y escribe R/sysdata.rda)
+Rscript data-raw/10_escenarios_fecundidad.R
+
+# bayesTFR: simulación y comparación (requieren 03)
+Rscript validacion/estadisticas-vitales/05_bayestfr_simulacion.R
+Rscript validacion/estadisticas-vitales/06_bayestfr_comparacion.R
+```
+
+Opciones de 05, como variables de entorno:
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `BAYESTFR_ITER` | 10000 | Iteraciones por cadena en la fase II. La ONU usa 62000. |
+| `BAYESTFR_CADENAS` | 8 | Número de cadenas; cada una ocupa un núcleo. |
+| `BAYESTFR_ITER3` | 50000 | Iteraciones por cadena en la fase III. |
+| `BAYESTFR_REUSAR` | (vacía) | Con `1`, reutiliza la simulación guardada en `simulaciones/` y solo rehace el diagnóstico, la exclusión de cadenas y la predicción (unos 10 minutos). |
+
+`BAYESTFR_BURNIN`, `BAYESTFR_BURNIN3`, `BAYESTFR_THIN`, `BAYESTFR_TRAJ` y
+`BAYESTFR_DIR` existen solo para pruebas rápidas. La corrida con la longitud
+de la ONU que propone la hoja de ruta
+([issue #21](https://github.com/f-slg/pobecu/issues/21)) tarda unas 8 horas o
+más:
+
+```sh
+BAYESTFR_ITER=62000 Rscript validacion/estadisticas-vitales/05_bayestfr_simulacion.R
+```
+
+La simulación ocupa todos los núcleos durante horas. En una laptop, conecta el
+cargador, deja la tapa abierta y evita la suspensión: si el equipo se suspende,
+las cadenas se detienen hasta que vuelve a activarse. En Linux, `systemd-inhibit`
+impide la suspensión mientras dura la corrida:
+
+```sh
+systemd-inhibit --what=sleep:idle:handle-lid-switch --why="bayesTFR" \
+  Rscript validacion/estadisticas-vitales/05_bayestfr_simulacion.R
+```
 
 ## Resultados principales (8 de diciembre de 2026)
 
@@ -114,7 +164,9 @@ restantes, 2 de 112 parámetros identificados tienen R de Gelman-Rubin mayor
 que 1,1: `delta_2` (fase II, 1,15) y `mu` (fase III, 1,16, porque una cadena
 explora valores bajos). Los parámetros de Ecuador convergen. Con las 8
 cadenas, o quitando además la cadena 6 de la fase III, la mediana y el
-intervalo del 80 % de la TGF de Ecuador cambian 0,02 hijos por mujer o menos.
+intervalo del 80 % de la TGF de Ecuador cambian 0,02 hijos por mujer o menos
+(se repitió la predicción de 05 con esos conjuntos de cadenas, mediante
+`get.tfr.mcmc(chain.ids = ...)` y `get.tfr3.mcmc(chain.ids = ...)`).
 
 **TGF de Ecuador** (escala de nacimientos registrados; 1,41 en 2025):
 

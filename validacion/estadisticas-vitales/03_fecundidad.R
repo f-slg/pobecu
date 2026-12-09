@@ -285,6 +285,11 @@ g2 <- bind_rows(
   labs(title = "Nacimientos anuales: registrados, implícitos en el INEC y proyectados",
        x = "Año", y = "Nacidos vivos", color = NULL)
 ggsave(file.path(dir_res, "fecundidad_nacimientos.png"), g2, width = 9, height = 5.5, dpi = 150, bg = "white")
+# Figuras de la sección 14 del README
+invisible(file.copy(file.path(dir_res, c("fecundidad_tgf.png", "fecundidad_nacimientos.png")),
+                    file.path("man", "figures", c("README-escenarios-tgf.png",
+                                                  "README-escenarios-nacimientos.png")),
+                    overwrite = TRUE))
 
 g3 <- bind_rows(
   tot_var %>% filter(variante == "central") %>% transmute(anio, pob = pob_inec, serie = "Implícita INEC"),

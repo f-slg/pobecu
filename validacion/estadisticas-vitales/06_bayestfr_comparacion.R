@@ -243,6 +243,10 @@ g1 <- ggplot() +
        subtitle = "Escala de nacimientos registrados. Bandas: intervalos de 80 % y 95 % de bayesTFR",
        x = "Año", y = "Hijos por mujer", color = NULL)
 ggsave(file.path(dir_res, "bayestfr_tgf.png"), g1, width = 9.5, height = 6, dpi = 150, bg = "white")
+# Figura de la sección 14 del README
+invisible(file.copy(file.path(dir_res, "bayestfr_tgf.png"),
+                    file.path("man", "figures", "README-escenarios-bayestfr.png"),
+                    overwrite = TRUE))
 
 dif <- comp_pob %>% filter(anio >= anio_obs)
 g2 <- ggplot(dif) +
