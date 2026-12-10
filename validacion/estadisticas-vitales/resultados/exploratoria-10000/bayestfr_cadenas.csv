@@ -1,0 +1,9 @@
+"cadena","z_max","parametro_z_max","excluida"
+1,0.3,"alphat_3",FALSE
+2,0.3,"alphat_2",FALSE
+3,0.7,"delta_2",FALSE
+4,0.2,"delta_2",FALSE
+5,0.2,"delta_3",FALSE
+6,0.5,"delta_2",FALSE
+7,71.4,"a_sd",TRUE
+8,0.1,"chi",FALSE
