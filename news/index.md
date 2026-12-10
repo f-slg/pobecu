@@ -2,6 +2,21 @@
 
 ## pobecu (development version)
 
+- Nuevo argumento `mortalidad` en
+  [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
+  [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),
+  [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) y
+  [`pob_mapa()`](https://f-slg.github.io/pobecu/reference/pob_mapa.md):
+  `"oficial"` (por defecto) o `"registrada"`, que corrige la mortalidad
+  de 65 y más años con las defunciones registradas. La proyección supone
+  en 2022-2024 un 8 % más de defunciones de esas edades que las
+  registradas; el desvío se reduce a la mitad cada 5 años. La población
+  de 80 y más años aumenta un 2,4 % en 2030 y un 2,2 % en 2035; la
+  total, menos de un 0,1 %. Se combina con cualquier escenario de
+  fecundidad. Nueva función
+  [`pob_mortalidad()`](https://f-slg.github.io/pobecu/reference/pob_mortalidad.md)
+  con el supuesto.
+
 - Nuevos escenarios probabilísticos `"fecundidad_bayesiana"`,
   `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"` en
   [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),

@@ -246,7 +246,11 @@
 <code>"fecundidad_bayesiana"</code> with <code>"fecundidad_bayesiana_p10"</code> and <code>"fecundidad_bayesiana_p90"</code> (the median is a high reference, see the validation below)</td>
 </tr><tr><td>A stress test with a sharp, sustained decline</td>
 <td><code>"fecundidad_baja"</code></td>
-</tr></tbody></table><div class="section level3">
+</tr><tr><td>Denominators for older people, especially 80+</td>
+<td>
+<code>mortalidad = "registrada"</code>, alongside the official one</td>
+</tr></tbody></table><p><strong>Registered mortality (ages 65+).</strong> <code>mortalidad = "registrada"</code> corrects the projection’s mortality at ages 65 and over: following cohorts from one year to the next, the projection assumes about 8% more deaths in 2022–2024 than registered (after calibrating under-registration on 2015–2019). The gap is halved every 5 years, since only two post-COVID years are available. It adds 2.4% to the population aged 80+ in 2030 and 2.2% in 2035, and under 0.1% to the total; it combines with any fertility scenario (see <code><a href="reference/pob_mortalidad.html">?pob_mortalidad</a></code>).</p>
+<div class="section level3">
 <h3 id="comparison-with-the-un-fertility-model-bayestfr">Comparison with the UN fertility model (bayesTFR)<a class="anchor" aria-label="anchor" href="#comparison-with-the-un-fertility-model-bayestfr"></a></h3>
 <p>The floors of the central and low scenarios (1.20 and 1.00) are pobecu assumptions. To check them, Ecuador’s TFR was projected with <strong>bayesTFR</strong>, the Bayesian hierarchical model the United Nations (UN) Population Division uses in <em>World Population Prospects</em> (WPP). It learns from the fertility history of about 200 countries and returns thousands of possible trajectories instead of a single value. The run uses the UN configuration and has converged; its 10th, 50th and 90th percentiles are the <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana"</code> and <code>"fecundidad_bayesiana_p90"</code> scenarios (development version, towards 0.5.0).</p>
 <pre class="mermaid"><code>flowchart LR

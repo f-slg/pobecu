@@ -1418,7 +1418,7 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 <span>                  escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>anio <span class="op">=</span> <span class="va">a</span>, edad <span class="op">=</span> <span class="va">of</span><span class="op">$</span><span class="va">edad</span>, cociente <span class="op">=</span> <span class="va">ce</span><span class="op">$</span><span class="va">poblacion</span> <span class="op">/</span> <span class="va">of</span><span class="op">$</span><span class="va">poblacion</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Nota: los escenarios de fecundidad son una estimación de pobecu con los nacimientos registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios. (Este aviso se muestra una vez por sesión.)</span></span>
+<span><span class="co">#&gt; Nota: los escenarios de fecundidad y mortalidad son una estimación de pobecu con los nacimientos y las defunciones registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios y ?pob_mortalidad. (Este aviso se muestra una vez por sesión.)</span></span>
 <span></span>
 <span><span class="co"># Edades que cambian cada año: solo las nacidas desde 2023</span></span>
 <span><span class="va">cambian</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">cociente</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cociente</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1e-9</span><span class="op">)</span></span>
@@ -1615,6 +1615,31 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <span><span class="co">#&gt; 21     110160     Taquil       313     230</span></span></code></pre></div>
 </div>
 <div class="section level3">
+<h3 id="mortalidad-registrada-65-años-y-más">Mortalidad registrada (65 años y más)<a class="anchor" aria-label="anchor" href="#mortalidad-registrada-65-a%C3%B1os-y-m%C3%A1s"></a>
+</h3>
+<p>La mortalidad es la de la proyección oficial, salvo que se pida <code>mortalidad = "registrada"</code>. Desde los 65 años la migración es pequeña, así que las defunciones que supone la proyección se obtienen siguiendo a cada cohorte de un año al siguiente. Frente a las defunciones registradas (con el subregistro calibrado en 2015–2019), la proyección supone en 2022–2024 un 8.1 % más de defunciones de 65 y más años. El escenario reduce las tasas de mortalidad de esas edades en ese desvío, que se reduce a la mitad cada 5 años porque solo hay dos años sin COVID-19 para medirlo. Se combina con cualquier escenario de fecundidad:</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Población de 80 y más años: oficial y con la mortalidad registrada</span></span>
+<span><span class="va">m80</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oficial"</span>, <span class="st">"registrada"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2030</span>, <span class="fl">2035</span>, <span class="fl">2050</span><span class="op">)</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">80</span><span class="op">)</span>,</span>
+<span>                 mortalidad <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">edad</span> <span class="op">==</span> <span class="st">"80+"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"anio"</span>, <span class="st">"poblacion"</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="va">d</span><span class="op">$</span><span class="va">mortalidad</span> <span class="op">&lt;-</span> <span class="va">m</span></span>
+<span>  <span class="va">d</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m80</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span><span class="va">m80</span>, idvar <span class="op">=</span> <span class="st">"anio"</span>, timevar <span class="op">=</span> <span class="st">"mortalidad"</span>, direction <span class="op">=</span> <span class="st">"wide"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">m80</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"anio"</span>, <span class="st">"oficial"</span>, <span class="st">"registrada"</span><span class="op">)</span></span>
+<span><span class="va">m80</span><span class="op">$</span><span class="va">dif_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="op">(</span><span class="va">m80</span><span class="op">$</span><span class="va">registrada</span> <span class="op">/</span> <span class="va">m80</span><span class="op">$</span><span class="va">oficial</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">m80</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span><span class="va">m80</span></span>
+<span><span class="co">#&gt;   anio oficial registrada dif_pct</span></span>
+<span><span class="co">#&gt; 1 2025  336627     342342     1.7</span></span>
+<span><span class="co">#&gt; 2 2030  433690     444272     2.4</span></span>
+<span><span class="co">#&gt; 3 2035  568624     581368     2.2</span></span>
+<span><span class="co">#&gt; 4 2050 1120751    1128514     0.7</span></span></code></pre></div>
+<p>El efecto se concentra en los mayores de 80 años, entre 2025 y 2040; en la población total es menor de 0,1 %. El cálculo está en <code>validacion/estadisticas-vitales/14_mortalidad_escenario.R</code>; ver <code><a href="reference/pob_mortalidad.html">?pob_mortalidad</a></code>.</p>
+</div>
+<div class="section level3">
 <h3 id="qué-escenario-usar">¿Qué escenario usar?<a class="anchor" aria-label="anchor" href="#qu%C3%A9-escenario-usar"></a>
 </h3>
 <table class="table">
@@ -1657,6 +1682,12 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <td>Una prueba de estrés con una caída intensa y sostenida</td>
 <td><code>"fecundidad_baja"</code></td>
 <td>Escenario de cola: solo entre el 15 % y el 19 % de las trayectorias de bayesTFR quedan por debajo.</td>
+</tr>
+<tr>
+<td>Denominadores de personas mayores, sobre todo de 80 y más años (cuidados, enfermedades crónicas, pensiones)</td>
+<td>
+<code>mortalidad = "registrada"</code>, junto con la oficial</td>
+<td>Corrige el desvío de la proyección frente a las defunciones registradas de 65 y más años; se combina con cualquier escenario de fecundidad.</td>
 </tr>
 </tbody>
 </table>
@@ -2148,7 +2179,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <h2 id="id_15-scripts-listos-para-usar">15. Scripts listos para usar<a class="anchor" aria-label="anchor" href="#id_15-scripts-listos-para-usar"></a>
 </h2>
 <p>El paquete instala cuatro scripts comentados que resuelven tareas frecuentes de salud pública. Cada uno funciona sin cambios con datos de ejemplo; basta con cambiar las variables del inicio y reemplazar los datos ficticios por los propios.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Dónde están</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, package <span class="op">=</span> <span class="st">"pobecu"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

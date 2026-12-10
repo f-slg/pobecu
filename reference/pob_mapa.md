@@ -18,7 +18,8 @@ pob_mapa(
   edad = NULL,
   resolucion = c("baja", "alta"),
   crs = 4326,
-  escenario = "oficial"
+  escenario = "oficial",
+  mortalidad = "oficial"
 )
 ```
 
@@ -93,6 +94,14 @@ pob_mapa(
   desde 2023 (años 2023-2050 en el nivel nacional y 2023-2035 en los
   demás). No son cifras oficiales; ver
   [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md).
+
+- mortalidad:
+
+  `"oficial"` (por defecto) para la mortalidad de la proyección del
+  INEC, o `"registrada"` para corregir la mortalidad de 65 y más años
+  con las defunciones registradas (desde 2023). Se combina con cualquier
+  `escenario`. No son cifras oficiales; ver
+  [`pob_mortalidad()`](https://f-slg.github.io/pobecu/reference/pob_mortalidad.md).
 
 ## Value
 

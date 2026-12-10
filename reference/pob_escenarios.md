@@ -119,7 +119,7 @@ pob_escenarios()
 oficial <- poblacion("nacional", anio = c(2030, 2035, 2050))
 central <- poblacion("nacional", anio = c(2030, 2035, 2050),
                      escenario = "fecundidad_central")
-#> Nota: los escenarios de fecundidad son una estimación de pobecu con los nacimientos registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios. (Este aviso se muestra una vez por sesión.)
+#> Nota: los escenarios de fecundidad y mortalidad son una estimación de pobecu con los nacimientos y las defunciones registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios y ?pob_mortalidad. (Este aviso se muestra una vez por sesión.)
 data.frame(anio = oficial$anio, oficial = oficial$poblacion,
            central = central$poblacion)
 #>   anio  oficial  central

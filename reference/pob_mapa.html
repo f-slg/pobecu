@@ -63,7 +63,8 @@ hace falta preparar nada.</p>
 <span>  edad <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  resolucion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"baja"</span>, <span class="st">"alta"</span><span class="op">)</span>,</span>
 <span>  crs <span class="op">=</span> <span class="fl">4326</span>,</span>
-<span>  escenario <span class="op">=</span> <span class="st">"oficial"</span></span>
+<span>  escenario <span class="op">=</span> <span class="st">"oficial"</span>,</span>
+<span>  mortalidad <span class="op">=</span> <span class="st">"oficial"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -130,6 +131,13 @@ bayesTFR), <code>"fecundidad_bayesiana_p10"</code> y <code>"fecundidad_bayesiana
 (límites del intervalo del 80 %). Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
 nacional y 2023-2035 en los demás). No son cifras oficiales; ver
 <code><a href="pob_escenarios.html">pob_escenarios()</a></code>.</p></dd>
+
+
+<dt id="arg-mortalidad">mortalidad<a class="anchor" aria-label="anchor" href="#arg-mortalidad"></a></dt>
+<dd><p><code>"oficial"</code> (por defecto) para la mortalidad de la
+proyección del INEC, o <code>"registrada"</code> para corregir la mortalidad de 65 y
+más años con las defunciones registradas (desde 2023). Se combina con
+cualquier <code>escenario</code>. No son cifras oficiales; ver <code><a href="pob_mortalidad.html">pob_mortalidad()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -1340,7 +1340,7 @@ cociente <- do.call(rbind, lapply(c(2025, 2030, 2035), function(a) {
                   escenario = "fecundidad_central")
   data.frame(anio = a, edad = of$edad, cociente = ce$poblacion / of$poblacion)
 }))
-#> Nota: los escenarios de fecundidad son una estimación de pobecu con los nacimientos registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios. (Este aviso se muestra una vez por sesión.)
+#> Nota: los escenarios de fecundidad y mortalidad son una estimación de pobecu con los nacimientos y las defunciones registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios y ?pob_mortalidad. (Este aviso se muestra una vez por sesión.)
 
 # Edades que cambian cada año: solo las nacidas desde 2023
 cambian <- subset(cociente, abs(cociente - 1) > 1e-9)
@@ -1599,6 +1599,45 @@ head(parr[order(-parr$poblacion), ], 5)
 #> 21     110160     Taquil       313     230
 ```
 
+### Mortalidad registrada (65 años y más)
+
+La mortalidad es la de la proyección oficial, salvo que se pida
+`mortalidad = "registrada"`. Desde los 65 años la migración es pequeña,
+así que las defunciones que supone la proyección se obtienen siguiendo a
+cada cohorte de un año al siguiente. Frente a las defunciones
+registradas (con el subregistro calibrado en 2015–2019), la proyección
+supone en 2022–2024 un 8.1 % más de defunciones de 65 y más años. El
+escenario reduce las tasas de mortalidad de esas edades en ese desvío,
+que se reduce a la mitad cada 5 años porque solo hay dos años sin
+COVID-19 para medirlo. Se combina con cualquier escenario de fecundidad:
+
+``` r
+
+# Población de 80 y más años: oficial y con la mortalidad registrada
+m80 <- do.call(rbind, lapply(c("oficial", "registrada"), function(m) {
+  d <- poblacion("nacional", anio = c(2025, 2030, 2035, 2050), edad = c(0, 80),
+                 mortalidad = m)
+  d <- d[d$edad == "80+", c("anio", "poblacion")]
+  d$mortalidad <- m
+  d
+}))
+m80 <- reshape(m80, idvar = "anio", timevar = "mortalidad", direction = "wide")
+names(m80) <- c("anio", "oficial", "registrada")
+m80$dif_pct <- round((m80$registrada / m80$oficial - 1) * 100, 1)
+rownames(m80) <- NULL
+m80
+#>   anio oficial registrada dif_pct
+#> 1 2025  336627     342342     1.7
+#> 2 2030  433690     444272     2.4
+#> 3 2035  568624     581368     2.2
+#> 4 2050 1120751    1128514     0.7
+```
+
+El efecto se concentra en los mayores de 80 años, entre 2025 y 2040; en
+la población total es menor de 0,1 %. El cálculo está en
+`validacion/estadisticas-vitales/14_mortalidad_escenario.R`; ver
+[`?pob_mortalidad`](https://f-slg.github.io/pobecu/reference/pob_mortalidad.md).
+
 ### ¿Qué escenario usar?
 
 | Si necesitas… | Usa | Por qué |
@@ -1608,6 +1647,7 @@ head(parr[order(-parr$poblacion), ], 5)
 | Un límite superior plausible si la fecundidad deja de bajar | `"fecundidad_constante"` | Mantiene la TGF de 2025; dos de cada tres trayectorias de bayesTFR quedan por debajo. |
 | Expresar la incertidumbre de la fecundidad futura con un intervalo de probabilidad | `"fecundidad_bayesiana"`, con `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"` | Mediana e intervalo del 80 % del modelo de la ONU. En la validación fuera de muestra subestimó la caída reciente: su mediana es una referencia alta. |
 | Una prueba de estrés con una caída intensa y sostenida | `"fecundidad_baja"` | Escenario de cola: solo entre el 15 % y el 19 % de las trayectorias de bayesTFR quedan por debajo. |
+| Denominadores de personas mayores, sobre todo de 80 y más años (cuidados, enfermedades crónicas, pensiones) | `mortalidad = "registrada"`, junto con la oficial | Corrige el desvío de la proyección frente a las defunciones registradas de 65 y más años; se combina con cualquier escenario de fecundidad. |
 
 Entre `"fecundidad_baja"` y `"fecundidad_constante"` queda alrededor de
 la mitad de las trayectorias de bayesTFR; el supuesto oficial queda por

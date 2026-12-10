@@ -7,13 +7,15 @@
 - [`pob_fuentes()`](https://f-slg.github.io/pobecu/reference/pob_fuentes.md)
   : Fuentes y versión de los datos
 
-## Escenarios ajustados por la fecundidad registrada
+## Escenarios ajustados por la fecundidad y la mortalidad registradas
 
-Argumento `escenario` de poblacion(), pob_unir(), pob_tasa() y
-pob_mapa(); no son cifras oficiales.
+Argumentos `escenario` y `mortalidad` de poblacion(), pob_unir(),
+pob_tasa() y pob_mapa(); no son cifras oficiales.
 
 - [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md)
   : Escenarios ajustados por la fecundidad registrada
+- [`pob_mortalidad()`](https://f-slg.github.io/pobecu/reference/pob_mortalidad.md)
+  : Escenario de mortalidad registrada
 
 ## Escenarios territoriales 1900-2100
 

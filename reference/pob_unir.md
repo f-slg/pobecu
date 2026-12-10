@@ -16,7 +16,8 @@ pob_unir(
   anio = NULL,
   sexo = FALSE,
   edad = NULL,
-  escenario = "oficial"
+  escenario = "oficial",
+  mortalidad = "oficial"
 )
 ```
 
@@ -55,6 +56,13 @@ pob_unir(
   [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md):
   `"oficial"` (por defecto) o uno de
   [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md).
+
+- mortalidad:
+
+  Mortalidad, como en
+  [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md):
+  `"oficial"` (por defecto) o `"registrada"`
+  ([`pob_mortalidad()`](https://f-slg.github.io/pobecu/reference/pob_mortalidad.md)).
 
 ## Value
 

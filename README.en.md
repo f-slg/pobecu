@@ -315,6 +315,17 @@ province](reference/figures/README-escenarios-provincias-1.png)
 | A plausible upper bound if fertility stops falling | `"fecundidad_constante"` |
 | An 80% probability interval for future fertility | `"fecundidad_bayesiana"` with `"fecundidad_bayesiana_p10"` and `"fecundidad_bayesiana_p90"` (the median is a high reference, see the validation below) |
 | A stress test with a sharp, sustained decline | `"fecundidad_baja"` |
+| Denominators for older people, especially 80+ | `mortalidad = "registrada"`, alongside the official one |
+
+**Registered mortality (ages 65+).** `mortalidad = "registrada"`
+corrects the projection’s mortality at ages 65 and over: following
+cohorts from one year to the next, the projection assumes about 8% more
+deaths in 2022–2024 than registered (after calibrating
+under-registration on 2015–2019). The gap is halved every 5 years, since
+only two post-COVID years are available. It adds 2.4% to the population
+aged 80+ in 2030 and 2.2% in 2035, and under 0.1% to the total; it
+combines with any fertility scenario (see
+[`?pob_mortalidad`](https://f-slg.github.io/pobecu/reference/pob_mortalidad.md)).
 
 ### Comparison with the UN fertility model (bayesTFR)
 
