@@ -1,6 +1,8 @@
-esc <- c("fecundidad_constante", "fecundidad_central", "fecundidad_baja")
+esc_det <- c("fecundidad_constante", "fecundidad_central", "fecundidad_baja")
+esc_bay <- c("fecundidad_bayesiana", "fecundidad_bayesiana_p10", "fecundidad_bayesiana_p90")
+esc <- c(esc_det, esc_bay)
 
-test_that("pob_escenarios describe los cuatro escenarios", {
+test_that("pob_escenarios describe los siete escenarios", {
   s <- pob_escenarios()
   expect_s3_class(s, "data.frame")
   expect_identical(s$escenario, c("oficial", esc))
@@ -10,6 +12,13 @@ test_that("pob_escenarios describe los cuatro escenarios", {
                     s[s$escenario == "fecundidad_central", -(1:2)]))
   expect_true(all(s[s$escenario == "fecundidad_central", -(1:2)] <=
                     s[s$escenario == "fecundidad_constante", -(1:2)]))
+  # bayesianos: sin piso y con p10 <= mediana <= p90
+  expect_true(all(is.na(s$tgf_piso[s$escenario %in% esc_bay])))
+  tgf <- function(e) unlist(s[s$escenario == e, grep("^tgf_[0-9]", names(s))])
+  expect_true(all(tgf("fecundidad_bayesiana_p10") <= tgf("fecundidad_bayesiana")))
+  expect_true(all(tgf("fecundidad_bayesiana") <= tgf("fecundidad_bayesiana_p90")))
+  # todos parten de la TGF registrada de 2025
+  expect_identical(length(unique(s$tgf_2025[s$escenario %in% esc])), 1L)
 })
 
 test_that("escenario = 'oficial' no cambia nada", {
@@ -34,10 +43,14 @@ test_that("los escenarios no tocan los años hasta 2022 ni las cohortes previas"
 })
 
 test_that("la población ajustada es menor y ordenada entre variantes", {
-  suppressMessages(tot <- vapply(c("oficial", esc), function(e) {
-    poblacion("nacional", anio = 2035, escenario = e)$poblacion
-  }, numeric(1)))
+  pob35 <- function(e) poblacion("nacional", anio = 2035, escenario = e)$poblacion
+  suppressMessages({
+    tot <- vapply(c("oficial", esc_det), pob35, numeric(1))
+    bay <- vapply(c("oficial", "fecundidad_bayesiana_p90", "fecundidad_bayesiana",
+                    "fecundidad_bayesiana_p10"), pob35, numeric(1))
+  })
   expect_true(all(diff(tot) < 0))
+  expect_true(all(diff(bay) < 0))
 })
 
 test_that("los totales coinciden con la validación que generó los factores", {

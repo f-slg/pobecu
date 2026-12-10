@@ -55,8 +55,10 @@ están disponibles para parroquias.}
 
 \item{escenario}{\code{"oficial"} (por defecto) para las cifras del INEC, o un
 escenario de pobecu ajustado por la fecundidad registrada:
-\code{"fecundidad_constante"}, \code{"fecundidad_central"} o \code{"fecundidad_baja"}.
-Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
+\code{"fecundidad_constante"}, \code{"fecundidad_central"}, \code{"fecundidad_baja"},
+o los escenarios probabilísticos \code{"fecundidad_bayesiana"} (mediana de
+bayesTFR), \code{"fecundidad_bayesiana_p10"} y \code{"fecundidad_bayesiana_p90"}
+(límites del intervalo del 80 \%). Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
 nacional y 2023-2035 en los demás). No son cifras oficiales; ver
 \code{\link[=pob_escenarios]{pob_escenarios()}}.}
 }

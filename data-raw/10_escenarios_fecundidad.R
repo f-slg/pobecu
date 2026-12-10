@@ -5,7 +5,8 @@
 #   .esc_simple     factor por escenario, nivel, código, año, sexo y edad simple
 #   .esc_quinquenal factor por grupo quinquenal y sexo (promedio ponderado por
 #                   la población INEC de cada edad simple y sexo)
-#   .esc_supuestos  TGF observada, implícita en el INEC y de cada variante;
+#   .esc_supuestos  TGF observada, implícita en el INEC y de cada variante
+#                   (deterministas y bayesianas; tgf_piso NA en las bayesianas);
 #                   atributo "control" con totales de la validación (pruebas)
 #
 # Los factores se calculan en validacion/estadisticas-vitales/ (scripts 01 y
@@ -80,7 +81,8 @@ stopifnot(nrow(q) == nrow(num), all(q$pob_grupo >= q$poblacion))
 q$factor <- (q$ajustada + (q$pob_grupo - q$poblacion)) / q$pob_grupo
 
 # --- Totales de control (para las pruebas del paquete) ----------------------------
-control <- do.call(rbind, lapply(c("constante", "central", "baja"), function(v) {
+variantes <- sub("^fecundidad_", "", unique(f$escenario))
+control <- do.call(rbind, lapply(variantes, function(v) {
   leer <- function(n) {
     read.csv(file.path(dir_val, "resultados", sprintf("fecundidad_%s_%s.csv", v, n)),
              colClasses = c(codigo = "character"))
@@ -104,11 +106,12 @@ tgf_de <- function(v) {
   t <- s$tgf_variantes[s$tgf_variantes$variante == v, ]
   c(obs, t$tgf[match(anios_tab[-1], t$anio)])
 }
+piso <- c(constante = s$tgf_observada$tgf[s$tgf_observada$anio == 2025],
+          central = s$parametros$tgf_piso[["central"]], baja = s$parametros$tgf_piso[["baja"]])
 esc_supuestos <- data.frame(
-  escenario = c("oficial", "fecundidad_constante", "fecundidad_central", "fecundidad_baja"),
-  tgf_piso  = c(NA, s$tgf_observada$tgf[s$tgf_observada$anio == 2025],
-                s$parametros$tgf_piso[["central"]], s$parametros$tgf_piso[["baja"]]),
-  do.call(rbind, lapply(c("inec", "constante", "central", "baja"), function(v) {
+  escenario = c("oficial", paste0("fecundidad_", variantes)),
+  tgf_piso  = c(NA, unname(piso[variantes])),
+  do.call(rbind, lapply(c("inec", variantes), function(v) {
     stats::setNames(as.data.frame(t(round(tgf_de(v), 2))), paste0("tgf_", anios_tab))
   })),
   stringsAsFactors = FALSE

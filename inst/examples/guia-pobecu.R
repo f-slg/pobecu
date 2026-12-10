@@ -934,6 +934,8 @@ pob_escenarios()
 #' | `"fecundidad_constante"` | La TGF se mantiene en el nivel registrado de 2025 (1,41). |
 #' | `"fecundidad_central"` | La TGF converge a 1,20; recorre la mitad de la distancia cada 5 años. |
 #' | `"fecundidad_baja"` | La TGF converge a 1,00 con la misma velocidad. |
+#' | `"fecundidad_bayesiana"` | La TGF sigue la mediana de bayesTFR, el modelo de fecundidad de la ONU, alimentado con la TGF registrada (1,33 en 2035). |
+#' | `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Percentiles 10 y 90 de bayesTFR: los límites del intervalo del 80 % (1,03 y 1,57 en 2035). |
 #'
 #' Las TGF de la tabla están en la escala de los **nacimientos registrados**, que
 #' es la misma con la que se comparan los escenarios con la proyección oficial;
@@ -1007,9 +1009,18 @@ comparacion$escenario <- factor(
   comparacion$escenario, levels = escenarios,
   labels = c("Oficial INEC", "pobecu: fecundidad constante",
              "pobecu: fecundidad central", "pobecu: fecundidad baja"))
+# Intervalo del 80 % de los escenarios bayesianos
+banda <- data.frame(
+  anio = 2023:2050,
+  p10 = poblacion("nacional", anio = 2023:2050,
+                  escenario = "fecundidad_bayesiana_p10")$poblacion,
+  p90 = poblacion("nacional", anio = 2023:2050,
+                  escenario = "fecundidad_bayesiana_p90")$poblacion)
 
 ggplot(comparacion, aes(anio, poblacion / 1e6, color = escenario,
                         linetype = escenario)) +
+  geom_ribbon(data = banda, aes(anio, ymin = p10 / 1e6, ymax = p90 / 1e6),
+              inherit.aes = FALSE, fill = "#A8CBF2", alpha = 0.55) +
   geom_vline(xintercept = 2022.5, linetype = "dashed", color = "grey60") +
   geom_line(linewidth = 1) +
   scale_color_manual(values = c("#153F57", "#5B8C5A", "#BA6518", "#8E2C2C")) +
@@ -1017,7 +1028,8 @@ ggplot(comparacion, aes(anio, poblacion / 1e6, color = escenario,
   annotate("text", x = 2022, y = 20.8, hjust = 1, size = 3.4, color = "grey35",
            label = "Censo 2022:\nlas cohortes nacidas\ndesde 2023 se ajustan") +
   labs(title = "Ecuador: proyección oficial frente a los escenarios de pobecu",
-       subtitle = "Población total al 30 de junio. Mortalidad y migración: las del INEC",
+       subtitle = paste0("Población total al 30 de junio. Mortalidad y migración: las del INEC.\n",
+                         "Banda: intervalo del 80 % de los escenarios bayesianos"),
        x = "Año", y = "Millones de habitantes", color = NULL, linetype = NULL,
        caption = paste("Fuente: INEC, Revisión 2024 y Estadísticas de Nacidos Vivos",
                        "1990-2025; escenarios de pobecu (no oficiales).")) +
@@ -1115,7 +1127,7 @@ data.frame(dpa_provin = oficial$dpa_provin,
 #' diferencia cambie las conclusiones.
 #'
 #' Para un análisis de sensibilidad, calcula el mismo denominador con los cuatro
-#' escenarios:
+#' escenarios deterministas:
 #'
 ## ----escenarios-rango---------------------------------------------------------------------
 # Menores de 1 año del cantón Loja en 2030 según cada escenario
@@ -1124,6 +1136,20 @@ sapply(escenarios, function(e) {
                  escenario = e)
   d$poblacion[d$edad == "0"]
 })
+
+#'
+#' Los escenarios bayesianos dan una cifra central y un intervalo del 80 % para
+#' el mismo denominador:
+#'
+## ----escenarios-bayesianos----------------------------------------------------------------
+# Menores de 1 año del cantón Loja en 2030: mediana e intervalo del 80 %
+bayes <- c(p10 = "fecundidad_bayesiana_p10", mediana = "fecundidad_bayesiana",
+           p90 = "fecundidad_bayesiana_p90")
+round(sapply(bayes, function(e) {
+  d <- poblacion("canton", anio = 2030, canton = "1101", edad = c(0, 1),
+                 escenario = e)
+  d$poblacion[d$edad == "0"]
+}))
 
 #'
 #' En las parroquias, el escenario se aplica con el factor de su cantón:
@@ -1149,6 +1175,7 @@ head(parr[order(-parr$poblacion), ], 5)
 #' | Cifras comparables con las publicaciones del INEC y del Ministerio de Salud Pública, o series históricas | `"oficial"` | Es la proyección oficial vigente y el valor por defecto. |
 #' | Planificar servicios para la niñez: vacunas, control de niño sano, cupos escolares, insumos | `"fecundidad_central"`, junto con `"oficial"` | Parte de los nacimientos ya registrados y supone que la caída continúa a un ritmo moderado; queda algo por debajo de la mediana de bayesTFR y fue la regla con menor error en la validación fuera de muestra. |
 #' | Un límite superior plausible si la fecundidad deja de bajar | `"fecundidad_constante"` | Mantiene la TGF de 2025; dos de cada tres trayectorias de bayesTFR quedan por debajo. |
+#' | Expresar la incertidumbre de la fecundidad futura con un intervalo de probabilidad | `"fecundidad_bayesiana"`, con `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"` | Mediana e intervalo del 80 % del modelo de la ONU. En la validación fuera de muestra subestimó la caída reciente: su mediana es una referencia alta. |
 #' | Una prueba de estrés con una caída intensa y sostenida | `"fecundidad_baja"` | Escenario de cola: solo entre el 15 % y el 19 % de las trayectorias de bayesTFR quedan por debajo. |
 #'
 #' Entre `"fecundidad_baja"` y `"fecundidad_constante"` queda alrededor de la
@@ -1207,8 +1234,9 @@ head(parr[order(-parr$poblacion), ], 5)
 #' fecundidad de unos 200 países y la combina con la serie de cada uno. En lugar
 #' de un valor produce miles de trayectorias posibles, de las que salen la
 #' mediana y los intervalos de probabilidad. La corrida usa la configuración de
-#' la ONU (62 000 iteraciones por cadena) y convergió. Todavía no es un escenario
-#' del paquete: es el insumo de la versión 0.5.0 (ver la hoja de ruta).
+#' la ONU (62 000 iteraciones por cadena) y convergió. Sus percentiles 10, 50 y
+#' 90 forman los escenarios `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana"`
+#' y `"fecundidad_bayesiana_p90"` (versión de desarrollo, hacia la 0.5.0).
 #'
 #' #### Flujo de cálculo
 #'
@@ -1443,9 +1471,10 @@ head(parr[order(-parr$poblacion), ], 5)
 #'    intervalo del 80 % en las 24 provincias (menores de 5 años, 2030 y 2035),
 #'    así que el diferencial fijo de 2024–2025 se mantiene; bayesTFR aporta los
 #'    intervalos.
-#' 5. **Escenario `"fecundidad_bayesiana"`** (mediana, con límites del 80 %),
-#'    coherente entre niveles y sin dependencias nuevas; `"oficial"` seguirá
-#'    como valor por defecto.
+#' 5. ~~**Escenario `"fecundidad_bayesiana"`**~~ (hecho, versión de desarrollo):
+#'    mediana y límites del 80 % (`_p10`, `_p90`), coherentes entre niveles y
+#'    sin dependencias nuevas; `"oficial"` sigue como valor por defecto.
+#'    Pendiente: calibrar los intervalos con la validación fuera de muestra.
 #' 6. **Parroquias:** repartir a los menores de 5 años de cada cantón con los
 #'    nacimientos registrados por parroquia de residencia de la madre.
 #' 7. **Artículo en el sitio web** con el método, la validación y las
@@ -1514,7 +1543,7 @@ head(parr[order(-parr$poblacion), ], 5)
 #' |---|---|---|---|
 #' | `01_coberturas_vacunacion.R` | Cobertura de vacunación en menores de 1 año por provincia, con el denominador oficial y con el escenario central | Dosis aplicadas por provincia | CSV con ambas coberturas, aviso de coberturas mayores al 100 % y gráfico de pesas |
 #' | `02_tasas_parroquiales.R` | Tasas por parroquia con intervalos de confianza exactos de Poisson y tasa cantonal correcta (suma de casos y de población, no promedio de tasas) | CSV de casos con código parroquial de 6 dígitos (acepta códigos urbanos y del CONALI) | CSV de tasas y resumen cantonal |
-#' | `03_escenarios_territorio.R` | Los cuatro escenarios de una provincia o cantón, en población total y menores de 5 años | Nombre del territorio y años | Tabla, gráfico y PNG |
+#' | `03_escenarios_territorio.R` | Los escenarios de una provincia o cantón, con el intervalo del 80 % de los bayesianos, en población total y menores de 5 años | Nombre del territorio y años | Tabla, gráfico y PNG |
 #' | `04_exportar_poblacion.R` | Exporta los cuatro niveles territoriales por sexo y grupos de edad, con control de coherencia parroquia–cantón | Años y escenario | CSV en UTF-8 legible en Excel y, si está `writexl`, un .xlsx; listos para Power BI, Looker Studio o QGIS |
 #'
 #' Un ejemplo de por qué conviene el script 01: en Azuay, el escenario central
