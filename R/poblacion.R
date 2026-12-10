@@ -48,6 +48,10 @@
 #'   (límites del intervalo del 80 %). Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
 #'   nacional y 2023-2035 en los demás). No son cifras oficiales; ver
 #'   [pob_escenarios()].
+#' @param mortalidad `"oficial"` (por defecto) para la mortalidad de la
+#'   proyección del INEC, o `"registrada"` para corregir la mortalidad de 65 y
+#'   más años con las defunciones registradas (desde 2023). Se combina con
+#'   cualquier `escenario`. No son cifras oficiales; ver [pob_mortalidad()].
 #'
 #' @return Un `data.frame` con los códigos y nombres del nivel (`dpa_provin`,
 #'   `provincia`, `dpa_canton`, `canton`, `dpa_parroq`, `parroquia`, según
@@ -85,9 +89,10 @@
 poblacion <- function(nivel = c("canton", "provincia", "parroquia", "nacional"),
                       anio = NULL, provincia = NULL, canton = NULL,
                       sexo = FALSE, area = FALSE, edad = NULL,
-                      escenario = "oficial") {
+                      escenario = "oficial", mortalidad = "oficial") {
   nivel <- match.arg(nivel)
   escenario <- .validar_escenario(escenario)
+  mortalidad <- .validar_mortalidad(mortalidad)
   anio <- .validar_anio(anio, nivel)
   .validar_logico(sexo, "sexo")
   .validar_logico(area, "area")
@@ -121,6 +126,7 @@ poblacion <- function(nivel = c("canton", "provincia", "parroquia", "nacional"),
   if (!is.null(cod_prov)) d <- d[substr(d$codigo, 1, 2) %in% cod_prov, , drop = FALSE]
   if (!is.null(cod_cant)) d <- d[substr(d$codigo, 1, 4) %in% cod_cant, , drop = FALSE]
   d <- .aplicar_escenario(d, nivel, escenario, modo$fuente)
+  d <- .aplicar_mortalidad(d, nivel, mortalidad, modo$fuente)
 
   # Edad
   if (!is.null(modo$cortes)) {

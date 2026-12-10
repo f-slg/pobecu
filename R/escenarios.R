@@ -138,7 +138,8 @@ pob_escenarios <- function() {
 .aviso_escenario <- function() {
   if (isTRUE(.pobecu_env$aviso_escenario)) return(invisible())
   .pobecu_env$aviso_escenario <- TRUE
-  message("Nota: los escenarios de fecundidad son una estimaci\u00f3n de pobecu con ",
-          "los nacimientos registrados por el INEC; no son cifras oficiales. ",
-          "Ver ?pob_escenarios. (Este aviso se muestra una vez por sesi\u00f3n.)")
+  message("Nota: los escenarios de fecundidad y mortalidad son una estimaci\u00f3n de ",
+          "pobecu con los nacimientos y las defunciones registrados por el INEC; ",
+          "no son cifras oficiales. Ver ?pob_escenarios y ?pob_mortalidad. ",
+          "(Este aviso se muestra una vez por sesi\u00f3n.)")
 }

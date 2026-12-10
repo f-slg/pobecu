@@ -38,7 +38,7 @@
 pob_mapa <- function(nivel = c("canton", "provincia", "parroquia"), anio = NULL,
                      provincia = NULL, canton = NULL, sexo = FALSE, area = FALSE,
                      edad = NULL, resolucion = c("baja", "alta"), crs = 4326,
-                     escenario = "oficial") {
+                     escenario = "oficial", mortalidad = "oficial") {
   .exigir_geoecu()
   nivel <- match.arg(nivel)
   resolucion <- match.arg(resolucion)
@@ -49,7 +49,8 @@ pob_mapa <- function(nivel = c("canton", "provincia", "parroquia"), anio = NULL,
   }
 
   pob <- poblacion(nivel, anio = anio, provincia = provincia, canton = canton,
-                   sexo = sexo, area = area, edad = edad, escenario = escenario)
+                   sexo = sexo, area = area, edad = edad, escenario = escenario,
+                   mortalidad = mortalidad)
   # Los filtros se resuelven con el catalogo de pobecu (unidades del censo) y
   # la capa se lee por provincia: un canton del censo puede tener partes que
   # en geoecu son otro canton

@@ -11,7 +11,8 @@ pob_unir(
   anio = NULL,
   sexo = FALSE,
   edad = NULL,
-  escenario = "oficial"
+  escenario = "oficial",
+  mortalidad = "oficial"
 )
 }
 \arguments{
@@ -32,6 +33,9 @@ la usas, \code{datos} debe tener columnas \code{sexo} (\code{"hombre"}/\code{"mu
 
 \item{escenario}{Escenario de población, como en \code{\link[=poblacion]{poblacion()}}:
 \code{"oficial"} (por defecto) o uno de \code{\link[=pob_escenarios]{pob_escenarios()}}.}
+
+\item{mortalidad}{Mortalidad, como en \code{\link[=poblacion]{poblacion()}}: \code{"oficial"} (por
+defecto) o \code{"registrada"} (\code{\link[=pob_mortalidad]{pob_mortalidad()}}).}
 }
 \value{
 \code{datos} con una columna adicional \code{poblacion}. Las filas sin

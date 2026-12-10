@@ -133,7 +133,13 @@ ordenar <- function(d, edad) {
 .esc_simple <- ordenar(fs, "edad")
 .esc_quinquenal <- ordenar(q, "edad_inicio")
 .esc_supuestos <- esc_supuestos
-save(.esc_simple, .esc_quinquenal, .esc_supuestos, file = "R/sysdata.rda",
+# Conserva los demás objetos de R/sysdata.rda (mortalidad: data-raw/11)
+interno <- new.env()
+if (file.exists("R/sysdata.rda")) load("R/sysdata.rda", envir = interno)
+assign(".esc_simple", .esc_simple, envir = interno)
+assign(".esc_quinquenal", .esc_quinquenal, envir = interno)
+assign(".esc_supuestos", .esc_supuestos, envir = interno)
+save(list = ls(interno, all.names = TRUE), envir = interno, file = "R/sysdata.rda",
      compress = "xz")
 message("R/sysdata.rda: ", nrow(.esc_simple), " factores por edad simple, ",
         nrow(.esc_quinquenal), " por grupo quinquenal; ",
