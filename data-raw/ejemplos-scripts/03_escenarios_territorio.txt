@@ -1,0 +1,7 @@
+             grupo anio oficial fecundidad_constante fecundidad_central fecundidad_baja fecundidad_bayesiana
+   Población total 2025  834958               826312             826312          826312               826312
+   Población total 2030  858961               831558             829789          828131               830299
+   Población total 2035  883986               839085             833311          827898               835522
+ Menores de 5 años 2025   64724                56078              56078           56078                56078
+ Menores de 5 años 2030   60963                42138              40370           38712                40880
+ Menores de 5 años 2035   59330                41667              37650           33885                39354

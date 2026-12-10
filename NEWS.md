@@ -1,5 +1,9 @@
 # pobecu (development version)
 
+* README: nueva sección «Ejemplos de los scripts» con la figura o la salida
+  de cada script de `inst/scripts` y su código en un bloque desplegable
+  (`data-raw/12_ejemplos_scripts.R` la regenera).
+
 * Nuevo script de uso `inst/scripts/05_menores_un_anio.R`. Compara los menores
   de 1 año de la proyección oficial con los de los escenarios, con el
   intervalo del 80 %, los nacimientos registrados y la diferencia por

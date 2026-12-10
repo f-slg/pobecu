@@ -1,0 +1,9 @@
+ dpa_parroq  parroquia  canton anio casos poblacion  tasa
+     111053    El Limo Puyango 2025     6      2457 244.2
+     111051      Ciano Puyango 2025     3      1327 226.1
+     111050     Alamor Puyango 2025    14      9205 152.1
+     111054 Mercadillo Puyango 2025     2      1344 148.8
+     111052  El Arenal Puyango 2025     1      1213  82.4
+     111055  Vicentino Puyango 2025     0      1013   0.0
+ dpa_canton  canton anio casos poblacion tasa
+       1110 Puyango 2025    26     16559  157
