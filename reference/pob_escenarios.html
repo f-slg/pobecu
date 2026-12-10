@@ -56,7 +56,8 @@ supuestos de fecundidad.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Un <code>data.frame</code> con una fila por escenario: <code>escenario</code>,
-<code>tgf_piso</code> (nivel al que converge la TGF) y la TGF de 2025, 2030, 2035,
+<code>tgf_piso</code> (nivel al que converge la TGF; <code>NA</code> en los escenarios
+bayesianos, que no tienen piso) y la TGF de 2025, 2030, 2035,
 2040 y 2050. En <code>"oficial"</code> es la TGF implícita en la proyección del
 INEC; en los demás, la de nacimientos registrados (2025) y la supuesta
 después. Las TGF están en la escala de los nacimientos registrados.</p>
@@ -76,7 +77,22 @@ sigue una de tres variantes: <code>"fecundidad_constante"</code> (se mantiene en
 nivel de 2025), <code>"fecundidad_central"</code> (converge a 1,20) y
 <code>"fecundidad_baja"</code> (converge a 1,00); en las dos últimas recorre la
 mitad de la distancia al piso cada 5 años. El calendario por edad es el
-de 2023-2025.</p></li>
+de 2023-2025.</p>
+<p>Los escenarios bayesianos usan la TGF proyectada con bayesTFR, el modelo
+con el que la División de Población de las Naciones Unidas proyecta la
+fecundidad de todos los países, alimentado con la TGF registrada de
+Ecuador (8 cadenas de 62 000 iteraciones, 2000 trayectorias):
+<code>"fecundidad_bayesiana"</code> sigue la mediana de cada año, y
+<code>"fecundidad_bayesiana_p10"</code> y <code>"fecundidad_bayesiana_p90"</code>, los
+percentiles 10 y 90, que delimitan el intervalo del 80 %. Cada uno se
+calcula como una trayectoria de TGF más, por lo que todos los niveles
+siguen sumando entre sí; los límites son aproximados (el percentil 10 de
+la población no coincide exactamente con la población del percentil 10
+de la TGF). En una validación fuera de muestra, con datos hasta 2019 y
+2022, bayesTFR subestimó la caída de la fecundidad de 2022-2025: su
+mediana es una referencia alta para Ecuador. Para planificar se
+recomienda <code>"fecundidad_central"</code> y usar los bayesianos para expresar la
+incertidumbre.</p></li>
 <li><p>Cada cohorte nacida desde 2023 se escala por el cociente entre los
 nacimientos del escenario y los implícitos en la proyección oficial, y
 conserva ese factor al envejecer. Las mujeres nacidas desde 2023 ya
@@ -92,7 +108,8 @@ las áreas urbana y rural; el nacional por sexo de 2023-2035 es la suma de
 las provincias. Así, todos los niveles suman entre sí, también por sexo
 (salvo diferencias de redondeo).</p>
 <p>Estos escenarios <strong>no son cifras oficiales</strong>. Los pisos de TGF son
-supuestos de pobecu y 2025 son cifras provisionales del INEC. Los modelos
+supuestos de pobecu, los escenarios bayesianos dependen del modelo de la
+ONU y 2025 son cifras provisionales del INEC. Los modelos
 de <code><a href="pob_ajustar.html">pob_ajustar()</a></code> y <code><a href="pob_estimar.html">pob_estimar()</a></code> se entrenan siempre con las cifras
 oficiales. Los scripts que generan los factores y la verificación de la
 mortalidad están en <code>validacion/estadisticas-vitales/</code> del repositorio.</p>
@@ -105,11 +122,22 @@ mortalidad están en <code>validacion/estadisticas-vitales/</code> del repositor
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">pob_escenarios</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              escenario tgf_piso tgf_2025 tgf_2030 tgf_2035 tgf_2040 tgf_2050</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1              oficial       NA     1.65     1.60     1.59     1.60     1.62</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 fecundidad_constante     1.41     1.41     1.41     1.41     1.41     1.41</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   fecundidad_central     1.20     1.41     1.31     1.25     1.23     1.21</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      fecundidad_baja     1.00     1.41     1.21     1.10     1.05     1.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  escenario tgf_piso tgf_2025 tgf_2030 tgf_2035 tgf_2040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                  oficial       NA     1.65     1.60     1.59     1.60</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     fecundidad_constante     1.41     1.41     1.41     1.41     1.41</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       fecundidad_central     1.20     1.41     1.31     1.25     1.23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4          fecundidad_baja     1.00     1.41     1.21     1.10     1.05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     fecundidad_bayesiana       NA     1.41     1.35     1.33     1.31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 fecundidad_bayesiana_p10       NA     1.41     1.13     1.03     0.99</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 fecundidad_bayesiana_p90       NA     1.41     1.53     1.57     1.59</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   tgf_2050</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1.62</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1.41</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     1.21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     1.29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.93</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     1.62</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Población nacional con y sin ajuste</span></span></span>
 <span class="r-in"><span><span class="va">oficial</span> <span class="op">&lt;-</span> <span class="fu"><a href="poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2030</span>, <span class="fl">2035</span>, <span class="fl">2050</span><span class="op">)</span><span class="op">)</span></span></span>

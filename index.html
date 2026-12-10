@@ -1353,11 +1353,14 @@ Nacimientos registrados por el INEC, nacimientos implícitos en la proyección o
 </h3>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/pob_escenarios.html">pob_escenarios</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;              escenario tgf_piso tgf_2025 tgf_2030 tgf_2035 tgf_2040 tgf_2050</span></span>
-<span><span class="co">#&gt; 1              oficial       NA     1.65     1.60     1.59     1.60     1.62</span></span>
-<span><span class="co">#&gt; 2 fecundidad_constante     1.41     1.41     1.41     1.41     1.41     1.41</span></span>
-<span><span class="co">#&gt; 3   fecundidad_central     1.20     1.41     1.31     1.25     1.23     1.21</span></span>
-<span><span class="co">#&gt; 4      fecundidad_baja     1.00     1.41     1.21     1.10     1.05     1.01</span></span></code></pre></div>
+<span><span class="co">#&gt;                  escenario tgf_piso tgf_2025 tgf_2030 tgf_2035 tgf_2040 tgf_2050</span></span>
+<span><span class="co">#&gt; 1                  oficial       NA     1.65     1.60     1.59     1.60     1.62</span></span>
+<span><span class="co">#&gt; 2     fecundidad_constante     1.41     1.41     1.41     1.41     1.41     1.41</span></span>
+<span><span class="co">#&gt; 3       fecundidad_central     1.20     1.41     1.31     1.25     1.23     1.21</span></span>
+<span><span class="co">#&gt; 4          fecundidad_baja     1.00     1.41     1.21     1.10     1.05     1.01</span></span>
+<span><span class="co">#&gt; 5     fecundidad_bayesiana       NA     1.41     1.35     1.33     1.31     1.29</span></span>
+<span><span class="co">#&gt; 6 fecundidad_bayesiana_p10       NA     1.41     1.13     1.03     0.99     0.93</span></span>
+<span><span class="co">#&gt; 7 fecundidad_bayesiana_p90       NA     1.41     1.53     1.57     1.59     1.62</span></span></code></pre></div>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -1384,6 +1387,16 @@ Nacimientos registrados por el INEC, nacimientos implícitos en la proyección o
 <tr>
 <td><code>"fecundidad_baja"</code></td>
 <td>La TGF converge a 1,00 con la misma velocidad.</td>
+</tr>
+<tr>
+<td><code>"fecundidad_bayesiana"</code></td>
+<td>La TGF sigue la mediana de bayesTFR, el modelo de fecundidad de la ONU, alimentado con la TGF registrada (1,33 en 2035).</td>
+</tr>
+<tr>
+<td>
+<code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana_p90"</code>
+</td>
+<td>Percentiles 10 y 90 de bayesTFR: los límites del intervalo del 80 % (1,03 y 1,57 en 2035).</td>
 </tr>
 </tbody>
 </table>
@@ -1448,9 +1461,18 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 <span>  <span class="va">comparacion</span><span class="op">$</span><span class="va">escenario</span>, levels <span class="op">=</span> <span class="va">escenarios</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Oficial INEC"</span>, <span class="st">"pobecu: fecundidad constante"</span>,</span>
 <span>             <span class="st">"pobecu: fecundidad central"</span>, <span class="st">"pobecu: fecundidad baja"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Intervalo del 80 % de los escenarios bayesianos</span></span>
+<span><span class="va">banda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  anio <span class="op">=</span> <span class="fl">2023</span><span class="op">:</span><span class="fl">2050</span>,</span>
+<span>  p10 <span class="op">=</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fl">2023</span><span class="op">:</span><span class="fl">2050</span>,</span>
+<span>                  escenario <span class="op">=</span> <span class="st">"fecundidad_bayesiana_p10"</span><span class="op">)</span><span class="op">$</span><span class="va">poblacion</span>,</span>
+<span>  p90 <span class="op">=</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fl">2023</span><span class="op">:</span><span class="fl">2050</span>,</span>
+<span>                  escenario <span class="op">=</span> <span class="st">"fecundidad_bayesiana_p90"</span><span class="op">)</span><span class="op">$</span><span class="va">poblacion</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">comparacion</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">anio</span>, <span class="va">poblacion</span> <span class="op">/</span> <span class="fl">1e6</span>, color <span class="op">=</span> <span class="va">escenario</span>,</span>
 <span>                        linetype <span class="op">=</span> <span class="va">escenario</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">banda</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">anio</span>, ymin <span class="op">=</span> <span class="va">p10</span> <span class="op">/</span> <span class="fl">1e6</span>, ymax <span class="op">=</span> <span class="va">p90</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span>,</span>
+<span>              inherit.aes <span class="op">=</span> <span class="cn">FALSE</span>, fill <span class="op">=</span> <span class="st">"#A8CBF2"</span>, alpha <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">2022.5</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#153F57"</span>, <span class="st">"#5B8C5A"</span>, <span class="st">"#BA6518"</span>, <span class="st">"#8E2C2C"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1458,7 +1480,8 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fl">2022</span>, y <span class="op">=</span> <span class="fl">20.8</span>, hjust <span class="op">=</span> <span class="fl">1</span>, size <span class="op">=</span> <span class="fl">3.4</span>, color <span class="op">=</span> <span class="st">"grey35"</span>,</span>
 <span>           label <span class="op">=</span> <span class="st">"Censo 2022:\nlas cohortes nacidas\ndesde 2023 se ajustan"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Ecuador: proyección oficial frente a los escenarios de pobecu"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Población total al 30 de junio. Mortalidad y migración: las del INEC"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Población total al 30 de junio. Mortalidad y migración: las del INEC.\n"</span>,</span>
+<span>                         <span class="st">"Banda: intervalo del 80 % de los escenarios bayesianos"</span><span class="op">)</span>,</span>
 <span>       x <span class="op">=</span> <span class="st">"Año"</span>, y <span class="op">=</span> <span class="st">"Millones de habitantes"</span>, color <span class="op">=</span> <span class="cn">NULL</span>, linetype <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>       caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Fuente: INEC, Revisión 2024 y Estadísticas de Nacidos Vivos"</span>,</span>
 <span>                       <span class="st">"1990-2025; escenarios de pobecu (no oficiales)."</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1549,7 +1572,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <span><span class="co">#&gt; 1         01              43.1              66.3</span></span>
 <span><span class="co">#&gt; 2         17              62.5              79.9</span></span></code></pre></div>
 <p>Con un denominador menor, la misma cantidad de dosis da una cobertura mayor. Compara siempre con el escenario <code>"oficial"</code> y reporta ambos cuando la diferencia cambie las conclusiones.</p>
-<p>Para un análisis de sensibilidad, calcula el mismo denominador con los cuatro escenarios:</p>
+<p>Para un análisis de sensibilidad, calcula el mismo denominador con los cuatro escenarios deterministas:</p>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Menores de 1 año del cantón Loja en 2030 según cada escenario</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1559,8 +1582,20 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              oficial fecundidad_constante   fecundidad_central      fecundidad_baja</span></span>
 <span><span class="co">#&gt;                 3389                 2631                 2447                 2275</span></span></code></pre></div>
-<p>En las parroquias, el escenario se aplica con el factor de su cantón:</p>
+<p>Los escenarios bayesianos dan una cifra central y un intervalo del 80 % para el mismo denominador:</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Menores de 1 año del cantón Loja en 2030: mediana e intervalo del 80 %</span></span>
+<span><span class="va">bayes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>p10 <span class="op">=</span> <span class="st">"fecundidad_bayesiana_p10"</span>, mediana <span class="op">=</span> <span class="st">"fecundidad_bayesiana"</span>,</span>
+<span>           p90 <span class="op">=</span> <span class="st">"fecundidad_bayesiana_p90"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">bayes</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"canton"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>                 escenario <span class="op">=</span> <span class="va">e</span><span class="op">)</span></span>
+<span>  <span class="va">d</span><span class="op">$</span><span class="va">poblacion</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">edad</span> <span class="op">==</span> <span class="st">"0"</span><span class="op">]</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     p10 mediana     p90</span></span>
+<span><span class="co">#&gt;    2142    2514    2828</span></span></code></pre></div>
+<p>En las parroquias, el escenario se aplica con el factor de su cantón:</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Menores de 5 años en las parroquias más pobladas del cantón Loja, 2030</span></span>
 <span><span class="va">parr_oficial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"parroquia"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>,</span>
 <span>                          edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
@@ -1612,6 +1647,13 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <td>Mantiene la TGF de 2025; dos de cada tres trayectorias de bayesTFR quedan por debajo.</td>
 </tr>
 <tr>
+<td>Expresar la incertidumbre de la fecundidad futura con un intervalo de probabilidad</td>
+<td>
+<code>"fecundidad_bayesiana"</code>, con <code>"fecundidad_bayesiana_p10"</code> y <code>"fecundidad_bayesiana_p90"</code>
+</td>
+<td>Mediana e intervalo del 80 % del modelo de la ONU. En la validación fuera de muestra subestimó la caída reciente: su mediana es una referencia alta.</td>
+</tr>
+<tr>
 <td>Una prueba de estrés con una caída intensa y sostenida</td>
 <td><code>"fecundidad_baja"</code></td>
 <td>Escenario de cola: solo entre el 15 % y el 19 % de las trayectorias de bayesTFR quedan por debajo.</td>
@@ -1641,7 +1683,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <div class="section level3">
 <h3 id="contraste-con-el-modelo-de-fecundidad-de-la-onu-bayestfr">Contraste con el modelo de fecundidad de la ONU (bayesTFR)<a class="anchor" aria-label="anchor" href="#contraste-con-el-modelo-de-fecundidad-de-la-onu-bayestfr"></a>
 </h3>
-<p>Los pisos de las variantes central y baja (1,20 y 1,00) son supuestos de pobecu. Para contrastarlos se proyectó la tasa global de fecundidad (TGF) de Ecuador con <strong>bayesTFR</strong>, el modelo bayesiano jerárquico con el que la División de Población de la ONU proyecta la fecundidad de todos los países en <em>World Population Prospects</em> (WPP). El modelo aprende de la evolución de la fecundidad de unos 200 países y la combina con la serie de cada uno. En lugar de un valor produce miles de trayectorias posibles, de las que salen la mediana y los intervalos de probabilidad. La corrida usa la configuración de la ONU (62 000 iteraciones por cadena) y convergió. Todavía no es un escenario del paquete: es el insumo de la versión 0.5.0 (ver la hoja de ruta).</p>
+<p>Los pisos de las variantes central y baja (1,20 y 1,00) son supuestos de pobecu. Para contrastarlos se proyectó la tasa global de fecundidad (TGF) de Ecuador con <strong>bayesTFR</strong>, el modelo bayesiano jerárquico con el que la División de Población de la ONU proyecta la fecundidad de todos los países en <em>World Population Prospects</em> (WPP). El modelo aprende de la evolución de la fecundidad de unos 200 países y la combina con la serie de cada uno. En lugar de un valor produce miles de trayectorias posibles, de las que salen la mediana y los intervalos de probabilidad. La corrida usa la configuración de la ONU (62 000 iteraciones por cadena) y convergió. Sus percentiles 10, 50 y 90 forman los escenarios <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana"</code> y <code>"fecundidad_bayesiana_p90"</code> (versión de desarrollo, hacia la 0.5.0).</p>
 <div class="section level4">
 <h4 id="flujo-de-cálculo">Flujo de cálculo<a class="anchor" aria-label="anchor" href="#flujo-de-c%C3%A1lculo"></a>
 </h4>
@@ -2052,7 +2094,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <li>
 <del><strong>Provincias</strong></del> (hecho): TGF registrada por provincia y proyección con <code>tfr.predict.subnat()</code> de bayesTFR. El escenario central cae dentro del intervalo del 80 % en las 24 provincias (menores de 5 años, 2030 y 2035), así que el diferencial fijo de 2024–2025 se mantiene; bayesTFR aporta los intervalos.</li>
 <li>
-<strong>Escenario <code>"fecundidad_bayesiana"</code></strong> (mediana, con límites del 80 %), coherente entre niveles y sin dependencias nuevas; <code>"oficial"</code> seguirá como valor por defecto.</li>
+<del><strong>Escenario <code>"fecundidad_bayesiana"</code></strong></del> (hecho, versión de desarrollo): mediana y límites del 80 % (<code>_p10</code>, <code>_p90</code>), coherentes entre niveles y sin dependencias nuevas; <code>"oficial"</code> sigue como valor por defecto. Pendiente: calibrar los intervalos con la validación fuera de muestra.</li>
 <li>
 <strong>Parroquias:</strong> repartir a los menores de 5 años de cada cantón con los nacimientos registrados por parroquia de residencia de la madre.</li>
 <li>
@@ -2096,7 +2138,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <h2 id="id_15-scripts-listos-para-usar">15. Scripts listos para usar<a class="anchor" aria-label="anchor" href="#id_15-scripts-listos-para-usar"></a>
 </h2>
 <p>El paquete instala cuatro scripts comentados que resuelven tareas frecuentes de salud pública. Cada uno funciona sin cambios con datos de ejemplo; basta con cambiar las variables del inicio y reemplazar los datos ficticios por los propios.</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Dónde están</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, package <span class="op">=</span> <span class="st">"pobecu"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -2134,7 +2176,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </tr>
 <tr>
 <td><code>03_escenarios_territorio.R</code></td>
-<td>Los cuatro escenarios de una provincia o cantón, en población total y menores de 5 años</td>
+<td>Los escenarios de una provincia o cantón, con el intervalo del 80 % de los bayesianos, en población total y menores de 5 años</td>
 <td>Nombre del territorio y años</td>
 <td>Tabla, gráfico y PNG</td>
 </tr>

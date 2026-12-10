@@ -86,10 +86,12 @@ pob_mapa(
 
   `"oficial"` (por defecto) para las cifras del INEC, o un escenario de
   pobecu ajustado por la fecundidad registrada:
-  `"fecundidad_constante"`, `"fecundidad_central"` o
-  `"fecundidad_baja"`. Solo cambia las cohortes nacidas desde 2023 (años
-  2023-2050 en el nivel nacional y 2023-2035 en los demás). No son
-  cifras oficiales; ver
+  `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"`,
+  o los escenarios probabilísticos `"fecundidad_bayesiana"` (mediana de
+  bayesTFR), `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"`
+  (límites del intervalo del 80 %). Solo cambia las cohortes nacidas
+  desde 2023 (años 2023-2050 en el nivel nacional y 2023-2035 en los
+  demás). No son cifras oficiales; ver
   [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md).
 
 ## Value

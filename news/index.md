@@ -2,6 +2,26 @@
 
 ## pobecu (development version)
 
+- Nuevos escenarios probabilísticos `"fecundidad_bayesiana"`,
+  `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"` en
+  [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
+  [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),
+  [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) y
+  [`pob_mapa()`](https://f-slg.github.io/pobecu/reference/pob_mapa.md):
+  la TGF sigue la mediana y los percentiles 10 y 90 de bayesTFR (el
+  modelo de fecundidad de la ONU, alimentado con la TGF registrada; 62
+  000 iteraciones), que delimitan el intervalo del 80 %. Se construyen
+  como los demás escenarios, así que todos los niveles suman entre sí.
+  [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md)
+  los describe (`tgf_piso` es `NA`). Los escenarios existentes no
+  cambian. La validación fuera de muestra indica que la mediana es una
+  referencia alta; para planificar se sigue recomendando
+  `"fecundidad_central"`.
+
+- bayesTFR por provincia (`09_bayestfr_provincias.R` y
+  `10_bayestfr_provincias_poblacion.R`): el escenario central cae dentro
+  del intervalo del 80 % en las 24 provincias.
+
 - Scripts listos para usar en `inst/scripts/` (se abren con
   `system.file("scripts", package = "pobecu")`): coberturas de
   vacunación con dos denominadores, tasas parroquiales con intervalos
