@@ -2,6 +2,11 @@
 
 ## pobecu (development version)
 
+- Nuevo script de uso `inst/scripts/05_menores_un_anio.R`. Compara los
+  menores de 1 año de la proyección oficial con los de los escenarios,
+  con el intervalo del 80 %, los nacimientos registrados y la diferencia
+  por provincia o cantón.
+
 - Nuevo argumento `mortalidad` en
   [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
   [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),

@@ -2178,7 +2178,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <div class="section level2">
 <h2 id="id_15-scripts-listos-para-usar">15. Scripts listos para usar<a class="anchor" aria-label="anchor" href="#id_15-scripts-listos-para-usar"></a>
 </h2>
-<p>El paquete instala cuatro scripts comentados que resuelven tareas frecuentes de salud pública. Cada uno funciona sin cambios con datos de ejemplo; basta con cambiar las variables del inicio y reemplazar los datos ficticios por los propios.</p>
+<p>El paquete instala cinco scripts comentados que resuelven tareas frecuentes de salud pública. Cada uno funciona sin cambios con datos de ejemplo; basta con cambiar las variables del inicio y reemplazar los datos ficticios por los propios.</p>
 <div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Dónde están</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, package <span class="op">=</span> <span class="st">"pobecu"</span><span class="op">)</span><span class="op">)</span></span>
@@ -2226,6 +2226,12 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <td>Exporta los cuatro niveles territoriales por sexo y grupos de edad, con control de coherencia parroquia–cantón</td>
 <td>Años y escenario</td>
 <td>CSV en UTF-8 legible en Excel y, si está <code>writexl</code>, un .xlsx; listos para Power BI, Looker Studio o QGIS</td>
+</tr>
+<tr>
+<td><code>05_menores_un_anio.R</code></td>
+<td>Menores de 1 año: proyección oficial frente a los escenarios, con el intervalo del 80 %, los nacimientos registrados y la diferencia por provincia o cantón</td>
+<td>País o provincia, años (2020–2030) y años de corte</td>
+<td>CSV de la serie y del detalle territorial, y dos gráficos PNG</td>
 </tr>
 </tbody>
 </table>

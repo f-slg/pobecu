@@ -358,7 +358,7 @@ g(f_{c,t}\mid\boldsymbol\theta_c) + \varepsilon_{c,t}</annotation></semantics></
 </div>
 <div class="section level2">
 <h2 id="ready-to-use-scripts">Ready-to-use scripts<a class="anchor" aria-label="anchor" href="#ready-to-use-scripts"></a></h2>
-<p>The package installs four commented scripts for common public health tasks (comments in Spanish). Each runs as is with example data; change the variables at the top and replace the fictitious data with your own.</p>
+<p>The package installs five commented scripts for common public health tasks (comments in Spanish). Each runs as is with example data; change the variables at the top and replace the fictitious data with your own.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, package <span class="op">=</span> <span class="st">"pobecu"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Copy one to the working directory before editing it</span></span>
@@ -373,6 +373,8 @@ g(f_{c,t}\mid\boldsymbol\theta_c) + \varepsilon_{c,t}</annotation></semantics></
 <td>The four scenarios for a province or canton, total population and under-5s, as a table, chart and PNG</td>
 </tr><tr><td><code>04_exportar_poblacion.R</code></td>
 <td>Exports the four territorial levels by sex and age group to Excel-friendly UTF-8 CSV and, with <code>writexl</code>, to .xlsx (Power BI, Looker Studio, QGIS), with a parish–canton consistency check</td>
+</tr><tr><td><code>05_menores_un_anio.R</code></td>
+<td>Under-1 population, 2020–2030: official projection versus the scenarios, with the 80% interval, registered births and the difference by province or canton</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="glossary">Glossary<a class="anchor" aria-label="anchor" href="#glossary"></a></h2>

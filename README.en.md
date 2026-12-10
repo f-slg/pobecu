@@ -455,7 +455,7 @@ next CRAN release will not be submitted before June 2027.
 
 ## Ready-to-use scripts
 
-The package installs four commented scripts for common public health
+The package installs five commented scripts for common public health
 tasks (comments in Spanish). Each runs as is with example data; change
 the variables at the top and replace the fictitious data with your own.
 
@@ -472,6 +472,7 @@ file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"),
 | `02_tasas_parroquiales.R` | Parish rates with exact Poisson confidence intervals and a correct canton rate (sum of cases and population, not an average of rates); accepts urban and CONALI parish codes |
 | `03_escenarios_territorio.R` | The four scenarios for a province or canton, total population and under-5s, as a table, chart and PNG |
 | `04_exportar_poblacion.R` | Exports the four territorial levels by sex and age group to Excel-friendly UTF-8 CSV and, with `writexl`, to .xlsx (Power BI, Looker Studio, QGIS), with a parish–canton consistency check |
+| `05_menores_un_anio.R` | Under-1 population, 2020–2030: official projection versus the scenarios, with the 80% interval, registered births and the difference by province or canton |
 
 ## Glossary
 
