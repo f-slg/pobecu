@@ -15,6 +15,8 @@ repositorio, en este orden:
 | `06_bayestfr_comparacion.R` | Lleva las trayectorias a la escala de registro, calcula los nacimientos y la población nacional de cada una con el método de 03 (validado contra las tres variantes) y las compara con las variantes, el INEC y WPP 2024. |
 | `07_bayestfr_validacion.R` | Validación fuera de muestra de bayesTFR: vuelve a estimar el modelo con los datos truncados en 2019 y en 2022 y compara con la TGF registrada después. |
 | `08_bayestfr_figuras.R` | Figuras de bayesTFR para el README del paquete. |
+| `09_bayestfr_provincias.R` | TGF registrada por provincia (método indirecto) y su proyección probabilística con bayesTFR (Scale-AR(1)). |
+| `10_bayestfr_provincias_poblacion.R` | Nacimientos y población por provincia con las trayectorias de 09, y comparación con el escenario central. |
 | `funciones_escenario.R` | Funciones comunes de 02, 03 y 06. |
 
 `data-raw/10_escenarios_fecundidad.R` ejecuta 01 y 03 y guarda en
@@ -50,6 +52,8 @@ Rscript validacion/estadisticas-vitales/05_bayestfr_simulacion.R
 Rscript validacion/estadisticas-vitales/06_bayestfr_comparacion.R
 Rscript validacion/estadisticas-vitales/07_bayestfr_validacion.R   # unas 4 horas
 Rscript validacion/estadisticas-vitales/08_bayestfr_figuras.R
+Rscript validacion/estadisticas-vitales/09_bayestfr_provincias.R
+Rscript validacion/estadisticas-vitales/10_bayestfr_provincias_poblacion.R
 ```
 
 Opciones de 05, como variables de entorno:
@@ -258,6 +262,113 @@ Error medio: error absoluto medio de la TGF en hijos por mujer.
 **Consecuencia para la hoja de ruta.** La mediana de bayesTFR es una referencia
 alta para Ecuador. Antes de convertirla en el escenario
 `"fecundidad_bayesiana"` habrá que calibrar sus intervalos con esta validación.
+
+## TGF por provincia con bayesTFR (paso 4)
+
+`09_bayestfr_provincias.R` proyecta la TGF de las 24 provincias con
+`tfr.predict.subnat()`, el método Scale-AR(1) de Ševčíková, Raftery y Gerland
+(2018): sobre cada una de las 2000 trayectorias nacionales de 05, el cociente
+entre la TGF de la provincia y la del país sigue un proceso autorregresivo
+anual que tiende lentamente a 1 (ρ = 0,98445, parámetros por defecto del
+paquete). Tarda segundos.
+
+```sh
+Rscript validacion/estadisticas-vitales/09_bayestfr_provincias.R
+```
+
+**TGF registrada por provincia (método indirecto).** El INEC publica los
+nacimientos anuales por provincia de residencia de la madre (serie 1.3.2), pero
+la edad simple de la madre por provincia solo para 2025 (cuadro 3.1.25). La
+TGF de cada provincia y año se estima como
+$\mathrm{TGF}_{p,t} = B_{p,t} / \sum_a s_{p,a,t} W_{p,a,t}$: nacimientos de la
+provincia llevados al total nacional de la mejor cifra del año, mujeres de la
+proyección del INEC y un calendario por edad que combina el nacional de cada
+año con el perfil relativo de la provincia en 2025. Al sumar las provincias se
+recupera la TGF nacional de 03 con diferencias de 0,004 hijos por mujer o
+menos en 2013-2025. El cociente de partida es el promedio de 2024-2025, igual
+que el diferencial provincial de los escenarios deterministas; las
+trayectorias se llevan a la escala de registro con el factor nacional
+(0,9695).
+
+**Resultados** (mediana e intervalo del 80 %, escala de registro;
+`resultados/bayestfr_provincias_resumen.csv` y `bayestfr_provincias_tgf.csv`):
+
+| Provincia | TGF 2025 registrada | 2030 | 2035 |
+|---|---|---|---|
+| Pichincha (la más baja) | 1,11 | 1,08 (0,90-1,25) | 1,08 (0,83-1,32) |
+| Azuay | 1,18 | 1,15 (0,97-1,33) | 1,15 (0,89-1,40) |
+| Guayas | 1,47 | 1,38 (1,15-1,58) | 1,35 (1,04-1,62) |
+| Esmeraldas | 1,88 | 1,73 (1,45-1,97) | 1,67 (1,29-2,00) |
+| Orellana (la más alta) | 2,13 | 1,99 (1,68-2,28) | 1,92 (1,47-2,28) |
+| País | 1,41 | 1,35 (1,14-1,53) | 1,33 (1,03-1,57) |
+
+![TGF por provincia: registrada y proyectada con bayesTFR](resultados/bayestfr_provincias.png)
+
+- **Coherencia.** La TGF del país implícita en las medianas provinciales
+  (ponderadas por las mujeres de cada provincia) coincide con la mediana
+  nacional a dos decimales en 2026-2035
+  (`bayestfr_provincias_coherencia.csv`).
+- **Tres grupos.** La Sierra centro-norte y sur (Pichincha, Azuay, Tungurahua,
+  Imbabura, Loja, Carchi) ya está entre 1,1 y 1,25; la Costa, cerca del
+  promedio; Esmeraldas y la Amazonía centro-norte (Napo, Pastaza, Sucumbíos,
+  Morona Santiago, Orellana), entre 1,8 y 2,2.
+- **El supuesto de convergencia no se observa a corto plazo.** Con el
+  cociente de 2019, el AR(1) y un cociente constante predicen 2022-2025 con el
+  mismo error (unos 0,07; `bayestfr_provincias_control_cociente.csv`), y en
+  16 de las 24 provincias el cociente de 2025 está más lejos de 1 que en 2019:
+  las provincias de fecundidad baja bajan más rápido que el país. Como ρ es
+  cercano a 1, la convergencia mueve poco las cifras hasta 2035 (el cociente
+  conserva el 86 % de su distancia a 1 tras 10 años).
+
+**Límites.** El calendario por edad de cada provincia se fija con un solo año
+(2025, provisional); la inscripción tardía se reparte en proporción a los
+nacimientos de cada provincia (en 2013-2014 fue del 6 %); el AR(1) usa los
+parámetros por defecto de bayesTFR, estimados con otros países; y la
+validación nacional (paso 3) indica que el modelo subestima la caída, lo que
+se trasladaría a las provincias, sobre todo a las de la Amazonía, donde la
+TGF cayó entre medio y un hijo por mujer desde 2019.
+
+### Nacimientos y población por provincia (paso 4b)
+
+`10_bayestfr_provincias_poblacion.R` lleva cada trayectoria provincial a
+nacimientos y población con el método de 06: nacimientos = TGF × calendario de
+la provincia × mujeres del INEC (con el eco de las cohortes nacidas desde
+2023), r = nacimientos / nacimientos implícitos en la proyección provincial
+del INEC (P0 medio / k, con k calibrado en 2015-2019 para que las provincias
+sumen al país) y población = INEC × factor de cohorte, hasta 2035. Tarda
+segundos.
+
+```sh
+Rscript validacion/estadisticas-vitales/10_bayestfr_provincias_poblacion.R
+```
+
+- **Coherencia.** La suma de los nacimientos provinciales, trayectoria por
+  trayectoria, difiere de la mediana nacional de 06 en 0,6 % o menos
+  (`bayestfr_provincias_coherencia_nacimientos.csv`).
+- **Confirma el patrón territorial del escenario central.** En los menores de
+  5 años de 2030, la diferencia frente al INEC según bayesTFR va de −32 % en
+  Azuay a 0 % en Zamora Chinchipe; la del escenario central, de −34 % a −4 %.
+  En las 24 provincias el escenario central cae dentro del intervalo del 80 %
+  de bayesTFR, en 2030 y en 2035, y la diferencia entre ambos es de 1,6 puntos
+  porcentuales en promedio en 2030 (4,1 en 2035). Las mayores están en Zamora
+  Chinchipe, Galápagos y Pastaza, donde bayesTFR da algo más de niños.
+- **País.** Sumando las provincias, los menores de 5 años quedarían un 14,9 %
+  por debajo del INEC en 2030 con bayesTFR y un 16,5 % con el escenario
+  central (15,9 % y 20,0 % en 2035): la brecha viene del nivel nacional, en
+  el que la variante central está algo por debajo de la mediana de bayesTFR.
+
+![Menores de 5 años en 2030: diferencia frente al INEC por provincia, bayesTFR y escenario central](resultados/bayestfr_provincias_menores5.png)
+
+Resultados en `bayestfr_provincias_poblacion.csv` (nacimientos, población
+total, menores de 1 y de 5 años por provincia, mediana e intervalo del 80 %) y
+`bayestfr_provincias_menores5.csv`.
+
+**Qué implica.** El diferencial fijo de 2024-2025 que usan los escenarios
+reproduce bien lo que da un modelo probabilístico por provincia hasta 2035.
+El valor añadido de bayesTFR en el nivel provincial está en los intervalos,
+no en un cambio de patrón, y eso orienta el escenario
+`"fecundidad_bayesiana"`: mediana e intervalos por provincia, reescalados al
+país como en los escenarios deterministas.
 
 ## Figuras del README
 
