@@ -13,6 +13,9 @@
 #        central:   converge a `tgf_piso["central"]` con semivida `semivida`.
 #        baja:      converge a `tgf_piso["baja"]`.
 #      El calendario por edad es el promedio de 2023-2025.
+#      Variantes bayesianas (si existe resultados/bayestfr_comparacion_tgf.csv):
+#        bayesiana, bayesiana_p10, bayesiana_p90: percentiles 50, 10 y 90 de
+#        la TGF de bayesTFR en cada año (trayectorias de percentiles).
 #   3. Nacimientos(t) = TGF(t) * sum(calendario(a) * mujeres(a, t)), con las
 #      mujeres nacidas desde 2023 ya reducidas por el propio escenario (eco).
 #   4. r(t) = nacimientos proyectados / nacimientos implícitos en la proyección
@@ -140,6 +143,26 @@ tgf_var <- bind_rows(
   tibble(variante = "baja", anio = anios_fut,
          tgf = tgf_piso[["baja"]] + (tgf_base - tgf_piso[["baja"]]) * exp(-lambda * (anios_fut - max(anios_obs))))
 )
+variantes_det <- c("constante", "central", "baja")
+
+# Variantes bayesianas: percentiles 10, 50 y 90 de la TGF de bayesTFR para cada
+# año (05 y 06, corrida de 62 000 iteraciones), en la escala de registro. Cada
+# una se trata como una trayectoria determinista más (trayectoria de
+# percentiles), así los niveles siguen sumando entre sí. Si el archivo no
+# existe (primera ejecución, antes de 05 y 06) se omiten.
+archivo_bayes <- file.path(dir_res, "bayestfr_comparacion_tgf.csv")
+variantes_bayes <- character(0)
+if (file.exists(archivo_bayes)) {
+  bay <- read.csv(archivo_bayes) %>% filter(anio %in% anios_fut)
+  stopifnot(identical(sort(bay$anio), anios_fut))
+  tgf_var <- bind_rows(tgf_var,
+    tibble(variante = "bayesiana",     anio = bay$anio, tgf = bay$bayes_p50),
+    tibble(variante = "bayesiana_p10", anio = bay$anio, tgf = bay$bayes_p10),
+    tibble(variante = "bayesiana_p90", anio = bay$anio, tgf = bay$bayes_p90))
+  variantes_bayes <- c("bayesiana", "bayesiana_p10", "bayesiana_p90")
+} else {
+  message("Sin ", archivo_bayes, ": se omiten las variantes bayesianas")
+}
 
 r_obs <- nac %>% filter(anio %in% anios_obs) %>% transmute(anio, r = nacimientos / nac_inec)
 
@@ -167,7 +190,7 @@ r_prov_obs <- prov %>% filter(anio %in% anios_obs) %>%
   transmute(codigo, anio, r = nacimientos / nac_inec)
 
 pob <- leer_pob_inec()$pob
-variantes <- c("constante", "central", "baja")
+variantes <- c(variantes_det, variantes_bayes)
 res <- lapply(setNames(variantes, variantes), function(v) {
   pr <- proyectar_r(filter(tgf_var, variante == v))
   r_prov <- bind_rows(
@@ -257,7 +280,7 @@ col_var <- c("Implícita INEC" = "#7f7f7f", "Observada" = "#000000",
 g1 <- bind_rows(
   tgf_inec %>% filter(anio >= 2013) %>% mutate(serie = "Implícita INEC"),
   tgf_obs %>% select(anio, tgf) %>% mutate(serie = "Observada"),
-  tgf_var %>% mutate(serie = tools::toTitleCase(variante)) %>% select(-variante)
+  tgf_var %>% filter(variante %in% variantes_det) %>% mutate(serie = tools::toTitleCase(variante)) %>% select(-variante)
 ) %>%
   ggplot(aes(anio, tgf, color = serie)) +
   annotate("rect", xmin = min(anios_covid) - .5, xmax = max(anios_covid) + .5,
@@ -275,7 +298,7 @@ ggsave(file.path(dir_res, "fecundidad_tgf.png"), g1, width = 9, height = 5.5, dp
 g2 <- bind_rows(
   nac %>% filter(anio >= 2013, !anio %in% anios_covid) %>% transmute(anio, nacimientos, serie = "Observada"),
   nac_inec %>% filter(anio >= 2013) %>% transmute(anio, nacimientos = nac_inec, serie = "Implícita INEC"),
-  bind_rows(lapply(variantes, function(v) mutate(res[[v]]$nacimientos, serie = tools::toTitleCase(v))))
+  bind_rows(lapply(variantes_det, function(v) mutate(res[[v]]$nacimientos, serie = tools::toTitleCase(v))))
 ) %>%
   ggplot(aes(anio, nacimientos, color = serie)) +
   geom_line(linewidth = 1) +
@@ -293,7 +316,7 @@ invisible(file.copy(file.path(dir_res, c("fecundidad_tgf.png", "fecundidad_nacim
 
 g3 <- bind_rows(
   tot_var %>% filter(variante == "central") %>% transmute(anio, pob = pob_inec, serie = "Implícita INEC"),
-  tot_var %>% transmute(anio, pob = pob_ajustada, serie = tools::toTitleCase(variante))
+  tot_var %>% filter(variante %in% variantes_det) %>% transmute(anio, pob = pob_ajustada, serie = tools::toTitleCase(variante))
 ) %>%
   ggplot(aes(anio, pob, color = serie)) +
   geom_line(linewidth = 1) +

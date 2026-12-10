@@ -229,6 +229,8 @@ registered in 2024-2025 than the projection implies. pobecu now offers three
 | `"fecundidad_constante"` | TFR stays at the 2025 registered level (1.41) |
 | `"fecundidad_central"` | TFR converges to 1.20 (half-life 5 years) |
 | `"fecundidad_baja"` | TFR converges to 1.00 |
+| `"fecundidad_bayesiana"` | TFR follows the bayesTFR median (UN fertility model fed with the registered TFR; 1.33 in 2035) |
+| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | 10th and 90th bayesTFR percentiles: the bounds of the 80% interval (1.03 and 1.57 in 2035) |
 
 ```r
 pob_escenarios()   # assumptions and method (?pob_escenarios)
@@ -266,6 +268,7 @@ projection; the effect concentrates on children (−34% under-5s in Azuay in
 | Figures comparable with INEC or Ministry of Public Health publications, or historical series | `"oficial"` (default) |
 | Planning services for children (vaccines, well-child visits, school places, supplies) | `"fecundidad_central"`, alongside `"oficial"` |
 | A plausible upper bound if fertility stops falling | `"fecundidad_constante"` |
+| An 80% probability interval for future fertility | `"fecundidad_bayesiana"` with `"fecundidad_bayesiana_p10"` and `"fecundidad_bayesiana_p90"` (the median is a high reference, see the validation below) |
 | A stress test with a sharp, sustained decline | `"fecundidad_baja"` |
 
 ### Comparison with the UN fertility model (bayesTFR)
@@ -275,8 +278,10 @@ assumptions. To check them, Ecuador's TFR was projected with **bayesTFR**, the
 Bayesian hierarchical model the United Nations (UN) Population Division uses
 in *World Population Prospects* (WPP). It learns from the fertility history
 of about 200 countries and returns thousands of possible trajectories instead
-of a single value. The run uses the UN configuration and has converged; it is
-not yet a package scenario but the input for version 0.5.0.
+of a single value. The run uses the UN configuration and has converged; its
+10th, 50th and 90th percentiles are the `"fecundidad_bayesiana_p10"`,
+`"fecundidad_bayesiana"` and `"fecundidad_bayesiana_p90"` scenarios
+(development version, towards 0.5.0).
 
 ```mermaid
 flowchart LR
@@ -362,8 +367,9 @@ validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of
 **Roadmap** ([issue #21](https://github.com/f-slg/pobecu/issues/21)):
 ~~standard convergence~~, ~~out-of-sample validation~~ and ~~provinces~~
 (done: the central scenario falls inside bayesTFR's 80% interval for under-5s
-in all 24 provinces in 2030 and 2035); next, a `"fecundidad_bayesiana"` scenario
-with intervals calibrated on the validation, allocation of under-5s to
+in all 24 provinces in 2030 and 2035) and ~~the `"fecundidad_bayesiana"`
+scenarios~~ (done, development version); next, calibrating their intervals on
+the validation, allocation of under-5s to
 parishes using births registered by the mother's parish of residence, and
 annual updates. Changes go to GitHub first; the next CRAN release will not be
 submitted before June 2027.

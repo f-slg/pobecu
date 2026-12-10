@@ -20,6 +20,22 @@
 #'    `"fecundidad_baja"` (converge a 1,00); en las dos últimas recorre la
 #'    mitad de la distancia al piso cada 5 años. El calendario por edad es el
 #'    de 2023-2025.
+#'
+#'    Los escenarios bayesianos usan la TGF proyectada con bayesTFR, el modelo
+#'    con el que la División de Población de las Naciones Unidas proyecta la
+#'    fecundidad de todos los países, alimentado con la TGF registrada de
+#'    Ecuador (8 cadenas de 62 000 iteraciones, 2000 trayectorias):
+#'    `"fecundidad_bayesiana"` sigue la mediana de cada año, y
+#'    `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"`, los
+#'    percentiles 10 y 90, que delimitan el intervalo del 80 %. Cada uno se
+#'    calcula como una trayectoria de TGF más, por lo que todos los niveles
+#'    siguen sumando entre sí; los límites son aproximados (el percentil 10 de
+#'    la población no coincide exactamente con la población del percentil 10
+#'    de la TGF). En una validación fuera de muestra, con datos hasta 2019 y
+#'    2022, bayesTFR subestimó la caída de la fecundidad de 2022-2025: su
+#'    mediana es una referencia alta para Ecuador. Para planificar se
+#'    recomienda `"fecundidad_central"` y usar los bayesianos para expresar la
+#'    incertidumbre.
 #' 3. Cada cohorte nacida desde 2023 se escala por el cociente entre los
 #'    nacimientos del escenario y los implícitos en la proyección oficial, y
 #'    conserva ese factor al envejecer. Las mujeres nacidas desde 2023 ya
@@ -37,13 +53,15 @@
 #' (salvo diferencias de redondeo).
 #'
 #' Estos escenarios **no son cifras oficiales**. Los pisos de TGF son
-#' supuestos de pobecu y 2025 son cifras provisionales del INEC. Los modelos
+#' supuestos de pobecu, los escenarios bayesianos dependen del modelo de la
+#' ONU y 2025 son cifras provisionales del INEC. Los modelos
 #' de [pob_ajustar()] y [pob_estimar()] se entrenan siempre con las cifras
 #' oficiales. Los scripts que generan los factores y la verificación de la
 #' mortalidad están en `validacion/estadisticas-vitales/` del repositorio.
 #'
 #' @return Un `data.frame` con una fila por escenario: `escenario`,
-#'   `tgf_piso` (nivel al que converge la TGF) y la TGF de 2025, 2030, 2035,
+#'   `tgf_piso` (nivel al que converge la TGF; `NA` en los escenarios
+#'   bayesianos, que no tienen piso) y la TGF de 2025, 2030, 2035,
 #'   2040 y 2050. En `"oficial"` es la TGF implícita en la proyección del
 #'   INEC; en los demás, la de nacimientos registrados (2025) y la supuesta
 #'   después. Las TGF están en la escala de los nacimientos registrados.
@@ -67,7 +85,8 @@ pob_escenarios <- function() {
 }
 
 .pobecu_escenarios <- c("oficial", "fecundidad_constante", "fecundidad_central",
-                        "fecundidad_baja")
+                        "fecundidad_baja", "fecundidad_bayesiana",
+                        "fecundidad_bayesiana_p10", "fecundidad_bayesiana_p90")
 
 .validar_escenario <- function(escenario) {
   if (!is.character(escenario) || length(escenario) != 1L || is.na(escenario) ||
