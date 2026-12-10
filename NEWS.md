@@ -1,5 +1,10 @@
 # pobecu (development version)
 
+* Nuevo script de uso `inst/scripts/05_menores_un_anio.R`. Compara los menores
+  de 1 año de la proyección oficial con los de los escenarios, con el
+  intervalo del 80 %, los nacimientos registrados y la diferencia por
+  provincia o cantón.
+
 * Nuevo argumento `mortalidad` en `poblacion()`, `pob_unir()`, `pob_tasa()` y
   `pob_mapa()`: `"oficial"` (por defecto) o `"registrada"`, que corrige la
   mortalidad de 65 y más años con las defunciones registradas. La proyección
