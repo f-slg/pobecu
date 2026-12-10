@@ -13,6 +13,12 @@
   fuera de muestra indica que la mediana es una referencia alta; para
   planificar se sigue recomendando `"fecundidad_central"`.
 
+* Diagnóstico de los nacimientos registrados por parroquia (2023-2025,
+  `12_parroquias_nacimientos.R`). Las cabeceras registran más nacimientos de
+  los estimados y las parroquias rurales menos, pero la brecha ya existía en
+  2023 y se atribuye a la residencia declarada. Los escenarios mantienen en
+  cada parroquia el factor de su cantón.
+
 * bayesTFR por provincia (`09_bayestfr_provincias.R` y
   `10_bayestfr_provincias_poblacion.R`): el escenario central cae dentro del
   intervalo del 80 % en las 24 provincias.
