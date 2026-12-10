@@ -268,50 +268,128 @@ projection; the effect concentrates on children (−34% under-5s in Azuay in
 | A plausible upper bound if fertility stops falling | `"fecundidad_constante"` |
 | A stress test with a sharp, sustained decline | `"fecundidad_baja"` |
 
-### Comparison with the UN fertility model (bayesTFR, exploratory)
+### Comparison with the UN fertility model (bayesTFR)
 
 The floors of the central and low scenarios (1.20 and 1.00) are pobecu
-assumptions. To check them, Ecuador's TFR was projected with bayesTFR, the
+assumptions. To check them, Ecuador's TFR was projected with **bayesTFR**, the
 Bayesian hierarchical model the United Nations (UN) Population Division uses
-in *World Population Prospects* (WPP). It was fed with WPP 2024 for all
-countries and, for Ecuador, with the registered TFR spliced onto WPP from 2022
-(8 Markov chain Monte Carlo chains, 2,000 trajectories to 2050). Results on
-the registered-births scale:
+in *World Population Prospects* (WPP). It learns from the fertility history
+of about 200 countries and returns thousands of possible trajectories instead
+of a single value. The run uses the UN configuration and has converged; it is
+not yet a package scenario but the input for version 0.5.0.
+
+```mermaid
+flowchart LR
+  A["WPP 2024<br/>annual TFR, ~200 countries<br/>1950-2023"] --> C
+  B["INEC live births<br/>registered TFR 2013-2025<br/>2020-2021 excluded"] --> E["Ecuador splice<br/>WPP up to 2019, registered<br/>change from 2022"]
+  E --> C["bayesTFR<br/>phase II: 8 chains x 62,000<br/>phase III: 8 chains x 200,000"]
+  C --> D{"Diagnostics<br/>stuck chains: z above 10<br/>Gelman-Rubin below 1.1"}
+  D --> F["2,000 TFR trajectories<br/>2026-2050"]
+  F --> G["Registered-births scale<br/>x 0.9695"]
+  G --> H["Births by cohort<br/>2023-2025 age schedule,<br/>INEC women"]
+  H --> I["National population<br/>INEC mortality<br/>and migration"]
+  F -.-> V["Out-of-sample validation<br/>cut-offs 2019 and 2022"]
+```
+
+**Model.** Annual version of bayesTFR (Alkema et al. 2011; Liu and Raftery
+2020). In phase II (fertility decline) the annual change follows a
+country-specific double-logistic curve, $f_{c,t+1} = f_{c,t} -
+g(f_{c,t}\mid\boldsymbol\theta_c) + \varepsilon_{c,t}$, whose parameters are
+drawn from world-level distributions; the error variance depends on the TFR
+level and errors are autocorrelated. In phase III (post-transition) the TFR
+follows a hierarchical AR(1) around a long-term level, $f_{c,t+1}-\mu_c =
+\rho_c(f_{c,t}-\mu_c)+\varepsilon_{c,t}$, estimated from countries that have
+completed the decline. Ecuador enters with WPP 2024 up to 2019 and, from 2022,
+the relative change of the registered TFR applied to the WPP level
+(`use.wpp.data = FALSE`, because WPP 2024 still puts 2023 at 1.82 versus 1.63
+registered). Trajectories are multiplied by 0.9695 (registered / WPP ratio)
+and each one goes through the same births-and-cohorts computation as the
+deterministic scenarios.
+
+**Convergence.** 8 chains of 62,000 iterations in phase II (about 10 hours on
+8 cores) and 200,000 in phase III. Chain 7 got stuck (66.8 standard
+deviations away on `a_sd`) and was dropped by an automatic rule; with the
+other seven, **none of the 112 identified parameters exceeds 1.1** on the
+Gelman-Rubin diagnostic (largest: `delta_2`, 1.013).
+
+<img src="man/figures/README-bayestfr-convergencia.png" width="100%" alt="Gelman-Rubin diagnostic of the 112 identified parameters, all below 1.1" />
+
+**Results** (registered-births scale):
 
 | TFR (children per woman) | 2030 | 2035 | 2040 | 2050 |
 |---|---|---|---|---|
-| bayesTFR median | **1.35** | **1.33** | **1.32** | **1.30** |
-| bayesTFR 80% interval | 1.14–1.52 | 1.04–1.56 | 1.00–1.59 | 0.93–1.63 |
+| bayesTFR median | **1.35** | **1.33** | **1.31** | **1.29** |
+| bayesTFR 80% interval | 1.14–1.53 | 1.03–1.57 | 0.99–1.59 | 0.93–1.62 |
+| bayesTFR 95% interval | 1.01–1.62 | 0.86–1.71 | 0.80–1.75 | 0.71–1.83 |
 | INEC official projection | 1.60 | 1.59 | 1.60 | 1.62 |
 | WPP 2024 (UN) | 1.69 | 1.67 | 1.65 | 1.63 |
 | pobecu central scenario | 1.31 | 1.25 | 1.23 | 1.21 |
-| Percentile of INEC's assumption | 98 | 93 | 91 | 89 |
-| Percentile of the central scenario | 39 | 36 | 35 | 37 |
-| Percentile of the constant / low scenarios | 68 / 21 | 67 / 15 | 68 / 14 | 66 / 16 |
+| Percentile of INEC's assumption | 97 | 92 | 91 | 90 |
+| Percentile of the central scenario | 40 | 35 | 35 | 37 |
+| Percentile of the constant / low scenarios | 67 / 19 | 66 / 15 | 67 / 15 | 68 / 16 |
 
-<img src="man/figures/README-escenarios-bayestfr.png" width="100%" alt="Ecuador's TFR projected by bayesTFR with 80% and 95% intervals, compared with the registered TFR, the INEC projection, WPP 2024 and the pobecu scenarios" />
+<img src="man/figures/README-bayestfr-abanico.png" width="100%" alt="Ecuador's registered TFR and bayesTFR projection with 50, 80 and 95% intervals, compared with the INEC projection and the pobecu scenarios, 2013-2050" />
 
 The model expects the decline to slow down rather than reverse, and INEC's
-assumption lies at the top of the distribution (2% probability of being
+assumption lies at the top of the distribution (3% probability of being
 exceeded in 2030, 11% in 2050). With the bayesTFR median, Ecuador would have
-about 463,000 fewer inhabitants than in the official projection in 2035
-(−2.4%) and 1.2 million fewer in 2050 (−5.7%). This is an exploratory run:
-the UN uses chains of 62,000 iterations, and 2 of 112 parameters have not
-fully converged, although Ecuador's results change by 0.02 children per woman
-or less across chain choices
-([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio)).
+about 465,000 fewer inhabitants than in the official projection in 2035
+(−2.4%) and 1.2 million fewer in 2050 (−5.6%).
 
-**Roadmap** ([issue #21](https://github.com/f-slg/pobecu/issues/21)): standard
-convergence, out-of-sample validation with data up to 2019 and 2022, provinces
-with their own registered TFR, a `"fecundidad_bayesiana"` scenario with 80%
-bounds, allocation of under-5s to parishes using births registered by the
-mother's parish of residence, and annual updates. Changes go to GitHub first;
-the next CRAN release will not be submitted before June 2027.
+**Out-of-sample validation.** The model was re-estimated with all countries
+truncated at 2019 and at 2022, and its projections were compared with the
+TFR INEC registered afterwards (mean absolute error, children per woman):
 
-> The full method, the registered-versus-projected births table, the mortality
+| Cut-off (years evaluated) | bayesTFR | Constant | Central rule | INEC | Inside 80% interval | Inside 95% interval |
+|---|---|---|---|---|---|---|
+| 2019 (2022–2025) | 0.32 | 0.42 | **0.06** | 0.13 | 0 of 4 | 2 of 4 |
+| 2022 (2023–2025) | 0.15 | 0.21 | **0.09** | 0.17 | 1 of 3 | 3 of 3 |
+
+<img src="man/figures/README-bayestfr-validacion.png" width="100%" alt="Out-of-sample validation: bayesTFR, INEC, central and constant projections from 2019 and 2022 compared with the registered TFR" />
+
+bayesTFR **underestimated the decline**: from 2019 it expected 1.86 children
+per woman in 2025, against 1.41 registered, and the 2024–2025 values fell in
+the 1st–4th percentile of its trajectories. Ecuador's decline since 2019
+(about 0.09 per year) is faster than almost any the model learned from. The
+bayesTFR median is therefore a **high** reference for Ecuador, and
+`"fecundidad_central"` remains the recommended planning scenario. Caveats:
+the central rule's floor and half-life were chosen knowing 2025, INEC's
+Revision 2024 is not fully out of sample for the 2019 cut-off, and the
+validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of
+106 parameters above 1.1), so their intervals are approximate
+([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md)).
+
+**Roadmap** ([issue #21](https://github.com/f-slg/pobecu/issues/21)):
+~~standard convergence~~ and ~~out-of-sample validation~~ (done); next,
+provinces with their own registered TFR, a `"fecundidad_bayesiana"` scenario
+with intervals calibrated on the validation, allocation of under-5s to
+parishes using births registered by the mother's parish of residence, and
+annual updates. Changes go to GitHub first; the next CRAN release will not be
+submitted before June 2027.
+
+> The full method (including the model equations), the registered-versus-projected births table, the mortality
 > check (cohorts aged 65+), the limitations and the validation scripts are in
 > the [Spanish README](README.md#14-escenarios-ajustados-por-la-fecundidad-registrada)
 > and in `validacion/estadisticas-vitales/`.
+
+## Ready-to-use scripts
+
+The package installs four commented scripts for common public health tasks
+(comments in Spanish). Each runs as is with example data; change the
+variables at the top and replace the fictitious data with your own.
+
+```r
+dir(system.file("scripts", package = "pobecu"))
+# Copy one to the working directory before editing it
+file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"), ".")
+```
+
+| Script | Purpose |
+|---|---|
+| `01_coberturas_vacunacion.R` | Vaccination coverage among children under one, by province, with the official and the central-scenario denominators; flags coverage above 100% and draws a dumbbell chart |
+| `02_tasas_parroquiales.R` | Parish rates with exact Poisson confidence intervals and a correct canton rate (sum of cases and population, not an average of rates); accepts urban and CONALI parish codes |
+| `03_escenarios_territorio.R` | The four scenarios for a province or canton, total population and under-5s, as a table, chart and PNG |
+| `04_exportar_poblacion.R` | Exports the four territorial levels by sex and age group to Excel-friendly UTF-8 CSV and, with `writexl`, to .xlsx (Power BI, Looker Studio, QGIS), with a parish–canton consistency check |
 
 ## Glossary
 

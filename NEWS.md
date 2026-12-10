@@ -1,5 +1,21 @@
 # pobecu (development version)
 
+* Scripts listos para usar en `inst/scripts/` (se abren con
+  `system.file("scripts", package = "pobecu")`): coberturas de vacunación con
+  dos denominadores, tasas parroquiales con intervalos exactos y tasa
+  cantonal, comparación de escenarios en un territorio y exportación de los
+  cuatro niveles a CSV y Excel. La sección 15 del README los describe.
+
+* bayesTFR con la configuración de la ONU: 8 cadenas de 62 000 iteraciones en
+  la fase II y 200 000 en la fase III; ninguno de los 112 parámetros
+  identificados supera 1,1 en el diagnóstico de Gelman-Rubin. Nuevo
+  `07_bayestfr_validacion.R` (validación fuera de muestra con cortes en 2019 y
+  2022: bayesTFR subestimó la caída de 2022-2025) y `08_bayestfr_figuras.R`.
+
+* README: la sección 14 añade el flujo de cálculo, la especificación del
+  modelo, la convergencia, la validación fuera de muestra y tres figuras
+  nuevas (abanico, validación y convergencia).
+
 * Nueva prueba en `validacion/estadisticas-vitales/` (`05_bayestfr_simulacion.R`
   y `06_bayestfr_comparacion.R`): proyección probabilística de la TGF con
   bayesTFR, el modelo de la ONU, alimentado con la TGF registrada de Ecuador.
