@@ -17,6 +17,7 @@ repositorio, en este orden:
 | `08_bayestfr_figuras.R` | Figuras de bayesTFR para el README del paquete. |
 | `09_bayestfr_provincias.R` | TGF registrada por provincia (método indirecto) y su proyección probabilística con bayesTFR (Scale-AR(1)). |
 | `10_bayestfr_provincias_poblacion.R` | Nacimientos y población por provincia con las trayectorias de 09, y comparación con el escenario central. |
+| `12_parroquias_nacimientos.R` | Nacimientos registrados por parroquia de residencia de la madre (2023-2025, tabulado 3.1.25) frente al reparto de la estimación parroquial de pobecu. Descarga los tabulados de 2023 y 2024. |
 | `11_bayestfr_calibracion.R` | Cobertura fuera de muestra del intervalo del 80 % en todos los países (cortes 2019 y 2022) y factores de calibración; prueba en Ecuador. |
 | `funciones_escenario.R` | Funciones comunes de 02, 03 y 06. |
 
@@ -399,6 +400,57 @@ El valor añadido de bayesTFR en el nivel provincial está en los intervalos,
 no en un cambio de patrón, y eso orienta el escenario
 `"fecundidad_bayesiana"`: mediana e intervalos por provincia, reescalados al
 país como en los escenarios deterministas.
+
+## Nacimientos por parroquia (paso 6)
+
+Los escenarios aplican a cada parroquia el factor de su cantón: suponen que la
+fecundidad cae igual en todas las parroquias del cantón.
+`12_parroquias_nacimientos.R` lo contrasta con el tabulado 3.1.25 de Nacidos
+Vivos, que da los nacimientos por parroquia de residencia de la madre. Para
+cada parroquia compara su parte de los nacimientos del cantón con su parte de
+la población de 0 a 4 años que estima pobecu (`pob_parroquias`), mediante el
+cociente r = parte registrada / parte estimada. En las parroquias pequeñas, r
+se contrae hacia 1 con 20 nacimientos de peso.
+
+**Resultados.** En 2025 se asignaron a una parroquia los 208 919 nacimientos
+con residencia en el país. En los cantones con más de una parroquia (1001
+parroquias), el cociente ajustado tiene una mediana de 0,94 (percentiles 5 y
+95: 0,65 y 1,25). Hay 227 parroquias por debajo de 0,8 y 49 por encima de
+1,25; juntas suman el 13 % de los menores de 5 años.
+
+| Cociente registro / estimación | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| Cabeceras cantonales | 1,047 | 1,052 | 1,059 |
+| Parroquias rurales | 0,895 | 0,884 | 0,870 |
+
+- **La brecha ya existe en 2023**, el año siguiente al Censo 2022 en el que
+  se apoya la estimación parroquial, y desde ahí crece poco (1 punto en las
+  cabeceras y 2,5 en las rurales). Por eso se atribuye sobre todo a la
+  residencia que declara la madre, no a una caída más rápida de la
+  fecundidad rural. Las madres rurales suelen declarar la dirección de la
+  cabecera, donde están el hospital o la familia. El censo, en cambio, cuenta
+  a los niños donde viven.
+- **Los casos extremos lo confirman.** Tarqui (Pastaza) tiene 41 nacimientos
+  frente a 308 esperados, mientras que Puyo, la cabecera vecina, tiene 1158
+  frente a 561. Lo mismo ocurre en parroquias periurbanas, como Baños
+  (Cuenca), con 501 frente a 274.
+- **El patrón de cada parroquia es estable.** La correlación del cociente
+  entre años va de 0,73 a 0,89 en las 481 parroquias con al menos 50
+  nacimientos esperados.
+- **Problemas de los tabulados de 2023 y 2024.** Listan por separado las
+  parroquias urbanas y escriben con variantes algunos nombres rurales, como
+  "Checa (Chilpa)" o "Gral. Pedro J. Montero (Boliche)". Además, algunas
+  parroquias tienen cifras incoherentes con las de 2025: Eloy Alfaro (Chone)
+  tiene 775 nacimientos en 2023 y 47 en 2025, y San Carlos (Quevedo), 971 y
+  180. Por eso solo se usan para la tendencia agregada.
+
+**Decisión.** Las parroquias conservan el factor de su cantón. Repartir los
+menores de 5 años según los nacimientos registrados trasladaría niños de las
+parroquias rurales a las cabeceras por un posible sesgo de registro, que
+afectaría precisamente a los denominadores rurales. Se puede revisar con dos
+fuentes: los nacimientos del Censo 2022 por parroquia (menores de 1 año), que
+permiten medir directamente el sesgo de residencia, o una serie más larga de
+tabulados con la tendencia por parroquia.
 
 ## Figuras del README
 
