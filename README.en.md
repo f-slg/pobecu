@@ -360,8 +360,9 @@ validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of
 ([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md)).
 
 **Roadmap** ([issue #21](https://github.com/f-slg/pobecu/issues/21)):
-~~standard convergence~~ and ~~out-of-sample validation~~ (done); next,
-provinces with their own registered TFR, a `"fecundidad_bayesiana"` scenario
+~~standard convergence~~, ~~out-of-sample validation~~ and ~~provinces~~
+(done: the central scenario falls inside bayesTFR's 80% interval for under-5s
+in all 24 provinces in 2030 and 2035); next, a `"fecundidad_bayesiana"` scenario
 with intervals calibrated on the validation, allocation of under-5s to
 parishes using births registered by the mother's parish of residence, and
 annual updates. Changes go to GitHub first; the next CRAN release will not be
