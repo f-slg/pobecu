@@ -1583,7 +1583,7 @@ m80
 #'
 #' ## 15. Scripts listos para usar
 #'
-#' El paquete instala cuatro scripts comentados que resuelven tareas frecuentes de
+#' El paquete instala cinco scripts comentados que resuelven tareas frecuentes de
 #' salud pública. Cada uno funciona sin cambios con datos de ejemplo; basta con
 #' cambiar las variables del inicio y reemplazar los datos ficticios por los propios.
 #'
@@ -1605,6 +1605,7 @@ m80
 #' | `02_tasas_parroquiales.R` | Tasas por parroquia con intervalos de confianza exactos de Poisson y tasa cantonal correcta (suma de casos y de población, no promedio de tasas) | CSV de casos con código parroquial de 6 dígitos (acepta códigos urbanos y del CONALI) | CSV de tasas y resumen cantonal |
 #' | `03_escenarios_territorio.R` | Los escenarios de una provincia o cantón, con el intervalo del 80 % de los bayesianos, en población total y menores de 5 años | Nombre del territorio y años | Tabla, gráfico y PNG |
 #' | `04_exportar_poblacion.R` | Exporta los cuatro niveles territoriales por sexo y grupos de edad, con control de coherencia parroquia–cantón | Años y escenario | CSV en UTF-8 legible en Excel y, si está `writexl`, un .xlsx; listos para Power BI, Looker Studio o QGIS |
+#' | `05_menores_un_anio.R` | Menores de 1 año: proyección oficial frente a los escenarios, con el intervalo del 80 %, los nacimientos registrados y la diferencia por provincia o cantón | País o provincia, años (2020–2030) y años de corte | CSV de la serie y del detalle territorial, y dos gráficos PNG |
 #'
 #' Un ejemplo de por qué conviene el script 01: en Azuay, el escenario central
 #' tiene un 31 % menos de menores de 1 año en 2025 que la proyección oficial, así
