@@ -18,6 +18,7 @@ repositorio, en este orden:
 | `09_bayestfr_provincias.R` | TGF registrada por provincia (método indirecto) y su proyección probabilística con bayesTFR (Scale-AR(1)). |
 | `10_bayestfr_provincias_poblacion.R` | Nacimientos y población por provincia con las trayectorias de 09, y comparación con el escenario central. |
 | `12_parroquias_nacimientos.R` | Nacimientos registrados por parroquia de residencia de la madre (2023-2025, tabulado 3.1.25) frente al reparto de la estimación parroquial de pobecu. Descarga los tabulados de 2023 y 2024. |
+| `13_bayestfr_sensibilidad.R` | Sensibilidad de la TGF de bayesTFR a cuatro decisiones sobre la serie de Ecuador (empalme, años de COVID-19, dato provisional de 2025 e inscripción tardía), con Ecuador como país extra. |
 | `14_mortalidad_escenario.R` | Factores del escenario `mortalidad = "registrada"`: tasas de 65+ que implica la proyección (por cohorte), reducidas en el desvío medido por 04, que se reduce a la mitad cada 5 años. |
 | `11_bayestfr_calibracion.R` | Cobertura fuera de muestra del intervalo del 80 % en todos los países (cortes 2019 y 2022) y factores de calibración; prueba en Ecuador. |
 | `funciones_escenario.R` | Funciones comunes de 02, 03 y 06. |
@@ -266,6 +267,64 @@ Error medio: error absoluto medio de la TGF en hijos por mujer.
 **Consecuencia para la hoja de ruta.** La mediana de bayesTFR es una referencia
 alta para Ecuador. Los intervalos del escenario `"fecundidad_bayesiana"` se
 calibraron con 11 (siguiente sección).
+
+## Sensibilidad a las decisiones sobre los datos de Ecuador (paso 3)
+
+`13_bayestfr_sensibilidad.R` responde: ¿cuánto cambia la TGF proyectada si la
+serie de Ecuador se construye con otras decisiones razonables?
+
+**Método.** `run.tfr.mcmc.extra()` no reestima los países que entraron en la
+estimación mundial. Por eso se hace una corrida propia (10 000 iteraciones,
+8 cadenas; fase III con 50 000) en la que Ecuador es un país "extra": se
+proyecta, pero no influye en los parámetros mundiales (columna
+`include_code = 1` en el archivo de datos). Para cada variante se copia esa
+corrida, se reestiman solo los parámetros de Ecuador y se predice con
+`tfr.predict.extra()`. Así, las diferencias entre variantes se deben solo a
+los datos de Ecuador.
+
+| Variante | Qué cambia |
+|---|---|
+| `base` | Las mismas decisiones que 05 (empalme en 2019, 2020-2021 interpolados, 2025 provisional) |
+| `empalme_2017` | WPP 2024 hasta 2017 y desde ahí la variación de la TGF registrada |
+| `covid_registrado` | 2020-2021 con la TGF registrada (aproximada con nacimientos y mujeres de 15 a 49 años), no interpolada |
+| `sin_2025` | Sin la cifra provisional de 2025 |
+| `registro_tardio` | 2025 aumentado un 0,55 % por inscripción tardía |
+
+Diferencia con la variante `base` (hijos por mujer):
+
+| Variante | Mediana 2030 | Mediana 2050 | p10 calibrado 2030 | p90 2030 |
+|---|---|---|---|---|
+| `base` (valor) | 1,344 | 1,305 | 1,092 | 1,520 |
+| `empalme_2017` | +0,013 | +0,010 | −0,005 | +0,014 |
+| `covid_registrado` | +0,002 | −0,007 | −0,022 | −0,004 |
+| `sin_2025` | −0,030 | −0,028 | −0,072 | +0,008 |
+| `registro_tardio` | +0,014 | +0,014 | +0,001 | +0,009 |
+
+**Lectura.**
+- Ninguna decisión mueve la mediana más de 0,032 hijos por mujer (2,4 %); el
+  ancho del intervalo del 80 % (0,38 a 0,77 hijos por mujer según el año) es
+  más de diez veces mayor. Las conclusiones de los escenarios no dependen de
+  estas decisiones.
+- La decisión que más pesa es usar la cifra provisional de 2025. Sin ella la
+  mediana baja 0,03 y el p10 calibrado, 0,07: la caída de 2023-2024 fue más
+  fuerte que la de 2024-2025, y sin 2025 el modelo la prolonga. Conviene
+  revisar la proyección cuando el INEC publique la cifra definitiva de 2025.
+- El empalme y la inscripción tardía suben la mediana en 0,01; tratar los años
+  de COVID-19 como registrados no la cambia.
+- La corrida propia da una mediana algo menor que la principal (1,344 frente
+  a 1,388 en 2030), porque Ecuador no entra en la estimación mundial y la
+  corrida es más corta. Por eso las variantes se comparan con `base` y no con
+  la corrida principal.
+
+Resultados: `resultados/bayestfr_sensibilidad.csv` (percentiles por variante
+y año) y `resultados/bayestfr_sensibilidad_entrada.csv` (serie de entrada de
+cada variante).
+
+**Arreglo en bayesTFR 7.4.5.** `run.tfr.mcmc.extra()` pasa a
+`get.cov.gammas()` el burnin en iteraciones, pero esa función lo aplica a las
+filas guardadas (una cada 10 iteraciones). Con 10 000 iteraciones falla
+("Burnin is larger than the data size"). El script corrige la conversión antes
+de llamar a la función.
 
 ## Calibración de los intervalos (paso 5b)
 
