@@ -17,6 +17,10 @@ test_that("pob_escenarios describe los siete escenarios", {
   tgf <- function(e) unlist(s[s$escenario == e, grep("^tgf_[0-9]", names(s))])
   expect_true(all(tgf("fecundidad_bayesiana_p10") <= tgf("fecundidad_bayesiana")))
   expect_true(all(tgf("fecundidad_bayesiana") <= tgf("fecundidad_bayesiana_p90")))
+  # p10 calibrado (11_bayestfr_calibracion.R): más lejos de la mediana que el
+  # p10 original de bayesTFR (1,03 en 2035); el p90 no se modifica (1,57)
+  expect_lt(tgf("fecundidad_bayesiana_p10")[["tgf_2035"]], 1.00)
+  expect_equal(tgf("fecundidad_bayesiana_p90")[["tgf_2035"]], 1.57, tolerance = 0.01)
   # todos parten de la TGF registrada de 2025
   expect_identical(length(unique(s$tgf_2025[s$escenario %in% esc])), 1L)
 })

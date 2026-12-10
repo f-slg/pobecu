@@ -1288,7 +1288,7 @@ pob_escenarios()
 #> 3       fecundidad_central     1.20     1.41     1.31     1.25     1.23     1.21
 #> 4          fecundidad_baja     1.00     1.41     1.21     1.10     1.05     1.01
 #> 5     fecundidad_bayesiana       NA     1.41     1.35     1.33     1.31     1.29
-#> 6 fecundidad_bayesiana_p10       NA     1.41     1.13     1.03     0.99     0.93
+#> 6 fecundidad_bayesiana_p10       NA     1.41     1.08     0.96     0.91     0.84
 #> 7 fecundidad_bayesiana_p90       NA     1.41     1.53     1.57     1.59     1.62
 ```
 
@@ -1299,7 +1299,7 @@ pob_escenarios()
 | `"fecundidad_central"` | La TGF converge a 1,20; recorre la mitad de la distancia cada 5 años. |
 | `"fecundidad_baja"` | La TGF converge a 1,00 con la misma velocidad. |
 | `"fecundidad_bayesiana"` | La TGF sigue la mediana de bayesTFR, el modelo de fecundidad de la ONU, alimentado con la TGF registrada (1,33 en 2035). |
-| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Percentiles 10 y 90 de bayesTFR: los límites del intervalo del 80 % (1,03 y 1,57 en 2035). |
+| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Límites del intervalo del 80 % de bayesTFR (0,96 y 1,57 en 2035); el inferior, calibrado con la validación fuera de muestra. |
 
 Las TGF de la tabla están en la escala de los **nacimientos
 registrados**, que es la misma con la que se comparan los escenarios con
@@ -1565,7 +1565,7 @@ round(sapply(bayes, function(e) {
   d$poblacion[d$edad == "0"]
 }))
 #>     p10 mediana     p90
-#>    2142    2514    2828
+#>    2052    2514    2828
 ```
 
 En las parroquias, el escenario se aplica con el factor de su cantón:
@@ -1770,16 +1770,17 @@ del INEC y las variantes de pobecu, 2013-2050</figcaption>
 
 **TGF de Ecuador** (hijos por mujer, escala de nacimientos registrados):
 
-|                              | 2030      | 2035      | 2040      | 2050      |
-|------------------------------|-----------|-----------|-----------|-----------|
-| bayesTFR: mediana            | **1,35**  | **1,33**  | **1,31**  | **1,29**  |
+|  | 2030 | 2035 | 2040 | 2050 |
+|----|----|----|----|----|
+| bayesTFR: mediana | **1,35** | **1,33** | **1,31** | **1,29** |
 | bayesTFR: intervalo del 80 % | 1,14–1,53 | 1,03–1,57 | 0,99–1,59 | 0,93–1,62 |
+| bayesTFR: intervalo del 80 % calibrado | 1,08–1,53 | 0,96–1,57 | 0,91–1,59 | 0,84–1,62 |
 | bayesTFR: intervalo del 95 % | 1,01–1,62 | 0,86–1,71 | 0,80–1,75 | 0,71–1,83 |
-| Proyección oficial del INEC  | 1,60      | 1,59      | 1,60      | 1,62      |
-| WPP 2024 (ONU)               | 1,69      | 1,67      | 1,65      | 1,63      |
-| pobecu: constante            | 1,41      | 1,41      | 1,41      | 1,41      |
-| pobecu: central              | 1,31      | 1,25      | 1,23      | 1,21      |
-| pobecu: baja                 | 1,21      | 1,10      | 1,05      | 1,01      |
+| Proyección oficial del INEC | 1,60 | 1,59 | 1,60 | 1,62 |
+| WPP 2024 (ONU) | 1,69 | 1,67 | 1,65 | 1,63 |
+| pobecu: constante | 1,41 | 1,41 | 1,41 | 1,41 |
+| pobecu: central | 1,31 | 1,25 | 1,23 | 1,21 |
+| pobecu: baja | 1,21 | 1,10 | 1,05 | 1,01 |
 
 **Ubicación de cada supuesto** en la distribución de bayesTFR. El
 percentil es el porcentaje de trayectorias con una TGF menor que la del
@@ -1876,9 +1877,29 @@ Error medio: error absoluto medio de la TGF, en hijos por mujer.
 Ecuador: si el descenso sigue a este ritmo, la TGF real tenderá a quedar
 por debajo de ella, más cerca de la variante central. Por eso el
 escenario recomendado para planificar sigue siendo
-`"fecundidad_central"`, y el futuro escenario bayesiano deberá calibrar
-sus intervalos con esta validación (por ejemplo, ensanchándolos en los
-primeros años o dando más peso a la tendencia registrada).
+`"fecundidad_central"`, y los intervalos del escenario bayesiano se
+calibraron (ver abajo).
+
+**Calibración de los intervalos.** Las corridas fuera de muestra
+predicen la TGF de todos los países, no solo de Ecuador, así que
+permiten medir la cobertura real del intervalo del 80 % frente a las
+estimaciones de WPP 2024 de 2020–2023 (`11_bayestfr_calibracion.R`). En
+los 112 países con TGF entre 1,4 y 2,3 en el corte (520 casos), el 13,5
+% de lo observado cayó **debajo** del percentil 10 (debería ser 10 %, y
+llega al 18 % a cuatro años) y solo el 2,5 % **encima** del percentil
+90. El límite inferior se aleja entonces de la mediana con el factor que
+da una cobertura del 90 % en ese grupo:
+
+$$    ext{p10}_{  ext{cal}} =     ext{mediana} - 1{,}24\,(    ext{mediana} -  ext{p10})$$
+
+(intervalo del 90 % del factor, remuestreando países: 0,98–1,50). El
+límite superior **no se estrecha**, aunque los datos lo sugieren (factor
+0,39): WPP son estimaciones suavizadas, que varían menos que los
+registros, y el horizonte evaluado es de solo cuatro años. En Ecuador,
+que no entró en la estimación, el intervalo calibrado cubre 3 de los 7
+años evaluados (antes 1 de 7): la caída ecuatoriana fue más rápida que
+la del 93 % de los casos comparables, así que el sesgo de la mediana
+persiste.
 
 **Otros límites.** El empalme hereda la escala de WPP, la cifra de 2025
 es provisional, el nivel de largo plazo se estima con pocos países, la
@@ -1923,8 +1944,7 @@ paquete:
     iteraciones, como la ONU; ningún parámetro supera 1,1 en el
     diagnóstico de Gelman-Rubin.
 2.  ~~**Validación fuera de muestra**~~ (hecho): con datos hasta 2019 y
-    hasta 2022, bayesTFR subestimó la caída de 2022–2025; sus intervalos
-    deberán calibrarse antes de convertirlo en escenario.
+    hasta 2022, bayesTFR subestimó la caída de 2022–2025.
 3.  **Sensibilidad** al empalme, al tratamiento de 2020–2021 y a la
     corrección de la cifra provisional de 2025.
 4.  ~~**Provincias**~~ (hecho): TGF registrada por provincia y
@@ -1935,8 +1955,8 @@ paquete:
 5.  ~~**Escenario `"fecundidad_bayesiana"`**~~ (hecho, versión de
     desarrollo): mediana y límites del 80 % (`_p10`, `_p90`), coherentes
     entre niveles y sin dependencias nuevas; `"oficial"` sigue como
-    valor por defecto. Pendiente: calibrar los intervalos con la
-    validación fuera de muestra.
+    valor por defecto. ~~Calibración~~ (hecho): el límite inferior se
+    ensancha con el factor 1,24 estimado en 112 países con TGF baja.
 6.  **Parroquias:** repartir a los menores de 5 años de cada cantón con
     los nacimientos registrados por parroquia de residencia de la madre.
 7.  **Artículo en el sitio web** con el método, la validación y las

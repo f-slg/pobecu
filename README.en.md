@@ -230,7 +230,7 @@ registered in 2024-2025 than the projection implies. pobecu now offers three
 | `"fecundidad_central"` | TFR converges to 1.20 (half-life 5 years) |
 | `"fecundidad_baja"` | TFR converges to 1.00 |
 | `"fecundidad_bayesiana"` | TFR follows the bayesTFR median (UN fertility model fed with the registered TFR; 1.33 in 2035) |
-| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | 10th and 90th bayesTFR percentiles: the bounds of the 80% interval (1.03 and 1.57 in 2035) |
+| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Bounds of the bayesTFR 80% interval (0.96 and 1.57 in 2035); the lower one calibrated on the out-of-sample validation |
 
 ```r
 pob_escenarios()   # assumptions and method (?pob_escenarios)
@@ -325,6 +325,7 @@ Gelman-Rubin diagnostic (largest: `delta_2`, 1.013).
 |---|---|---|---|---|
 | bayesTFR median | **1.35** | **1.33** | **1.31** | **1.29** |
 | bayesTFR 80% interval | 1.14–1.53 | 1.03–1.57 | 0.99–1.59 | 0.93–1.62 |
+| bayesTFR 80% interval, calibrated | 1.08–1.53 | 0.96–1.57 | 0.91–1.59 | 0.84–1.62 |
 | bayesTFR 95% interval | 1.01–1.62 | 0.86–1.71 | 0.80–1.75 | 0.71–1.83 |
 | INEC official projection | 1.60 | 1.59 | 1.60 | 1.62 |
 | WPP 2024 (UN) | 1.69 | 1.67 | 1.65 | 1.63 |
@@ -368,8 +369,10 @@ validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of
 ~~standard convergence~~, ~~out-of-sample validation~~ and ~~provinces~~
 (done: the central scenario falls inside bayesTFR's 80% interval for under-5s
 in all 24 provinces in 2030 and 2035) and ~~the `"fecundidad_bayesiana"`
-scenarios~~ (done, development version); next, calibrating their intervals on
-the validation, allocation of under-5s to
+scenarios~~ (done, development version), with ~~calibrated intervals~~ (done:
+across 112 low-fertility countries, 13.5% of out-of-sample values fell below
+the 10th percentile, so its distance to the median is scaled by 1.24; the
+90th percentile is kept); next, allocation of under-5s to
 parishes using births registered by the mother's parish of residence, and
 annual updates. Changes go to GitHub first; the next CRAN release will not be
 submitted before June 2027.

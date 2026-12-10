@@ -27,7 +27,11 @@
 #'    Ecuador (8 cadenas de 62 000 iteraciones, 2000 trayectorias):
 #'    `"fecundidad_bayesiana"` sigue la mediana de cada año, y
 #'    `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"`, los
-#'    percentiles 10 y 90, que delimitan el intervalo del 80 %. Cada uno se
+#'    percentiles 10 y 90, que delimitan el intervalo del 80 %. El percentil
+#'    10 está calibrado: en una evaluación fuera de muestra en 112 países con
+#'    TGF baja (cortes 2019 y 2022), el límite inferior de bayesTFR quedó
+#'    corto, así que su distancia a la mediana se multiplica por 1,24 (TGF de
+#'    0,96 en 2035 en lugar de 1,03). El percentil 90 no se modifica. Cada uno se
 #'    calcula como una trayectoria de TGF más, por lo que todos los niveles
 #'    siguen sumando entre sí; los límites son aproximados (el percentil 10 de
 #'    la población no coincide exactamente con la población del percentil 10
