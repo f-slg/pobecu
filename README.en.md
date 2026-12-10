@@ -427,10 +427,13 @@ under-5s in all 24 provinces in 2030 and 2035) and ~~the
 `"fecundidad_bayesiana"` scenarios~~ (done, development version), with
 ~~calibrated intervals~~ (done: across 112 low-fertility countries,
 13.5% of out-of-sample values fell below the 10th percentile, so its
-distance to the median is scaled by 1.24; the 90th percentile is kept);
-next, allocation of under-5s to parishes using births registered by the
-mother’s parish of residence, and annual updates. Changes go to GitHub
-first; the next CRAN release will not be submitted before June 2027.
+distance to the median is scaled by 1.24; the 90th percentile is kept).
+~~Parishes~~ (diagnosis done): in 2025, cantonal seats register 6% more
+births than pobecu estimates and rural parishes 13% fewer. The gap
+already existed in 2023, the year after the census, so it mostly
+reflects the mother’s declared residence, and parishes keep their
+canton’s factor. Next: annual updates. Changes go to GitHub first; the
+next CRAN release will not be submitted before June 2027.
 
 > The full method (including the model equations), the
 > registered-versus-projected births table, the mortality check (cohorts

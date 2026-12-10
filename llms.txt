@@ -1573,7 +1573,10 @@ round(sapply(bayes, function(e) {
 #>    2052    2514    2828
 ```
 
-En las parroquias, el escenario se aplica con el factor de su cantón:
+En las parroquias, el escenario se aplica con el factor de su cantón.
+Los nacimientos registrados por parroquia no se usan para repartirlo,
+porque reflejan en parte la residencia declarada por la madre (ver el
+paso 6 de la hoja de ruta):
 
 ``` r
 
@@ -1974,8 +1977,12 @@ paquete:
     entre niveles y sin dependencias nuevas; `"oficial"` sigue como
     valor por defecto. ~~Calibración~~ (hecho): el límite inferior se
     ensancha con el factor 1,24 estimado en 112 países con TGF baja.
-6.  **Parroquias:** repartir a los menores de 5 años de cada cantón con
-    los nacimientos registrados por parroquia de residencia de la madre.
+6.  ~~**Parroquias**~~ (diagnóstico hecho): en 2025 las cabeceras
+    registran un 6 % más de nacimientos de los que estima pobecu y las
+    parroquias rurales un 13 % menos. La brecha ya existía en 2023, así
+    que se atribuye sobre todo a la residencia declarada por la madre.
+    Por eso las parroquias conservan el factor de su cantón (ver
+    `12_parroquias_nacimientos.R`).
 7.  **Artículo en el sitio web** con el método, la validación y las
     referencias.
 8.  **Actualización anual** con cada publicación de estadísticas vitales
