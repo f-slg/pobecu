@@ -5,7 +5,9 @@
   `poblacion()`, `pob_unir()`, `pob_tasa()` y `pob_mapa()`: la TGF sigue la
   mediana y los percentiles 10 y 90 de bayesTFR (el modelo de fecundidad de
   la ONU, alimentado con la TGF registrada; 62 000 iteraciones), que
-  delimitan el intervalo del 80 %. Se construyen como los demás escenarios,
+  delimitan el intervalo del 80 %. El percentil 10 está calibrado con una
+  evaluación fuera de muestra en 112 países con TGF baja (su distancia a la
+  mediana se multiplica por 1,24). Se construyen como los demás escenarios,
   así que todos los niveles suman entre sí. `pob_escenarios()` los describe
   (`tgf_piso` es `NA`). Los escenarios existentes no cambian. La validación
   fuera de muestra indica que la mediana es una referencia alta; para

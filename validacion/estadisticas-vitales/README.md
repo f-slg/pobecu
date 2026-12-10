@@ -17,6 +17,7 @@ repositorio, en este orden:
 | `08_bayestfr_figuras.R` | Figuras de bayesTFR para el README del paquete. |
 | `09_bayestfr_provincias.R` | TGF registrada por provincia (método indirecto) y su proyección probabilística con bayesTFR (Scale-AR(1)). |
 | `10_bayestfr_provincias_poblacion.R` | Nacimientos y población por provincia con las trayectorias de 09, y comparación con el escenario central. |
+| `11_bayestfr_calibracion.R` | Cobertura fuera de muestra del intervalo del 80 % en todos los países (cortes 2019 y 2022) y factores de calibración; prueba en Ecuador. |
 | `funciones_escenario.R` | Funciones comunes de 02, 03 y 06. |
 
 `data-raw/10_escenarios_fecundidad.R` ejecuta 01 y 03 y guarda en
@@ -183,6 +184,7 @@ mujer o menos y los límites del 80 %, 0,03 o menos.
 |---|---|---|---|---|
 | bayesTFR, mediana | 1,35 | 1,33 | 1,31 | 1,29 |
 | bayesTFR, intervalo del 80 % | 1,14-1,53 | 1,03-1,57 | 0,99-1,59 | 0,93-1,62 |
+| bayesTFR, intervalo del 80 % calibrado (11) | 1,08-1,53 | 0,96-1,57 | 0,91-1,59 | 0,84-1,62 |
 | bayesTFR, intervalo del 95 % | 1,01-1,62 | 0,86-1,71 | 0,80-1,75 | 0,71-1,83 |
 | Proyección INEC | 1,60 | 1,59 | 1,60 | 1,62 |
 | WPP 2024 (ONU) | 1,69 | 1,67 | 1,65 | 1,63 |
@@ -260,8 +262,36 @@ Error medio: error absoluto medio de la TGF en hijos por mujer.
   intervalos son aproximados; la conclusión es la misma en ambos cortes.
 
 **Consecuencia para la hoja de ruta.** La mediana de bayesTFR es una referencia
-alta para Ecuador. Antes de convertirla en el escenario
-`"fecundidad_bayesiana"` habrá que calibrar sus intervalos con esta validación.
+alta para Ecuador. Los intervalos del escenario `"fecundidad_bayesiana"` se
+calibraron con 11 (siguiente sección).
+
+## Calibración de los intervalos (paso 5b)
+
+`11_bayestfr_calibracion.R` usa las predicciones de los cortes 2019 y 2022
+para todos los países y las compara con WPP 2024 de 2020-2023 (Ecuador queda
+fuera y sirve de prueba). Para cada caso calcula la desviación hacia abajo,
+s = (mediana - observada) / (mediana - p10), y hacia arriba,
+t = (observada - mediana) / (p90 - mediana); el factor de calibración es su
+percentil 90.
+
+| Grupo | Países | Casos | Cobertura 80 % | Bajo p10 | Sobre p90 | Factor inferior | Factor superior |
+|---|---|---|---|---|---|---|---|
+| Todos | 235 | 1175 | 88,5 % | 8,4 % | 3,1 % | 0,86 | 0,37 |
+| América Latina y el Caribe | 49 | 245 | 92,7 % | 5,7 % | 1,6 % | 0,57 | 0,32 |
+| TGF 1,4-2,3 en el corte | 112 | 520 | 84,0 % | 13,5 % | 2,5 % | **1,24** | 0,39 |
+
+- En los países con TGF baja, como Ecuador, el límite inferior queda corto y
+  empeora con el horizonte (11,5 % bajo el p10 a un año, 18,3 % a cuatro).
+  Remuestreando países, el factor inferior va de 0,98 a 1,50 (intervalo del
+  90 %); sin 2020-2021 sube a 1,35.
+- El paquete aplica el factor 1,24 al p10 (`03_fecundidad.R` lo lee de
+  `resultados/bayestfr_calibracion_factores.csv`). El p90 no se estrecha:
+  WPP son estimaciones suavizadas y el horizonte evaluado es corto.
+- Prueba en Ecuador: el intervalo calibrado cubre 3 de 7 años evaluados
+  (antes 1 de 7). Su caída fue más rápida que la del 93 % de los casos
+  comparables; el sesgo de la mediana no se corrige con el ancho.
+- Población con el p10 calibrado: 18,67 millones en 2035 y 18,62 en 2050
+  (antes 18,75 y 18,88).
 
 ## TGF por provincia con bayesTFR (paso 4)
 

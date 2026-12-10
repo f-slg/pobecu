@@ -15,7 +15,8 @@
 #      El calendario por edad es el promedio de 2023-2025.
 #      Variantes bayesianas (si existe resultados/bayestfr_comparacion_tgf.csv):
 #        bayesiana, bayesiana_p10, bayesiana_p90: percentiles 50, 10 y 90 de
-#        la TGF de bayesTFR en cada año (trayectorias de percentiles).
+#        la TGF de bayesTFR en cada año (trayectorias de percentiles); el
+#        p10 calibrado con 11_bayestfr_calibracion.R.
 #   3. Nacimientos(t) = TGF(t) * sum(calendario(a) * mujeres(a, t)), con las
 #      mujeres nacidas desde 2023 ya reducidas por el propio escenario (eco).
 #   4. r(t) = nacimientos proyectados / nacimientos implícitos en la proyección
@@ -150,11 +151,24 @@ variantes_det <- c("constante", "central", "baja")
 # una se trata como una trayectoria determinista más (trayectoria de
 # percentiles), así los niveles siguen sumando entre sí. Si el archivo no
 # existe (primera ejecución, antes de 05 y 06) se omiten.
+# Calibración (11_bayestfr_calibracion.R): en los países con TGF baja, el p10
+# de bayesTFR quedó corto fuera de muestra, así que se aleja de la mediana con
+# el factor lambda_inf de ese grupo. El p90 no se estrecha: esa evidencia viene
+# de estimaciones suavizadas de WPP y de horizontes de solo 4 años.
 archivo_bayes <- file.path(dir_res, "bayestfr_comparacion_tgf.csv")
 variantes_bayes <- character(0)
 if (file.exists(archivo_bayes)) {
   bay <- read.csv(archivo_bayes) %>% filter(anio %in% anios_fut)
   stopifnot(identical(sort(bay$anio), anios_fut))
+  archivo_cal <- file.path(dir_res, "bayestfr_calibracion_factores.csv")
+  lambda_inf <- if (file.exists(archivo_cal)) {
+    fc <- read.csv(archivo_cal); fc$lambda_inf[fc$grupo == "tgf_baja"]
+  } else {
+    message("Sin ", archivo_cal, ": p10 de bayesTFR sin calibrar"); 1
+  }
+  stopifnot(length(lambda_inf) == 1, lambda_inf > 0)
+  bay$bayes_p10 <- bay$bayes_p50 - lambda_inf * (bay$bayes_p50 - bay$bayes_p10)
+  message(sprintf("p10 de bayesTFR calibrado con lambda_inf = %.3f", lambda_inf))
   tgf_var <- bind_rows(tgf_var,
     tibble(variante = "bayesiana",     anio = bay$anio, tgf = bay$bayes_p50),
     tibble(variante = "bayesiana_p10", anio = bay$anio, tgf = bay$bayes_p10),
