@@ -219,7 +219,7 @@
 </tr><tr><td>
 <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana_p90"</code>
 </td>
-<td>10th and 90th bayesTFR percentiles: the bounds of the 80% interval (1.03 and 1.57 in 2035)</td>
+<td>Bounds of the bayesTFR 80% interval (0.96 and 1.57 in 2035); the lower one calibrated on the out-of-sample validation</td>
 </tr></tbody></table><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/pob_escenarios.html">pob_escenarios</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># assumptions and method (?pob_escenarios)</span></span>
 <span><span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2030</span>, <span class="fl">2035</span>, <span class="fl">2050</span><span class="op">)</span>, escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
@@ -280,6 +280,11 @@ g(f_{c,t}\mid\boldsymbol\theta_c) + \varepsilon_{c,t}</annotation></semantics></
 <td>1.03–1.57</td>
 <td>0.99–1.59</td>
 <td>0.93–1.62</td>
+</tr><tr><td>bayesTFR 80% interval, calibrated</td>
+<td>1.08–1.53</td>
+<td>0.96–1.57</td>
+<td>0.91–1.59</td>
+<td>0.84–1.62</td>
 </tr><tr><td>bayesTFR 95% interval</td>
 <td>1.01–1.62</td>
 <td>0.86–1.71</td>
@@ -341,7 +346,7 @@ g(f_{c,t}\mid\boldsymbol\theta_c) + \varepsilon_{c,t}</annotation></semantics></
 <td>3 of 3</td>
 </tr></tbody></table><p><img src="reference/figures/README-bayestfr-validacion.png" width="100%" alt="Out-of-sample validation: bayesTFR, INEC, central and constant projections from 2019 and 2022 compared with the registered TFR"></p>
 <p>bayesTFR <strong>underestimated the decline</strong>: from 2019 it expected 1.86 children per woman in 2025, against 1.41 registered, and the 2024–2025 values fell in the 1st–4th percentile of its trajectories. Ecuador’s decline since 2019 (about 0.09 per year) is faster than almost any the model learned from. The bayesTFR median is therefore a <strong>high</strong> reference for Ecuador, and <code>"fecundidad_central"</code> remains the recommended planning scenario. Caveats: the central rule’s floor and half-life were chosen knowing 2025, INEC’s Revision 2024 is not fully out of sample for the 2019 cut-off, and the validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of 106 parameters above 1.1), so their intervals are approximate (<a href="https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md" class="external-link">details</a>).</p>
-<p><strong>Roadmap</strong> (<a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">issue #21</a>): <del>standard convergence</del>, <del>out-of-sample validation</del> and <del>provinces</del> (done: the central scenario falls inside bayesTFR’s 80% interval for under-5s in all 24 provinces in 2030 and 2035) and <del>the <code>"fecundidad_bayesiana"</code> scenarios</del> (done, development version); next, calibrating their intervals on the validation, allocation of under-5s to parishes using births registered by the mother’s parish of residence, and annual updates. Changes go to GitHub first; the next CRAN release will not be submitted before June 2027.</p>
+<p><strong>Roadmap</strong> (<a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">issue #21</a>): <del>standard convergence</del>, <del>out-of-sample validation</del> and <del>provinces</del> (done: the central scenario falls inside bayesTFR’s 80% interval for under-5s in all 24 provinces in 2030 and 2035) and <del>the <code>"fecundidad_bayesiana"</code> scenarios</del> (done, development version), with <del>calibrated intervals</del> (done: across 112 low-fertility countries, 13.5% of out-of-sample values fell below the 10th percentile, so its distance to the median is scaled by 1.24; the 90th percentile is kept); next, allocation of under-5s to parishes using births registered by the mother’s parish of residence, and annual updates. Changes go to GitHub first; the next CRAN release will not be submitted before June 2027.</p>
 <blockquote>
 <p>The full method (including the model equations), the registered-versus-projected births table, the mortality check (cohorts aged 65+), the limitations and the validation scripts are in the <a href="README.html#14-escenarios-ajustados-por-la-fecundidad-registrada">Spanish README</a> and in <code>validacion/estadisticas-vitales/</code>.</p>
 </blockquote>

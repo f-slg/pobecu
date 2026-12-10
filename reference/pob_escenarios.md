@@ -48,15 +48,20 @@ implica la proyección. Los escenarios de pobecu corrigen esa diferencia:
     registrada de Ecuador (8 cadenas de 62 000 iteraciones, 2000
     trayectorias): `"fecundidad_bayesiana"` sigue la mediana de cada
     año, y `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"`,
-    los percentiles 10 y 90, que delimitan el intervalo del 80 %. Cada
-    uno se calcula como una trayectoria de TGF más, por lo que todos los
-    niveles siguen sumando entre sí; los límites son aproximados (el
-    percentil 10 de la población no coincide exactamente con la
-    población del percentil 10 de la TGF). En una validación fuera de
-    muestra, con datos hasta 2019 y 2022, bayesTFR subestimó la caída de
-    la fecundidad de 2022-2025: su mediana es una referencia alta para
-    Ecuador. Para planificar se recomienda `"fecundidad_central"` y usar
-    los bayesianos para expresar la incertidumbre.
+    los percentiles 10 y 90, que delimitan el intervalo del 80 %. El
+    percentil 10 está calibrado: en una evaluación fuera de muestra en
+    112 países con TGF baja (cortes 2019 y 2022), el límite inferior de
+    bayesTFR quedó corto, así que su distancia a la mediana se
+    multiplica por 1,24 (TGF de 0,96 en 2035 en lugar de 1,03). El
+    percentil 90 no se modifica. Cada uno se calcula como una
+    trayectoria de TGF más, por lo que todos los niveles siguen sumando
+    entre sí; los límites son aproximados (el percentil 10 de la
+    población no coincide exactamente con la población del percentil 10
+    de la TGF). En una validación fuera de muestra, con datos hasta 2019
+    y 2022, bayesTFR subestimó la caída de la fecundidad de 2022-2025:
+    su mediana es una referencia alta para Ecuador. Para planificar se
+    recomienda `"fecundidad_central"` y usar los bayesianos para
+    expresar la incertidumbre.
 
 3.  Cada cohorte nacida desde 2023 se escala por el cociente entre los
     nacimientos del escenario y los implícitos en la proyección oficial,
@@ -99,7 +104,7 @@ pob_escenarios()
 #> 3       fecundidad_central     1.20     1.41     1.31     1.25     1.23
 #> 4          fecundidad_baja     1.00     1.41     1.21     1.10     1.05
 #> 5     fecundidad_bayesiana       NA     1.41     1.35     1.33     1.31
-#> 6 fecundidad_bayesiana_p10       NA     1.41     1.13     1.03     0.99
+#> 6 fecundidad_bayesiana_p10       NA     1.41     1.08     0.96     0.91
 #> 7 fecundidad_bayesiana_p90       NA     1.41     1.53     1.57     1.59
 #>   tgf_2050
 #> 1     1.62
@@ -107,7 +112,7 @@ pob_escenarios()
 #> 3     1.21
 #> 4     1.01
 #> 5     1.29
-#> 6     0.93
+#> 6     0.84
 #> 7     1.62
 
 # Población nacional con y sin ajuste

@@ -84,7 +84,11 @@ fecundidad de todos los países, alimentado con la TGF registrada de
 Ecuador (8 cadenas de 62 000 iteraciones, 2000 trayectorias):
 <code>"fecundidad_bayesiana"</code> sigue la mediana de cada año, y
 <code>"fecundidad_bayesiana_p10"</code> y <code>"fecundidad_bayesiana_p90"</code>, los
-percentiles 10 y 90, que delimitan el intervalo del 80 %. Cada uno se
+percentiles 10 y 90, que delimitan el intervalo del 80 %. El percentil
+10 está calibrado: en una evaluación fuera de muestra en 112 países con
+TGF baja (cortes 2019 y 2022), el límite inferior de bayesTFR quedó
+corto, así que su distancia a la mediana se multiplica por 1,24 (TGF de
+0,96 en 2035 en lugar de 1,03). El percentil 90 no se modifica. Cada uno se
 calcula como una trayectoria de TGF más, por lo que todos los niveles
 siguen sumando entre sí; los límites son aproximados (el percentil 10 de
 la población no coincide exactamente con la población del percentil 10
@@ -128,7 +132,7 @@ mortalidad están en <code>validacion/estadisticas-vitales/</code> del repositor
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3       fecundidad_central     1.20     1.41     1.31     1.25     1.23</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4          fecundidad_baja     1.00     1.41     1.21     1.10     1.05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5     fecundidad_bayesiana       NA     1.41     1.35     1.33     1.31</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 fecundidad_bayesiana_p10       NA     1.41     1.13     1.03     0.99</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 fecundidad_bayesiana_p10       NA     1.41     1.08     0.96     0.91</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7 fecundidad_bayesiana_p90       NA     1.41     1.53     1.57     1.59</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   tgf_2050</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     1.62</span>
@@ -136,7 +140,7 @@ mortalidad están en <code>validacion/estadisticas-vitales/</code> del repositor
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3     1.21</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4     1.01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5     1.29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.93</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.84</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7     1.62</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Población nacional con y sin ajuste</span></span></span>

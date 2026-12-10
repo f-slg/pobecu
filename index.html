@@ -1359,7 +1359,7 @@ Nacimientos registrados por el INEC, nacimientos implícitos en la proyección o
 <span><span class="co">#&gt; 3       fecundidad_central     1.20     1.41     1.31     1.25     1.23     1.21</span></span>
 <span><span class="co">#&gt; 4          fecundidad_baja     1.00     1.41     1.21     1.10     1.05     1.01</span></span>
 <span><span class="co">#&gt; 5     fecundidad_bayesiana       NA     1.41     1.35     1.33     1.31     1.29</span></span>
-<span><span class="co">#&gt; 6 fecundidad_bayesiana_p10       NA     1.41     1.13     1.03     0.99     0.93</span></span>
+<span><span class="co">#&gt; 6 fecundidad_bayesiana_p10       NA     1.41     1.08     0.96     0.91     0.84</span></span>
 <span><span class="co">#&gt; 7 fecundidad_bayesiana_p90       NA     1.41     1.53     1.57     1.59     1.62</span></span></code></pre></div>
 <table class="table">
 <colgroup>
@@ -1396,7 +1396,7 @@ Nacimientos registrados por el INEC, nacimientos implícitos en la proyección o
 <td>
 <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana_p90"</code>
 </td>
-<td>Percentiles 10 y 90 de bayesTFR: los límites del intervalo del 80 % (1,03 y 1,57 en 2035).</td>
+<td>Límites del intervalo del 80 % de bayesTFR (0,96 y 1,57 en 2035); el inferior, calibrado con la validación fuera de muestra.</td>
 </tr>
 </tbody>
 </table>
@@ -1593,7 +1593,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <span>  <span class="va">d</span><span class="op">$</span><span class="va">poblacion</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">edad</span> <span class="op">==</span> <span class="st">"0"</span><span class="op">]</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     p10 mediana     p90</span></span>
-<span><span class="co">#&gt;    2142    2514    2828</span></span></code></pre></div>
+<span><span class="co">#&gt;    2052    2514    2828</span></span></code></pre></div>
 <p>En las parroquias, el escenario se aplica con el factor de su cantón:</p>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Menores de 5 años en las parroquias más pobladas del cantón Loja, 2030</span></span>
@@ -1734,11 +1734,11 @@ TGF de Ecuador registrada y proyectada por bayesTFR, con intervalos de 50, 80 y 
 </figcaption></figure><p><strong>TGF de Ecuador</strong> (hijos por mujer, escala de nacimientos registrados):</p>
 <table class="table">
 <colgroup>
-<col width="40%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
 </colgroup>
 <thead><tr>
 <th></th>
@@ -1761,6 +1761,13 @@ TGF de Ecuador registrada y proyectada por bayesTFR, con intervalos de 50, 80 y 
 <td>1,03–1,57</td>
 <td>0,99–1,59</td>
 <td>0,93–1,62</td>
+</tr>
+<tr>
+<td>bayesTFR: intervalo del 80 % calibrado</td>
+<td>1,08–1,53</td>
+<td>0,96–1,57</td>
+<td>0,91–1,59</td>
+<td>0,84–1,62</td>
 </tr>
 <tr>
 <td>bayesTFR: intervalo del 95 %</td>
@@ -2022,7 +2029,10 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <li>
 <strong>Convergencia de las corridas de validación.</strong> Se hicieron con 10 000 iteraciones para que cada corte tarde unas dos horas. El corte 2019 tiene 4 de 110 parámetros sobre 1,1 y el corte 2022, 38 de 106 (máximo 1,18), así que sus intervalos son aproximados; la conclusión es la misma en ambos.</li>
 </ul>
-<p><strong>Qué implica.</strong> La mediana de bayesTFR es una referencia <strong>alta</strong> para Ecuador: si el descenso sigue a este ritmo, la TGF real tenderá a quedar por debajo de ella, más cerca de la variante central. Por eso el escenario recomendado para planificar sigue siendo <code>"fecundidad_central"</code>, y el futuro escenario bayesiano deberá calibrar sus intervalos con esta validación (por ejemplo, ensanchándolos en los primeros años o dando más peso a la tendencia registrada).</p>
+<p><strong>Qué implica.</strong> La mediana de bayesTFR es una referencia <strong>alta</strong> para Ecuador: si el descenso sigue a este ritmo, la TGF real tenderá a quedar por debajo de ella, más cerca de la variante central. Por eso el escenario recomendado para planificar sigue siendo <code>"fecundidad_central"</code>, y los intervalos del escenario bayesiano se calibraron (ver abajo).</p>
+<p><strong>Calibración de los intervalos.</strong> Las corridas fuera de muestra predicen la TGF de todos los países, no solo de Ecuador, así que permiten medir la cobertura real del intervalo del 80 % frente a las estimaciones de WPP 2024 de 2020–2023 (<code>11_bayestfr_calibracion.R</code>). En los 112 países con TGF entre 1,4 y 2,3 en el corte (520 casos), el 13,5 % de lo observado cayó <strong>debajo</strong> del percentil 10 (debería ser 10 %, y llega al 18 % a cuatro años) y solo el 2,5 % <strong>encima</strong> del percentil 90. El límite inferior se aleja entonces de la mediana con el factor que da una cobertura del 90 % en ese grupo:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mi>x</mi><mi>t</mi><msub><mrow><mi>p</mi><mn>10</mn></mrow><mrow><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mi>c</mi><mi>a</mi><mi>l</mi></mrow></mrow></msub><mo>=</mo><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mi>m</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>a</mi><mi>n</mi><mi>a</mi></mrow><mo>−</mo><mn>1</mn><mo>,</mo><mn>24</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mi>m</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>a</mi><mi>n</mi><mi>a</mi></mrow><mo>−</mo><mi>e</mi><mi>x</mi><mi>t</mi><mrow><mi>p</mi><mn>10</mn></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">    ext{p10}_{  ext{cal}} =     ext{mediana} - 1{,}24\,(    ext{mediana} -  ext{p10})</annotation></semantics></math></p>
+<p>(intervalo del 90 % del factor, remuestreando países: 0,98–1,50). El límite superior <strong>no se estrecha</strong>, aunque los datos lo sugieren (factor 0,39): WPP son estimaciones suavizadas, que varían menos que los registros, y el horizonte evaluado es de solo cuatro años. En Ecuador, que no entró en la estimación, el intervalo calibrado cubre 3 de los 7 años evaluados (antes 1 de 7): la caída ecuatoriana fue más rápida que la del 93 % de los casos comparables, así que el sesgo de la mediana persiste.</p>
 <p><strong>Otros límites.</strong> El empalme hereda la escala de WPP, la cifra de 2025 es provisional, el nivel de largo plazo se estima con pocos países, la mortalidad y la migración son las del INEC y el análisis es solo nacional. Método completo, diagnósticos y tablas en la <a href="https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md" class="external-link">validación de bayesTFR</a>.</p>
 </div>
 </div>
@@ -2088,13 +2098,13 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <li>
 <del><strong>Convergencia estándar</strong></del> (hecho): cadenas de 62 000 iteraciones, como la ONU; ningún parámetro supera 1,1 en el diagnóstico de Gelman-Rubin.</li>
 <li>
-<del><strong>Validación fuera de muestra</strong></del> (hecho): con datos hasta 2019 y hasta 2022, bayesTFR subestimó la caída de 2022–2025; sus intervalos deberán calibrarse antes de convertirlo en escenario.</li>
+<del><strong>Validación fuera de muestra</strong></del> (hecho): con datos hasta 2019 y hasta 2022, bayesTFR subestimó la caída de 2022–2025.</li>
 <li>
 <strong>Sensibilidad</strong> al empalme, al tratamiento de 2020–2021 y a la corrección de la cifra provisional de 2025.</li>
 <li>
 <del><strong>Provincias</strong></del> (hecho): TGF registrada por provincia y proyección con <code>tfr.predict.subnat()</code> de bayesTFR. El escenario central cae dentro del intervalo del 80 % en las 24 provincias (menores de 5 años, 2030 y 2035), así que el diferencial fijo de 2024–2025 se mantiene; bayesTFR aporta los intervalos.</li>
 <li>
-<del><strong>Escenario <code>"fecundidad_bayesiana"</code></strong></del> (hecho, versión de desarrollo): mediana y límites del 80 % (<code>_p10</code>, <code>_p90</code>), coherentes entre niveles y sin dependencias nuevas; <code>"oficial"</code> sigue como valor por defecto. Pendiente: calibrar los intervalos con la validación fuera de muestra.</li>
+<del><strong>Escenario <code>"fecundidad_bayesiana"</code></strong></del> (hecho, versión de desarrollo): mediana y límites del 80 % (<code>_p10</code>, <code>_p90</code>), coherentes entre niveles y sin dependencias nuevas; <code>"oficial"</code> sigue como valor por defecto. <del>Calibración</del> (hecho): el límite inferior se ensancha con el factor 1,24 estimado en 112 países con TGF baja.</li>
 <li>
 <strong>Parroquias:</strong> repartir a los menores de 5 años de cada cantón con los nacimientos registrados por parroquia de residencia de la madre.</li>
 <li>
