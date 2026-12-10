@@ -14,6 +14,8 @@
 #'   existe. Acepta columnas numéricas, de texto o factor con años enteros.
 #' @param escenario Escenario de población, como en [poblacion()]:
 #'   `"oficial"` (por defecto) o uno de [pob_escenarios()].
+#' @param mortalidad Mortalidad, como en [poblacion()]: `"oficial"` (por
+#'   defecto) o `"registrada"` ([pob_mortalidad()]).
 #' @param sexo,edad Desagregación de la población, como en [poblacion()]. Si
 #'   la usas, `datos` debe tener columnas `sexo` (`"hombre"`/`"mujer"`) y/o
 #'   `edad` con los mismos valores que devuelve [poblacion()].
@@ -32,9 +34,10 @@
 #' pob_unir(casos_sexo, nivel = "provincia", sexo = TRUE)
 pob_unir <- function(datos, nivel = c("canton", "provincia", "parroquia"),
                      codigo = NULL, anio = NULL, sexo = FALSE, edad = NULL,
-                     escenario = "oficial") {
+                     escenario = "oficial", mortalidad = "oficial") {
   nivel <- match.arg(nivel)
   escenario <- .validar_escenario(escenario)
+  mortalidad <- .validar_mortalidad(mortalidad)
   if (!is.data.frame(datos)) stop("`datos` debe ser un data.frame.", call. = FALSE)
   if ("poblacion" %in% names(datos)) {
     stop("`datos` ya tiene una columna `poblacion`.", call. = FALSE)
@@ -71,7 +74,7 @@ pob_unir <- function(datos, nivel = c("canton", "provincia", "parroquia"),
   }
 
   pob <- poblacion(nivel, anio = anios_validos, sexo = sexo, edad = edad,
-                   escenario = escenario)
+                   escenario = escenario, mortalidad = mortalidad)
   cols <- .columnas_nivel(nivel)
   clave_pob <- paste(pob[[cols$codigo]], pob$anio,
                      if (sexo) pob$sexo, if (!is.null(edad)) as.character(pob$edad))
@@ -113,7 +116,7 @@ pob_unir <- function(datos, nivel = c("canton", "provincia", "parroquia"),
 #' @param por Base de la tasa: un número finito mayor que cero.
 #'   Por defecto 100 000 habitantes.
 #' @param ... Otros argumentos para [pob_unir()] (`codigo`, `anio`, `sexo`,
-#'   `edad`, `escenario`).
+#'   `edad`, `escenario`, `mortalidad`).
 #' @return `datos` con las columnas `poblacion` y `tasa`. Si la población
 #'   es cero, la tasa es `NA_real_` y se emite una advertencia. Los casos
 #'   deben ser numéricos, finitos y no negativos; se permiten valores `NA`

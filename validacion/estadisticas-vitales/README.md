@@ -18,6 +18,7 @@ repositorio, en este orden:
 | `09_bayestfr_provincias.R` | TGF registrada por provincia (método indirecto) y su proyección probabilística con bayesTFR (Scale-AR(1)). |
 | `10_bayestfr_provincias_poblacion.R` | Nacimientos y población por provincia con las trayectorias de 09, y comparación con el escenario central. |
 | `12_parroquias_nacimientos.R` | Nacimientos registrados por parroquia de residencia de la madre (2023-2025, tabulado 3.1.25) frente al reparto de la estimación parroquial de pobecu. Descarga los tabulados de 2023 y 2024. |
+| `14_mortalidad_escenario.R` | Factores del escenario `mortalidad = "registrada"`: tasas de 65+ que implica la proyección (por cohorte), reducidas en el desvío medido por 04, que se reduce a la mitad cada 5 años. |
 | `11_bayestfr_calibracion.R` | Cobertura fuera de muestra del intervalo del 80 % en todos los países (cortes 2019 y 2022) y factores de calibración; prueba en Ecuador. |
 | `funciones_escenario.R` | Funciones comunes de 02, 03 y 06. |
 
@@ -451,6 +452,40 @@ afectaría precisamente a los denominadores rurales. Se puede revisar con dos
 fuentes: los nacimientos del Censo 2022 por parroquia (menores de 1 año), que
 permiten medir directamente el sesgo de residencia, o una serie más larga de
 tabulados con la tendencia por parroquia.
+
+## Escenario de mortalidad registrada
+
+`04_mortalidad.R` mide, siguiendo a las cohortes de 65 y más años, que la
+proyección supone en 2022-2023 y 2023-2024 un 8,07 % más de defunciones que
+las registradas, con el subregistro calibrado en 2015-2019. Antes de la
+pandemia el desvío iba en sentido contrario: en 2017-2019, las defunciones
+registradas superaban en un 9 % a 11 % a las supuestas.
+`14_mortalidad_escenario.R` construye el escenario
+`mortalidad = "registrada"`:
+
+1. Calcula la tasa que implica la proyección por sexo y edad simple (65 a 99
+   años) siguiendo a la cohorte: m = -log(P(x+1, t+1) / P(x, t)).
+2. La reduce en el desvío g(t) = 0,0807 x 2^(-(t - 2022) / 5): 4,0 % en 2027,
+   1,3 % en 2035 y 0,2 % en 2050.
+3. El factor de cada cohorte es el producto de exp(g x m) a lo largo de los
+   periodos que vivió con 65 o más años desde 2022-2023. Los factores
+   quinquenales se ponderan con la población nacional.
+4. `data-raw/11_escenario_mortalidad.R` los guarda en `R/sysdata.rda`.
+
+| Población nacional | 2030 | 2035 | 2040 | 2050 |
+|---|---|---|---|---|
+| 65 y más años | +0,9 % | +0,8 % | +0,6 % | +0,2 % |
+| 80 y más años | +2,4 % | +2,2 % | +1,7 % | +0,7 % |
+| Total | +0,09 % | +0,09 % | +0,08 % | +0,04 % |
+
+**Límites.**
+- Solo hay dos periodos sin COVID-19 para medir el desvío, y el seguimiento
+  de cohortes fluctuó entre 1 % y 11 % antes de la pandemia.
+- El mismo factor por edad y sexo se aplica en todo el país.
+- No se corrige la mortalidad de 15 a 39 años (73 % mayor que en 2015-2019 por
+  la violencia): a esas edades la migración impide medir con cohortes qué
+  supone la proyección.
+- Conviene repetir la medición con las defunciones de 2025.
 
 ## Figuras del README
 

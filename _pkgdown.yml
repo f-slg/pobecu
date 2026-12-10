@@ -53,12 +53,13 @@ reference:
   contents:
   - poblacion
   - pob_fuentes
-- title: Escenarios ajustados por la fecundidad registrada
+- title: Escenarios ajustados por la fecundidad y la mortalidad registradas
   desc: >
-    Argumento `escenario` de poblacion(), pob_unir(), pob_tasa() y pob_mapa();
-    no son cifras oficiales.
+    Argumentos `escenario` y `mortalidad` de poblacion(), pob_unir(),
+    pob_tasa() y pob_mapa(); no son cifras oficiales.
   contents:
   - pob_escenarios
+  - pob_mortalidad
 - title: Escenarios territoriales 1900-2100
   contents:
   - pob_ajustar

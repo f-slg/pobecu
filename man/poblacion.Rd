@@ -12,7 +12,8 @@ poblacion(
   sexo = FALSE,
   area = FALSE,
   edad = NULL,
-  escenario = "oficial"
+  escenario = "oficial",
+  mortalidad = "oficial"
 )
 }
 \arguments{
@@ -61,6 +62,11 @@ bayesTFR), \code{"fecundidad_bayesiana_p10"} y \code{"fecundidad_bayesiana_p90"}
 (límites del intervalo del 80 \%). Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
 nacional y 2023-2035 en los demás). No son cifras oficiales; ver
 \code{\link[=pob_escenarios]{pob_escenarios()}}.}
+
+\item{mortalidad}{\code{"oficial"} (por defecto) para la mortalidad de la
+proyección del INEC, o \code{"registrada"} para corregir la mortalidad de 65 y
+más años con las defunciones registradas (desde 2023). Se combina con
+cualquier \code{escenario}. No son cifras oficiales; ver \code{\link[=pob_mortalidad]{pob_mortalidad()}}.}
 }
 \value{
 Un \code{data.frame} con los códigos y nombres del nivel (\code{dpa_provin},
