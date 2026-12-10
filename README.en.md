@@ -413,6 +413,10 @@ file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"),
 | `04_exportar_poblacion.R` | Exports the four territorial levels by sex and age group to Excel-friendly UTF-8 CSV and, with `writexl`, to .xlsx (Power BI, Looker Studio, QGIS), with a parish–canton consistency check |
 | `05_menores_un_anio.R` | Under-1 population, 2020–2030: official projection versus the scenarios, with the 80% interval, registered births and the difference by province or canton |
 
+The Spanish README has an **examples section** with each script's chart and
+output, and the full code in a collapsible block below each one
+([Ejemplos de los scripts](README.md#ejemplos-de-los-scripts)).
+
 ## Glossary
 
 | Spanish | English |

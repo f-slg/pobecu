@@ -2089,6 +2089,597 @@ proyección oficial, así que una cobertura del 63 % con el denominador
 oficial sube al 91 % con el central. Reportar ambas cifras evita
 declarar como bajas coberturas que no lo son.
 
+### Ejemplos de los scripts
+
+Lo que produce cada script con su configuración de inicio. Toca **Ver el
+script** para desplegar el código completo, listo para copiar. Las
+figuras y las salidas se regeneran con `data-raw/12_ejemplos_scripts.R`.
+
+#### Menores de 1 año: proyección oficial frente a los escenarios (`05_menores_un_anio.R`)
+
+La proyección oficial frente a los escenarios de pobecu, con el
+intervalo del 80 % y los nacimientos registrados como puntos. Para una
+provincia, cambia `territorio <- "Azuay"` y el detalle pasa a ser por
+cantón.
+
+![](man/figures/README-script-05-serie.png)
+
+![](man/figures/README-script-05-por_provincia.png)
+
+
+    Menores de 1 año, Ecuador (población al 30 de junio)
+     anio oficial fecundidad_constante fecundidad_central fecundidad_baja fecundidad_bayesiana    p10    p90
+     2020  288175               288175             288175          288175               288175 288175 288175
+     2021  279868               279868             279868          279868               279868 279868 279868
+     2022  272315               272315             272315          272315               272315 272315 272315
+     2023  266407               261147             261147          261147               261147 261147 261147
+     2024  262185               240968             240968          240968               240968 240968 240968
+     2025  259171               224662             224662          224662               224662 224662 224662
+     2026  257108               221207             219034          216998               219036 212320 224597
+     2027  255786               221994             215760          209917               216633 198387 230701
+     2028  255023               222771             212973          203789               215639 188823 234757
+     2029  254658               223528             210602          198487               214922 181177 237964
+     2030  254555               224230             208561          193874               214217 174852 241008
+
+    Población de 0 años / nacimientos registrados del año:
+     anio nacimientos oficial cociente_oficial fecundidad_central cociente_central
+     2020      268120  288175            1.075             288175            1.075
+     2021      252726  279868            1.107             279868            1.107
+     2022      251475  272315            1.083             272315            1.083
+     2023      240077  266407            1.110             261147            1.088
+     2024      216360  262185            1.212             240968            1.114
+     2025      208985  259171            1.240             224662            1.075
+
+    # ... (52 líneas más)
+
+<details>
+
+<summary>
+
+<b>Ver el script</b> <code>05_menores_un_anio.R</code>
+</summary>
+
+``` r
+# ==============================================================================
+# pobecu · Menores de 1 año: proyección oficial del INEC frente a pobecu
+# ==============================================================================
+# Revisa la población de 0 años (menores de 1 año) en un rango de años:
+#   1. Serie por escenario: proyección oficial del INEC y escenarios de pobecu
+#      ajustados por la fecundidad registrada, con el intervalo del 80 % de los
+#      escenarios bayesianos.
+#   2. Diferencia de cada escenario con la proyección oficial (personas y %).
+#   3. En el país: nacimientos registrados por el INEC y cociente entre la
+#      población de 0 años al 30 de junio y los nacimientos del año (cuánto se
+#      aparta la proyección de los registros).
+#   4. En el país o en una provincia: diferencia por provincia o por cantón en
+#      dos años de corte.
+# Guarda las tablas (CSV) y los gráficos (PNG) en la carpeta `salida`.
+#
+# Abrir una copia editable:
+#   file.copy(system.file("scripts", "05_menores_un_anio.R", package = "pobecu"), ".")
+# ==============================================================================
+
+library(pobecu)
+
+# Configuración ----------------------------------------------------------------
+territorio <- NULL               # NULL = país; o una provincia ("Azuay", "01")
+nivel      <- "provincia"        # nivel de `territorio`: "provincia" o "canton"
+anios      <- 2020:2030
+cortes     <- c(2025, 2030)      # años de la comparación por provincia o cantón
+escenarios <- c("oficial", "fecundidad_constante", "fecundidad_central",
+                "fecundidad_baja", "fecundidad_bayesiana")
+banda      <- c("fecundidad_bayesiana_p10", "fecundidad_bayesiana_p90")
+mortalidad <- "oficial"          # "registrada" no cambia a los menores de 1 año
+salida     <- "menores_1_anio"
+
+# Nacimientos registrados (Estadísticas de Nacidos Vivos del INEC, serie 1.1.1:
+# nacidos en el año e inscritos hasta la última fecha publicada; 2025 es
+# provisional). Actualizar cuando el INEC publique un año nuevo.
+nacimientos <- c(`2019` = 287092, `2020` = 268120, `2021` = 252726, `2022` = 251475,
+                 `2023` = 240077, `2024` = 216360, `2025` = 208985)
+
+dir.create(salida, showWarnings = FALSE)
+nombre <- if (is.null(territorio)) "Ecuador" else as.character(territorio)
+archivo <- function(x, ext) file.path(salida, paste0(x, "_", gsub("[^A-Za-z0-9]", "_", nombre), ".", ext))
+
+# Población de 0 años de un escenario
+menores_1 <- function(esc, anio = anios, nivel_c = NULL, filtro = territorio) {
+  niv <- if (!is.null(nivel_c)) nivel_c else if (is.null(filtro)) "nacional" else nivel
+  args <- list(nivel = niv, anio = anio, edad = c(0, 1), escenario = esc, mortalidad = mortalidad)
+  if (!is.null(filtro)) args[[if (niv == "canton" && nivel == "provincia") "provincia" else nivel]] <- filtro
+  d <- suppressMessages(do.call(poblacion, args))
+  d <- d[d$edad == "0", ]
+  d$escenario <- esc
+  d
+}
+
+# 1. Serie por escenario ---------------------------------------------------------
+serie <- do.call(rbind, lapply(escenarios, function(e) {
+  d <- menores_1(e)
+  d <- stats::aggregate(poblacion ~ anio + escenario, data = d, FUN = sum)
+  d
+}))
+lim <- lapply(banda, function(e) stats::aggregate(poblacion ~ anio, data = menores_1(e), FUN = sum))
+intervalo <- data.frame(anio = lim[[1]]$anio, p10 = lim[[1]]$poblacion, p90 = lim[[2]]$poblacion)
+
+# 2. Diferencia con la proyección oficial -----------------------------------------
+ref <- serie[serie$escenario == "oficial", ]
+k <- match(serie$anio, ref$anio)
+serie$dif_oficial     <- round(serie$poblacion - ref$poblacion[k])
+serie$dif_oficial_pct <- round(100 * (serie$poblacion / ref$poblacion[k] - 1), 1)
+serie$poblacion       <- round(serie$poblacion)
+
+ancho <- reshape(serie[, c("anio", "escenario", "poblacion")], idvar = "anio",
+                 timevar = "escenario", direction = "wide")
+names(ancho) <- sub("^poblacion\\.", "", names(ancho))
+ancho <- merge(ancho, transform(intervalo, p10 = round(p10), p90 = round(p90)), by = "anio", all.x = TRUE)
+cat("\nMenores de 1 año,", nombre, "(población al 30 de junio)\n")
+print(ancho, row.names = FALSE)
+
+# 3. Nacimientos registrados (solo el país) ----------------------------------------
+if (is.null(territorio)) {
+  nac <- data.frame(anio = as.integer(names(nacimientos)), nacimientos = unname(nacimientos))
+  ancho <- merge(ancho, nac, by = "anio", all.x = TRUE)
+  # Población de 0 años al 30 de junio frente a los nacimientos del año: en un
+  # año estable es cercano a 1 (nacidos de julio del año anterior a junio,
+  # menos las defunciones). Si la proyección se aleja de los registros, el
+  # cociente oficial crece y el de los escenarios se mantiene.
+  ancho$cociente_oficial <- round(ancho$oficial / ancho$nacimientos, 3)
+  ancho$cociente_central <- round(ancho$fecundidad_central / ancho$nacimientos, 3)
+  cat("\nPoblación de 0 años / nacimientos registrados del año:\n")
+  print(ancho[!is.na(ancho$nacimientos), c("anio", "nacimientos", "oficial", "cociente_oficial",
+                                            "fecundidad_central", "cociente_central")],
+        row.names = FALSE)
+}
+utils::write.csv(ancho, archivo("serie", "csv"), row.names = FALSE)
+
+# 4. Por provincia o por cantón ----------------------------------------------------
+nivel_det <- if (is.null(territorio)) "provincia" else "canton"
+det <- do.call(rbind, lapply(c("oficial", "fecundidad_central"), function(e) {
+  menores_1(e, anio = cortes, nivel_c = nivel_det,
+            filtro = if (is.null(territorio)) NULL else territorio)
+}))
+nom <- if (nivel_det == "provincia") "provincia" else "canton"
+det <- reshape(det[, c(nom, "anio", "escenario", "poblacion")], idvar = c(nom, "anio"),
+               timevar = "escenario", direction = "wide")
+names(det) <- sub("^poblacion\\.", "", names(det))
+det$dif <- round(det$fecundidad_central - det$oficial)
+det$dif_pct <- round(100 * (det$fecundidad_central / det$oficial - 1), 1)
+det$oficial <- round(det$oficial); det$fecundidad_central <- round(det$fecundidad_central)
+det <- det[order(det$anio, det$dif_pct), ]
+cat("\nMenores de 1 año por ", nom, ": escenario central frente a la proyección oficial\n", sep = "")
+print(det, row.names = FALSE)
+utils::write.csv(det, archivo(paste0("por_", nom), "csv"), row.names = FALSE)
+
+# Gráficos ------------------------------------------------------------------------
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  library(ggplot2)
+  etiquetas <- c(oficial = "Oficial INEC", fecundidad_constante = "Fecundidad constante",
+                 fecundidad_central = "Fecundidad central", fecundidad_baja = "Fecundidad baja",
+                 fecundidad_bayesiana = "Bayesiana (mediana)")
+  serie$escenario <- factor(serie$escenario, levels = escenarios, labels = etiquetas[escenarios])
+  g <- ggplot(serie, aes(anio, poblacion / 1000)) +
+    geom_ribbon(data = intervalo, aes(anio, ymin = p10 / 1000, ymax = p90 / 1000),
+                inherit.aes = FALSE, fill = "#A8CBF2", alpha = 0.6) +
+    geom_vline(xintercept = 2022.5, linetype = "dashed", color = "grey60") +
+    geom_line(aes(color = escenario, linetype = escenario), linewidth = 1) +
+    scale_color_manual(values = c("#153F57", "#5B8C5A", "#BA6518", "#8E2C2C", "#1C64B8")) +
+    scale_linetype_manual(values = c("solid", "longdash", "solid", "longdash", "dotted")) +
+    scale_x_continuous(breaks = anios) +
+    labs(title = paste0(nombre, ": menores de 1 año"),
+         subtitle = "Población de 0 años al 30 de junio. Banda: intervalo del 80 % de bayesTFR",
+         x = NULL, y = "Miles", color = NULL, linetype = NULL,
+         caption = "Fuente: INEC, Revisión 2024 y Nacidos Vivos; escenarios de pobecu (no oficiales).") +
+    theme_minimal(base_size = 12) + theme(legend.position = "bottom")
+  if (is.null(territorio)) {
+    g <- g + geom_point(data = nac[nac$anio %in% anios, ], aes(anio, nacimientos / 1000),
+                        inherit.aes = FALSE, shape = 21, fill = "white", size = 2.5) +
+      labs(subtitle = paste("Población de 0 años al 30 de junio. Puntos: nacimientos registrados.",
+                            "Banda: intervalo del 80 % de bayesTFR"))
+  }
+  ggsave(archivo("serie", "png"), g, width = 10, height = 6, dpi = 150, bg = "white")
+
+  d2 <- det[det$anio == max(cortes), ]
+  d2[[nom]] <- factor(d2[[nom]], levels = d2[[nom]][order(d2$dif_pct)])
+  g2 <- ggplot(d2, aes(dif_pct, .data[[nom]])) +
+    geom_col(fill = "#BA6518", width = 0.7) +
+    geom_text(aes(label = format(dif_pct, decimal.mark = ",")), hjust = 1.15, size = 3, color = "grey20") +
+    scale_x_continuous(expand = expansion(mult = c(0.12, 0.02))) +
+    labs(title = paste0("Menores de 1 año en ", max(cortes), ": escenario central frente a la proyección oficial"),
+         subtitle = nombre, x = "Diferencia (%)", y = NULL) +
+    theme_minimal(base_size = 11)
+  ggsave(archivo(paste0("por_", nom), "png"), g2, width = 9, height = max(4, 0.28 * nrow(d2) + 1.5),
+         dpi = 150, bg = "white")
+}
+cat("\nArchivos en", normalizePath(salida), "\n")
+```
+
+</details>
+
+#### Coberturas de vacunación con dos denominadores (`01_coberturas_vacunacion.R`)
+
+El mismo numerador dividido por la población oficial y por la del
+escenario central (los vacunados son de ejemplo).
+
+![](man/figures/README-script-01.png)
+
+     dpa_provin provincia anio vacunados pob_oficial pob_central cobertura_oficial cobertura_central diferencia_pp
+             01     Azuay 2025      7900       12589        8672              62.8              91.1          28.3
+             09    Guayas 2025     54000       70249       61720              76.9              87.5          10.6
+             11      Loja 2025      4900        7316        5597              67.0              87.5          20.5
+             17 Pichincha 2025     26800       35773       29653              74.9              90.4          15.5
+
+<details>
+
+<summary>
+
+<b>Ver el script</b> <code>01_coberturas_vacunacion.R</code>
+</summary>
+
+``` r
+# ==============================================================================
+# pobecu · Coberturas de vacunación con denominador oficial y escenario central
+# ==============================================================================
+# Calcula la cobertura en menores de 1 año por provincia con dos denominadores:
+#   - "oficial": proyección del INEC (Revisión 2024), el valor por defecto.
+#   - "fecundidad_central": escenario de pobecu ajustado por los nacimientos
+#     registrados (análisis de sensibilidad; no es una cifra oficial).
+# Reemplaza la tabla `vacunados` por tus datos: una fila por provincia con el
+# código DPA de 2 dígitos y el número de vacunados del año.
+#
+# Abrir una copia editable:
+#   file.copy(system.file("scripts", "01_coberturas_vacunacion.R", package = "pobecu"), ".")
+# ==============================================================================
+
+library(pobecu)
+
+anio_analisis <- 2025
+edad_objetivo <- "0"              # menores de 1 año (edad simple 0)
+archivo_salida <- "coberturas_provincia.csv"
+
+# ---- 1. Numeradores (FICTICIOS: reemplázalos por los registros reales) -------
+vacunados <- data.frame(
+  dpa_provin = c("01", "09", "11", "17"),
+  anio       = anio_analisis,
+  edad       = edad_objetivo,
+  vacunados  = c(7900, 54000, 4900, 26800)
+)
+
+# ---- 2. Denominadores con ambos escenarios -----------------------------------
+oficial <- pob_unir(vacunados, nivel = "provincia", edad = "simple")
+central <- pob_unir(vacunados, nivel = "provincia", edad = "simple",
+                    escenario = "fecundidad_central")
+
+coberturas <- data.frame(
+  dpa_provin         = oficial$dpa_provin,
+  anio               = oficial$anio,
+  vacunados          = oficial$vacunados,
+  pob_oficial        = oficial$poblacion,
+  pob_central        = central$poblacion,
+  cobertura_oficial  = round(100 * oficial$vacunados / oficial$poblacion, 1),
+  cobertura_central  = round(100 * central$vacunados / central$poblacion, 1)
+)
+coberturas$diferencia_pp <- coberturas$cobertura_central - coberturas$cobertura_oficial
+
+# Nombres de provincia para el informe
+prov <- poblacion("provincia", anio = anio_analisis)
+coberturas$provincia <- prov$provincia[match(coberturas$dpa_provin, prov$dpa_provin)]
+coberturas <- coberturas[, c("dpa_provin", "provincia", setdiff(names(coberturas), c("dpa_provin", "provincia")))]
+print(coberturas, row.names = FALSE)
+
+# Si con el escenario central la cobertura supera el 100 %, los nacimientos
+# registrados no alcanzan para explicar el numerador: revisa residencia,
+# duplicados e inscripción tardía antes de concluir.
+# Coberturas > 100 % indican revisar numeradores (residencia, duplicados) o el
+# denominador; no se recortan automáticamente.
+if (any(coberturas$cobertura_oficial > 100 | coberturas$cobertura_central > 100)) {
+  warning("Hay coberturas mayores que 100 %: revisa numeradores y población objetivo.")
+}
+
+utils::write.csv(coberturas, archivo_salida, row.names = FALSE)
+message("Guardado: ", normalizePath(archivo_salida))
+
+# ---- 3. Gráfico (opcional, requiere ggplot2) -----------------------------------
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  library(ggplot2)
+  largo <- rbind(
+    data.frame(provincia = coberturas$provincia, denominador = "Oficial INEC",
+               cobertura = coberturas$cobertura_oficial),
+    data.frame(provincia = coberturas$provincia, denominador = "pobecu: fecundidad central",
+               cobertura = coberturas$cobertura_central)
+  )
+  g <- ggplot(largo, aes(cobertura, reorder(provincia, cobertura))) +
+    geom_line(aes(group = provincia), color = "grey70", linewidth = 1.2) +
+    geom_point(aes(color = denominador), size = 3.5) +
+    geom_vline(xintercept = 100, linetype = "dashed", color = "grey50") +
+    scale_color_manual(values = c("Oficial INEC" = "#153F57", "pobecu: fecundidad central" = "#BA6518")) +
+    labs(title = sprintf("Cobertura en menores de 1 año, %d", anio_analisis),
+         subtitle = "Mismo numerador con dos denominadores",
+         x = "Cobertura (%)", y = NULL, color = NULL,
+         caption = "Numeradores de ejemplo. Escenario central: estimación pobecu, no oficial.") +
+    theme_minimal(base_size = 12) + theme(legend.position = "top")
+  print(g)
+}
+```
+
+</details>
+
+#### Escenarios de una provincia o cantón (`03_escenarios_territorio.R`)
+
+Población total y menores de 5 años de Azuay en todos los escenarios,
+con el intervalo del 80 %.
+
+![](man/figures/README-script-03.png)
+
+                 grupo anio oficial fecundidad_constante fecundidad_central fecundidad_baja fecundidad_bayesiana
+       Población total 2025  834958               826312             826312          826312               826312
+       Población total 2030  858961               831558             829789          828131               830299
+       Población total 2035  883986               839085             833311          827898               835522
+     Menores de 5 años 2025   64724                56078              56078           56078                56078
+     Menores de 5 años 2030   60963                42138              40370           38712                40880
+     Menores de 5 años 2035   59330                41667              37650           33885                39354
+
+<details>
+
+<summary>
+
+<b>Ver el script</b> <code>03_escenarios_territorio.R</code>
+</summary>
+
+``` r
+# ==============================================================================
+# pobecu · Comparar los escenarios de fecundidad en un territorio
+# ==============================================================================
+# Para una provincia o un cantón, compara la proyección oficial del INEC con los
+# escenarios de pobecu en la población total y en los menores de 5 años,
+# con el intervalo del 80 % de los escenarios bayesianos, y
+# guarda la tabla y el gráfico.
+#
+# Abrir una copia editable:
+#   file.copy(system.file("scripts", "03_escenarios_territorio.R", package = "pobecu"), ".")
+# ==============================================================================
+
+library(pobecu)
+
+nivel     <- "provincia"         # "provincia" o "canton"
+territorio <- "Azuay"            # nombre o código DPA
+anios     <- 2022:2035
+escenarios <- c("oficial", "fecundidad_constante", "fecundidad_central", "fecundidad_baja",
+                "fecundidad_bayesiana")
+banda     <- c("fecundidad_bayesiana_p10", "fecundidad_bayesiana_p90")   # intervalo del 80 %
+prefijo   <- "escenarios"
+
+consulta <- function(esc, edad = NULL) {
+  args <- list(nivel = nivel, anio = anios, edad = edad, escenario = esc)
+  args[[nivel]] <- territorio
+  d <- do.call(poblacion, args)
+  if (!is.null(edad)) d <- d[d$edad == "0-4", ]
+  data.frame(anio = d$anio, escenario = esc, poblacion = d$poblacion)
+}
+
+total   <- do.call(rbind, lapply(escenarios, consulta))
+menores <- do.call(rbind, lapply(escenarios, consulta, edad = c(0, 5)))
+total$grupo <- "Población total"; menores$grupo <- "Menores de 5 años"
+tabla <- rbind(total, menores)
+
+# Intervalo del 80 % de bayesTFR (percentiles 10 y 90 de la fecundidad)
+lim <- lapply(banda, function(e) {
+  rbind(transform(consulta(e), grupo = "Población total"),
+        transform(consulta(e, edad = c(0, 5)), grupo = "Menores de 5 años"))
+})
+intervalo <- data.frame(grupo = lim[[1]]$grupo, anio = lim[[1]]$anio,
+                        p10 = lim[[1]]$poblacion, p90 = lim[[2]]$poblacion)
+
+# Diferencia con la proyección oficial
+ref <- tabla[tabla$escenario == "oficial", ]
+k <- match(paste(tabla$grupo, tabla$anio), paste(ref$grupo, ref$anio))
+tabla$dif_oficial     <- tabla$poblacion - ref$poblacion[k]
+tabla$dif_oficial_pct <- round(100 * (tabla$poblacion / ref$poblacion[k] - 1), 1)
+
+ancho <- reshape(tabla[tabla$anio %in% c(2025, 2030, 2035), c("grupo", "anio", "escenario", "poblacion")],
+                 idvar = c("grupo", "anio"), timevar = "escenario", direction = "wide")
+names(ancho) <- sub("^poblacion\\.", "", names(ancho))
+print(ancho, row.names = FALSE)
+
+tabla <- merge(tabla, intervalo, by = c("grupo", "anio"), all.x = TRUE)
+tabla$p10[tabla$escenario != "fecundidad_bayesiana"] <- NA
+tabla$p90[tabla$escenario != "fecundidad_bayesiana"] <- NA
+utils::write.csv(tabla, paste0(prefijo, "_", gsub("[^A-Za-z0-9]", "_", territorio), ".csv"), row.names = FALSE)
+
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  library(ggplot2)
+  tabla$escenario <- factor(tabla$escenario, levels = escenarios,
+                            labels = c("Oficial INEC", "Fecundidad constante", "Fecundidad central",
+                                       "Fecundidad baja", "Bayesiana (mediana)"))
+  g <- ggplot(tabla, aes(anio, poblacion, color = escenario, linetype = escenario)) +
+    geom_ribbon(data = intervalo, aes(anio, ymin = p10, ymax = p90), inherit.aes = FALSE,
+                fill = "#A8CBF2", alpha = 0.6) +
+    geom_vline(xintercept = 2022.5, linetype = "dashed", color = "grey60") +
+    geom_line(linewidth = 1) +
+    facet_wrap(~ grupo, scales = "free_y") +
+    scale_color_manual(values = c("#153F57", "#5B8C5A", "#BA6518", "#8E2C2C", "#1C64B8")) +
+    scale_linetype_manual(values = c("solid", "longdash", "solid", "longdash", "dotted")) +
+    scale_y_continuous(labels = function(x) format(x, big.mark = " ", scientific = FALSE)) +
+    labs(title = paste(territorio, ": proyección oficial y escenarios de pobecu"),
+         x = NULL, y = "Habitantes", color = NULL, linetype = NULL,
+         caption = "Banda: intervalo del 80 % de bayesTFR. Escenarios: estimación pobecu con los nacimientos registrados (no oficiales). Ver ?pob_escenarios.") +
+    theme_minimal(base_size = 12) + theme(legend.position = "bottom")
+  print(g)
+  ggsave(paste0(prefijo, "_", gsub("[^A-Za-z0-9]", "_", territorio), ".png"), g, width = 10, height = 5, dpi = 150, bg = "white")
+}
+```
+
+</details>
+
+#### Tasas por parroquia con intervalos de confianza (`02_tasas_parroquiales.R`)
+
+Tasas por 100 000 habitantes de las parroquias de un cantón y la tasa
+cantonal, calculada con la suma de casos y de población (casos de
+ejemplo).
+
+     dpa_parroq  parroquia  canton anio casos poblacion  tasa
+         111053    El Limo Puyango 2025     6      2457 244.2
+         111051      Ciano Puyango 2025     3      1327 226.1
+         111050     Alamor Puyango 2025    14      9205 152.1
+         111054 Mercadillo Puyango 2025     2      1344 148.8
+         111052  El Arenal Puyango 2025     1      1213  82.4
+         111055  Vicentino Puyango 2025     0      1013   0.0
+     dpa_canton  canton anio casos poblacion tasa
+           1110 Puyango 2025    26     16559  157
+
+<details>
+
+<summary>
+
+<b>Ver el script</b> <code>02_tasas_parroquiales.R</code>
+</summary>
+
+``` r
+# ==============================================================================
+# pobecu · Tasas por parroquia a partir de una tabla de casos
+# ==============================================================================
+# Lee una tabla de casos (CSV con columnas dpa_parroq, anio, casos), une la
+# población de cada parroquia y calcula la tasa por 100 000 habitantes. Agrega
+# también la tasa cantonal (sumando casos y población, no promediando tasas).
+#
+# Códigos: 6 dígitos del Censo 2022. Las parroquias urbanas se agrupan en la
+# cabecera (sufijo 50): si tus datos usan códigos urbanos o del CONALI 2026,
+# conviértelos antes con homologar_parroquia().
+#
+# Abrir una copia editable:
+#   file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"), ".")
+# ==============================================================================
+
+library(pobecu)
+
+archivo_casos  <- NULL             # p. ej. "casos_parroquia.csv"; NULL usa un ejemplo
+por            <- 1e5
+archivo_salida <- "tasas_parroquia.csv"
+
+# ---- 1. Casos ------------------------------------------------------------------
+if (is.null(archivo_casos)) {
+  # Ejemplo FICTICIO con las parroquias de Puyango (Loja)
+  casos <- data.frame(dpa_parroq = c("111050", "111051", "111052", "111053", "111054", "111055"),
+                      anio = 2025, casos = c(14, 3, 1, 6, 2, 0))
+} else {
+  casos <- utils::read.csv(archivo_casos, colClasses = c(dpa_parroq = "character"))
+}
+casos$dpa_parroq <- homologar_parroquia(casos$dpa_parroq)   # completa ceros y convierte urbanas/CONALI
+
+# ---- 2. Tasas parroquiales ------------------------------------------------------
+tasas <- pob_tasa(casos, "casos", nivel = "parroquia", por = por)
+nombres <- poblacion("parroquia", anio = unique(casos$anio)[1])
+i <- match(tasas$dpa_parroq, nombres$dpa_parroq)
+tasas$parroquia  <- nombres$parroquia[i]
+tasas$dpa_canton <- nombres$dpa_canton[i]
+tasas$canton     <- nombres$canton[i]
+tasas$tasa <- round(tasas$tasa, 1)
+print(tasas[order(-tasas$tasa), c("dpa_parroq", "parroquia", "canton", "anio", "casos", "poblacion", "tasa")],
+      row.names = FALSE)
+
+# ---- 3. Tasa cantonal: sumar primero numeradores y denominadores ----------------
+canton <- stats::aggregate(cbind(casos, poblacion) ~ dpa_canton + canton + anio, data = tasas, FUN = sum)
+canton$tasa <- round(canton$casos / canton$poblacion * por, 1)
+print(canton, row.names = FALSE)
+
+# Con pocos casos la tasa parroquial es inestable: muestra también los casos y,
+# si hace falta, agrupa varios años o usa intervalos de confianza exactos.
+tasas$li95 <- round(stats::qchisq(0.025, 2 * tasas$casos) / 2 / tasas$poblacion * por, 1)
+tasas$ls95 <- round(stats::qchisq(0.975, 2 * (tasas$casos + 1)) / 2 / tasas$poblacion * por, 1)
+
+utils::write.csv(tasas, archivo_salida, row.names = FALSE)
+message("Guardado: ", normalizePath(archivo_salida),
+        "\nLas cifras parroquiales son estimaciones de pobecu, no proyecciones oficiales del INEC.")
+```
+
+</details>
+
+#### Exportar la población a Excel, Power BI o QGIS (`04_exportar_poblacion.R`)
+
+Los cuatro niveles territoriales por sexo y grupos de edad, en CSV y
+.xlsx.
+
+    nacional       120 filas
+    provincia     2880 filas
+    canton       26520 filas
+    parroquia   112536 filas
+
+    Primeras filas de la tabla provincial:
+     dpa_provin provincia anio   sexo  edad poblacion
+             01     Azuay 2025 hombre     0      6441
+             01     Azuay 2025 hombre   1-4     26784
+             01     Azuay 2025 hombre   5-9     35794
+             01     Azuay 2025 hombre 10-14     37268
+             01     Azuay 2025 hombre 15-19     35733
+             01     Azuay 2025 hombre 20-29     66913
+
+<details>
+
+<summary>
+
+<b>Ver el script</b> <code>04_exportar_poblacion.R</code>
+</summary>
+
+``` r
+# ==============================================================================
+# pobecu · Exportar tablas de población para usar fuera de R
+# ==============================================================================
+# Genera archivos CSV (y Excel si está instalado 'writexl') con la población por
+# territorio, sexo y grupos de edad para los años elegidos: listos para Excel,
+# Power BI, Looker Studio, QGIS o Stata.
+#
+# Abrir una copia editable:
+#   file.copy(system.file("scripts", "04_exportar_poblacion.R", package = "pobecu"), ".")
+# ==============================================================================
+
+library(pobecu)
+
+anios      <- 2025:2030
+cortes     <- c(0, 1, 5, 10, 15, 20, 30, 40, 50, 65)  # grupos: 0, 1-4, 5-9, ..., 65+
+provincia  <- NULL                # p. ej. "Loja" para limitar cantones y parroquias
+escenario  <- "oficial"           # o "fecundidad_central", etc. (ver pob_escenarios())
+carpeta    <- "poblacion_exportada"
+
+dir.create(carpeta, showWarnings = FALSE)
+tablas <- list(
+  nacional  = poblacion("nacional",  anio = anios, sexo = TRUE, edad = cortes, escenario = escenario),
+  provincia = poblacion("provincia", anio = anios, sexo = TRUE, edad = cortes, provincia = provincia, escenario = escenario),
+  canton    = poblacion("canton",    anio = anios, sexo = TRUE, edad = cortes, provincia = provincia, escenario = escenario),
+  # Las parroquias tienen grupos quinquenales: se usan cortes múltiplos de 5
+  parroquia = poblacion("parroquia", anio = anios, sexo = TRUE, edad = c(0, 5, 10, 15, 20, 30, 40, 50, 65),
+                        provincia = provincia, escenario = escenario)
+)
+
+for (n in names(tablas)) {
+  archivo <- file.path(carpeta, sprintf("poblacion_%s_%s.csv", n, escenario))
+  # UTF-8 con BOM para que Excel muestre bien las tildes
+  con <- file(archivo, open = "wb"); writeBin(as.raw(c(0xef, 0xbb, 0xbf)), con); close(con)
+  utils::write.table(tablas[[n]], archivo, sep = ",", qmethod = "double", row.names = FALSE,
+                     append = TRUE, fileEncoding = "UTF-8", col.names = TRUE) |> suppressWarnings()
+  message(sprintf("%-10s %7d filas -> %s", n, nrow(tablas[[n]]), archivo))
+}
+
+if (requireNamespace("writexl", quietly = TRUE)) {
+  archivo <- file.path(carpeta, sprintf("poblacion_%s.xlsx", escenario))
+  writexl::write_xlsx(c(tablas, list(fuentes = data.frame(
+    fuente = c("INEC, Estimaciones y Proyecciones de Población, Revisión 2024 (con áreas, 2025)",
+               "INEC, Censo de Población y Vivienda 2022",
+               sprintf("pobecu %s; escenario: %s", utils::packageVersion("pobecu"), escenario),
+               "Las cifras parroquiales y los escenarios de fecundidad son estimaciones de pobecu, no oficiales")))),
+    archivo)
+  message("Excel: ", archivo)
+}
+
+# Control de coherencia: las parroquias suman su cantón
+p <- stats::aggregate(poblacion ~ dpa_canton + anio + sexo, tablas$parroquia, sum)
+c0 <- stats::aggregate(poblacion ~ dpa_canton + anio + sexo, tablas$canton, sum)
+k <- match(paste(p$dpa_canton, p$anio, p$sexo), paste(c0$dpa_canton, c0$anio, c0$sexo))
+stopifnot(all(p$poblacion == c0$poblacion[k]))
+message("Coherencia verificada: las parroquias suman exactamente su cantón.")
+```
+
+</details>
+
 Para reproducir los análisis del repositorio (no se instalan con el
 paquete):
 

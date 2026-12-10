@@ -1,0 +1,13 @@
+nacional       120 filas
+provincia     2880 filas
+canton       26520 filas
+parroquia   112536 filas
+
+Primeras filas de la tabla provincial:
+ dpa_provin provincia anio   sexo  edad poblacion
+         01     Azuay 2025 hombre     0      6441
+         01     Azuay 2025 hombre   1-4     26784
+         01     Azuay 2025 hombre   5-9     35794
+         01     Azuay 2025 hombre 10-14     37268
+         01     Azuay 2025 hombre 15-19     35733
+         01     Azuay 2025 hombre 20-29     66913

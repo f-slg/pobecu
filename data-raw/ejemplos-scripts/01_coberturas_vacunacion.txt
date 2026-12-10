@@ -1,0 +1,5 @@
+ dpa_provin provincia anio vacunados pob_oficial pob_central cobertura_oficial cobertura_central diferencia_pp
+         01     Azuay 2025      7900       12589        8672              62.8              91.1          28.3
+         09    Guayas 2025     54000       70249       61720              76.9              87.5          10.6
+         11      Loja 2025      4900        7316        5597              67.0              87.5          20.5
+         17 Pichincha 2025     26800       35773       29653              74.9              90.4          15.5

@@ -1627,6 +1627,84 @@ que una cobertura del 63 % con el denominador oficial sube al 91 % con el
 central. Reportar ambas cifras evita declarar como bajas coberturas que no lo
 son.
 
+### Ejemplos de los scripts
+
+Lo que produce cada script con su configuración de inicio. Toca **Ver el
+script** para desplegar el código completo, listo para copiar. Las figuras y
+las salidas se regeneran con `data-raw/12_ejemplos_scripts.R`.
+
+```{r ejemplos-scripts-ayuda, include = FALSE}
+ver_script <- function(archivo) {
+  codigo <- readLines(file.path("inst", "scripts", archivo), encoding = "UTF-8")
+  cat("<details>\n<summary><b>Ver el script</b> <code>", archivo,
+      "</code></summary>\n\n```r\n", paste(codigo, collapse = "\n"),
+      "\n```\n\n</details>\n\n", sep = "")
+}
+ver_salida <- function(archivo) {
+  txt <- readLines(file.path("data-raw", "ejemplos-scripts",
+                             sub("\\.R$", ".txt", archivo)), encoding = "UTF-8")
+  cat("```\n", paste(txt, collapse = "\n"), "\n```\n\n", sep = "")
+}
+```
+
+#### Menores de 1 año: proyección oficial frente a los escenarios (`05_menores_un_anio.R`)
+
+La proyección oficial frente a los escenarios de pobecu, con el intervalo del
+80 % y los nacimientos registrados como puntos. Para una provincia, cambia
+`territorio <- "Azuay"` y el detalle pasa a ser por cantón.
+
+![](man/figures/README-script-05-serie.png)
+
+![](man/figures/README-script-05-por_provincia.png)
+
+```{r ejemplo-05, echo = FALSE, results = "asis"}
+ver_salida("05_menores_un_anio.R")
+ver_script("05_menores_un_anio.R")
+```
+
+#### Coberturas de vacunación con dos denominadores (`01_coberturas_vacunacion.R`)
+
+El mismo numerador dividido por la población oficial y por la del escenario
+central (los vacunados son de ejemplo).
+
+![](man/figures/README-script-01.png)
+
+```{r ejemplo-01, echo = FALSE, results = "asis"}
+ver_salida("01_coberturas_vacunacion.R")
+ver_script("01_coberturas_vacunacion.R")
+```
+
+#### Escenarios de una provincia o cantón (`03_escenarios_territorio.R`)
+
+Población total y menores de 5 años de Azuay en todos los escenarios, con el
+intervalo del 80 %.
+
+![](man/figures/README-script-03.png)
+
+```{r ejemplo-03, echo = FALSE, results = "asis"}
+ver_salida("03_escenarios_territorio.R")
+ver_script("03_escenarios_territorio.R")
+```
+
+#### Tasas por parroquia con intervalos de confianza (`02_tasas_parroquiales.R`)
+
+Tasas por 100 000 habitantes de las parroquias de un cantón y la tasa
+cantonal, calculada con la suma de casos y de población (casos de ejemplo).
+
+```{r ejemplo-02, echo = FALSE, results = "asis"}
+ver_salida("02_tasas_parroquiales.R")
+ver_script("02_tasas_parroquiales.R")
+```
+
+#### Exportar la población a Excel, Power BI o QGIS (`04_exportar_poblacion.R`)
+
+Los cuatro niveles territoriales por sexo y grupos de edad, en CSV y .xlsx.
+
+```{r ejemplo-04, echo = FALSE, results = "asis"}
+ver_salida("04_exportar_poblacion.R")
+ver_script("04_exportar_poblacion.R")
+```
+
 Para reproducir los análisis del repositorio (no se instalan con el paquete):
 
 | Carpeta | Contenido |
