@@ -1235,9 +1235,11 @@ supuesto de fecundidad.
   años, desde −4 % en Zamora Chinchipe hasta −34 % en Azuay.
 - bayesTFR, el modelo con el que la División de Población de las
   Naciones Unidas (ONU) proyecta la fecundidad de todos los países,
-  alimentado con la TGF registrada, ubica la variante central cerca de
-  su mediana y el supuesto oficial en su extremo alto. Es un contraste
-  exploratorio.
+  alimentado con la TGF registrada (62 000 iteraciones, convergido),
+  ubica la variante central algo por debajo de su mediana y el supuesto
+  oficial en su extremo alto. En la validación fuera de muestra,
+  bayesTFR subestimó la caída de 2022–2025: su mediana es una referencia
+  alta.
 - Para cifras comparables con las publicaciones oficiales, usa
   `"oficial"`; para planificar servicios para la niñez, compáralo con
   `"fecundidad_central"`.
@@ -1567,13 +1569,13 @@ head(parr[order(-parr$poblacion), ], 5)
 | Si necesitas… | Usa | Por qué |
 |----|----|----|
 | Cifras comparables con las publicaciones del INEC y del Ministerio de Salud Pública, o series históricas | `"oficial"` | Es la proyección oficial vigente y el valor por defecto. |
-| Planificar servicios para la niñez: vacunas, control de niño sano, cupos escolares, insumos | `"fecundidad_central"`, junto con `"oficial"` | Parte de los nacimientos ya registrados y supone que la caída continúa a un ritmo moderado; queda cerca de la mediana de bayesTFR, algo por debajo. |
+| Planificar servicios para la niñez: vacunas, control de niño sano, cupos escolares, insumos | `"fecundidad_central"`, junto con `"oficial"` | Parte de los nacimientos ya registrados y supone que la caída continúa a un ritmo moderado; queda algo por debajo de la mediana de bayesTFR y fue la regla con menor error en la validación fuera de muestra. |
 | Un límite superior plausible si la fecundidad deja de bajar | `"fecundidad_constante"` | Mantiene la TGF de 2025; dos de cada tres trayectorias de bayesTFR quedan por debajo. |
-| Una prueba de estrés con una caída intensa y sostenida | `"fecundidad_baja"` | Escenario de cola: solo entre el 14 % y el 21 % de las trayectorias de bayesTFR quedan por debajo. |
+| Una prueba de estrés con una caída intensa y sostenida | `"fecundidad_baja"` | Escenario de cola: solo entre el 15 % y el 19 % de las trayectorias de bayesTFR quedan por debajo. |
 
 Entre `"fecundidad_baja"` y `"fecundidad_constante"` queda alrededor de
 la mitad de las trayectorias de bayesTFR; el supuesto oficial queda por
-encima del 89 % de ellas (ver el contraste, más abajo). Cuando el
+encima del 90 % de ellas (ver el contraste, más abajo). Cuando el
 escenario cambie una conclusión, reporta ambas cifras e incluye la
 declaración sugerida al final de esta sección.
 
@@ -1631,51 +1633,130 @@ medida.
 ### Contraste con el modelo de fecundidad de la ONU (bayesTFR)
 
 Los pisos de las variantes central y baja (1,20 y 1,00) son supuestos de
-pobecu. Para contrastarlos se proyectó la TGF de Ecuador con
-**bayesTFR**, el modelo bayesiano jerárquico con el que la División de
-Población de la ONU proyecta la fecundidad de todos los países en *World
-Population Prospects* (WPP). El modelo aprende de la evolución de la
-fecundidad de unos 200 países y la combina con la serie de cada uno; en
-lugar de un valor, produce miles de trayectorias posibles, de las que se
-obtienen la mediana y los intervalos de probabilidad. Es una **corrida
-exploratoria**: todavía no forma parte del paquete.
+pobecu. Para contrastarlos se proyectó la tasa global de fecundidad
+(TGF) de Ecuador con **bayesTFR**, el modelo bayesiano jerárquico con el
+que la División de Población de la ONU proyecta la fecundidad de todos
+los países en *World Population Prospects* (WPP). El modelo aprende de
+la evolución de la fecundidad de unos 200 países y la combina con la
+serie de cada uno. En lugar de un valor produce miles de trayectorias
+posibles, de las que salen la mediana y los intervalos de probabilidad.
+La corrida usa la configuración de la ONU (62 000 iteraciones por
+cadena) y convergió. Todavía no es un escenario del paquete: es el
+insumo de la versión 0.5.0 (ver la hoja de ruta).
 
-- **Modelo.** Versión anual de bayesTFR (Liu y Raftery 2020) con dos
-  fases: el descenso de la fecundidad (fase II, una curva doble
-  logística propia de cada país) y la postransición (fase III, que
-  oscila alrededor de un nivel de largo plazo aprendido de los países
-  que ya terminaron el descenso).
-- **Datos.** TGF anual de WPP 2024 para todos los países (1950–2023).
-  Para Ecuador, WPP 2024 hasta 2019 y, desde 2022, la variación de la
-  TGF registrada aplicada al nivel de WPP (empalme); 2020 y 2021 se
-  interpolan. WPP 2024 no recoge la caída reciente: estima 1,82 hijos
-  por mujer en 2023, frente a 1,63 de registro.
-- **Simulación.** Cadenas de Markov Monte Carlo (MCMC): 8 cadenas de 10
-  000 iteraciones en la fase II y de 50 000 en la fase III, y 2000
-  trayectorias hasta 2050. Una cadena quedó atascada y se excluyó con
-  una regla automática.
-- **Propagación.** Las trayectorias se llevan a la escala de los
-  nacimientos registrados (1,41 en 2025) y cada una pasa por el mismo
-  cálculo de nacimientos y cohortes de los escenarios, con la mortalidad
-  y la migración del INEC. Ese cálculo reproduce exactamente las tres
-  variantes.
+#### Flujo de cálculo
 
-![TGF de Ecuador proyectada por bayesTFR, con intervalos de 80 % y 95 %,
-frente a la TGF registrada, la proyección del INEC, WPP 2024 y las
-variantes de pobecu,
-2013-2050](reference/figures/README-escenarios-bayestfr.png)
+``` mermaid
+flowchart LR
+  A["WPP 2024<br/>TGF anual de unos 200 países<br/>1950-2023"] --> C
+  B["INEC: nacidos vivos<br/>TGF registrada 2013-2025<br/>sin 2020-2021"] --> E["Empalme de Ecuador<br/>WPP hasta 2019 y variación<br/>registrada desde 2022"]
+  E --> C["bayesTFR<br/>fase II: 8 cadenas x 62 000<br/>fase III: 8 cadenas x 200 000"]
+  C --> D{"Diagnóstico<br/>cadenas atascadas: z mayor que 10<br/>Gelman-Rubin menor que 1,1"}
+  D --> F["2000 trayectorias<br/>de la TGF, 2026-2050"]
+  F --> G["Escala de registro<br/>x 0,9695"]
+  G --> H["Nacimientos por cohorte<br/>calendario 2023-2025 y<br/>mujeres del INEC"]
+  H --> I["Población nacional<br/>mortalidad y migración<br/>del INEC"]
+  F -.-> V["Validación fuera de muestra<br/>cortes 2019 y 2022"]
+```
 
-TGF de Ecuador proyectada por bayesTFR, con intervalos de 80 % y 95 %,
-frente a la TGF registrada, la proyección del INEC, WPP 2024 y las
-variantes de pobecu, 2013-2050
+#### Especificación del modelo
+
+bayesTFR (Alkema y otros 2011; versión anual de Liu y Raftery 2020)
+divide la historia de la fecundidad de cada país $`c`$ en tres fases y
+modela las dos últimas:
+
+- **Fase II, el descenso.** El cambio anual de la TGF $`f_{c,t}`$ sigue
+  una curva doble logística propia de cada país:
+
+  ``` math
+  f_{c,t+1} = f_{c,t} - g(f_{c,t}\mid \boldsymbol\theta_c) + \varepsilon_{c,t},
+  ```
+
+  ``` math
+  g(f\mid\boldsymbol\theta_c) = \frac{-d_c}{1+\exp\!\left[-\frac{2\ln 9}{\Delta_{c1}}\left(f-\sum_{i=1}^{3}\Delta_{ci}+0{,}5\,\Delta_{c1}\right)\right]} + \frac{d_c}{1+\exp\!\left[-\frac{2\ln 9}{\Delta_{c3}}\left(f-\Delta_{c4}-0{,}5\,\Delta_{c3}\right)\right]}.
+  ```
+
+  $`d_c`$ es el ritmo máximo de descenso;
+  $`\Delta_{c1},\dots,\Delta_{c4}`$ son los tramos de TGF en que el
+  descenso se acelera, se mantiene y se frena, y
+  $`U_c=\sum_i\Delta_{ci}`$ es la TGF al inicio de la transición. Los
+  parámetros de cada país se extraen de distribuciones mundiales
+  (jerárquicas) cuyos hiperparámetros son los de la figura de
+  convergencia: medias $`\alpha_i`$ y $`\delta_i`$ (`alpha`, `delta`),
+  dispersión $`\psi`$, $`\chi`$ y $`\Delta_4`$ (`Triangle4`, `delta4`).
+  La varianza del error depende del nivel de la TGF (`a_sd`, `b_sd`,
+  `const_sd`, `S_sd`, `sigma0`) y, en la versión anual, los errores
+  están autocorrelacionados.
+
+- **Fase III, la postransición.** Cuando la TGF ya bajó y empezó a
+  subir, oscila alrededor de un nivel de largo plazo:
+
+  ``` math
+  f_{c,t+1} - \mu_c = \rho_c\,(f_{c,t}-\mu_c) + \varepsilon_{c,t},\qquad \mu_c\sim N(\bar\mu,\sigma_\mu^2),\quad \rho_c\sim N(\bar\rho,\sigma_\rho^2).
+  ```
+
+  $`\bar\mu`$ y $`\bar\rho`$ se estiman con los países que ya
+  completaron el descenso; Ecuador aún no está en esa fase, así que su
+  trayectoria termina gobernada por la experiencia de esos países.
+
+- **Ecuador en el modelo.** TGF anual de WPP 2024 hasta 2019; desde
+  2022, la variación porcentual de la TGF registrada aplicada al nivel
+  de WPP (empalme); 2020 y 2021 se interpolan y no informan el ajuste.
+  WPP 2024 no recoge la caída reciente (estima 1,82 hijos por mujer en
+  2023, frente a 1,63 de registro), por eso Ecuador entra con
+  `use.wpp.data = FALSE` y su propia serie. Al final, las trayectorias
+  se multiplican por 0,9695, el cociente entre la TGF registrada y la de
+  WPP en el periodo común, para hablar en la escala de los nacimientos
+  registrados.
+
+- **Simulación.** Cadenas de Markov Monte Carlo (MCMC): 8 cadenas de 62
+  000 iteraciones en la fase II (585 minutos con 8 núcleos) y de 200 000
+  en la fase III; 2000 trayectorias hasta 2050. Una regla automática
+  descarta una cadena si la media de algún hiperparámetro se aleja más
+  de 10 desviaciones típicas de la mediana de las cadenas.
+
+- **Propagación.** Cada trayectoria pasa por el mismo cálculo de
+  nacimientos y cohortes de los escenarios, con la mortalidad y la
+  migración del INEC. Ese cálculo reproduce exactamente las tres
+  variantes deterministas.
+
+#### Convergencia
+
+![Diagnóstico de Gelman-Rubin de los 112 parámetros identificados: todos
+por debajo de 1,1](reference/figures/README-bayestfr-convergencia.png)
+
+Diagnóstico de Gelman-Rubin de los 112 parámetros identificados: todos
+por debajo de 1,1
+
+La cadena 7 quedó atascada (su media de `a_sd` se alejó 66,8
+desviaciones típicas de las demás) y se excluyó; con las otras 7,
+**ninguno de los 112 parámetros identificados supera 1,1** en el
+diagnóstico de Gelman-Rubin, que compara la variación entre cadenas con
+la variación dentro de ellas. El mayor es `delta_2` (1,013); el nivel de
+largo plazo `mu`, 1,003. Volver a correr la cadena 7 no cambiaría nada:
+con la misma semilla se atascaría igual, y la ONU publica WPP con 3
+cadenas. En la corrida exploratoria de 10 000 iteraciones, 2 parámetros
+superaban el umbral; con la corrida larga las medianas de la TGF
+cambiaron 0,01 hijos por mujer o menos, y los límites del 80 %, 0,03 o
+menos.
+
+#### Resultados
+
+![TGF de Ecuador registrada y proyectada por bayesTFR, con intervalos de
+50, 80 y 95 %, frente a la proyección del INEC y las variantes de
+pobecu, 2013-2050](reference/figures/README-bayestfr-abanico.png)
+
+TGF de Ecuador registrada y proyectada por bayesTFR, con intervalos de
+50, 80 y 95 %, frente a la proyección del INEC y las variantes de
+pobecu, 2013-2050
 
 **TGF de Ecuador** (hijos por mujer, escala de nacimientos registrados):
 
 |                              | 2030      | 2035      | 2040      | 2050      |
 |------------------------------|-----------|-----------|-----------|-----------|
-| bayesTFR: mediana            | **1,35**  | **1,33**  | **1,32**  | **1,30**  |
-| bayesTFR: intervalo del 80 % | 1,14–1,52 | 1,04–1,56 | 1,00–1,59 | 0,93–1,63 |
-| bayesTFR: intervalo del 95 % | 1,03–1,60 | 0,89–1,68 | 0,84–1,75 | 0,74–1,81 |
+| bayesTFR: mediana            | **1,35**  | **1,33**  | **1,31**  | **1,29**  |
+| bayesTFR: intervalo del 80 % | 1,14–1,53 | 1,03–1,57 | 0,99–1,59 | 0,93–1,62 |
+| bayesTFR: intervalo del 95 % | 1,01–1,62 | 0,86–1,71 | 0,80–1,75 | 0,71–1,83 |
 | Proyección oficial del INEC  | 1,60      | 1,59      | 1,60      | 1,62      |
 | WPP 2024 (ONU)               | 1,69      | 1,67      | 1,65      | 1,63      |
 | pobecu: constante            | 1,41      | 1,41      | 1,41      | 1,41      |
@@ -1688,63 +1769,103 @@ supuesto:
 
 |  | 2030 | 2035 | 2040 | 2050 |
 |----|----|----|----|----|
-| Percentil de pobecu: constante | 68 | 67 | 68 | 66 |
-| Percentil de pobecu: central | 39 | 36 | 35 | 37 |
-| Percentil de pobecu: baja | 21 | 15 | 14 | 16 |
-| Percentil de la proyección oficial del INEC | 98 | 93 | 91 | 89 |
-| Probabilidad de que la TGF baje de 1,20 | 19 % | 27 % | 31 % | 36 % |
-| Probabilidad de que la TGF quede por debajo de la de 2025 (1,41) | 68 % | 67 % | 68 % | 66 % |
-| Probabilidad de que la TGF supere el supuesto del INEC | 2 % | 7 % | 9 % | 11 % |
+| Percentil de pobecu: constante | 67 | 66 | 67 | 68 |
+| Percentil de pobecu: central | 40 | 35 | 35 | 37 |
+| Percentil de pobecu: baja | 19 | 15 | 15 | 16 |
+| Percentil de la proyección oficial del INEC | 97 | 92 | 91 | 90 |
+| Probabilidad de que la TGF baje de 1,20 | 18 % | 27 % | 31 % | 36 % |
+| Probabilidad de que la TGF quede por debajo de la de 2025 (1,41) | 67 % | 66 % | 67 % | 68 % |
+| Probabilidad de que la TGF supere el supuesto del INEC | 3 % | 8 % | 9 % | 11 % |
 
 **Nacimientos y población nacional** (mediana e intervalo del 80 %;
 población en millones):
 
 |  | 2030 | 2035 | 2040 | 2050 |
 |----|----|----|----|----|
-| Nacimientos, bayesTFR | 202 800 (170 800–228 300) | 199 900 (157 600–235 600) | 193 100 (146 300–233 900) | 161 400 (113 000–206 700) |
+| Nacimientos, bayesTFR | 202 300 (170 500–229 400) | 200 000 (155 300–236 700) | 192 300 (145 300–233 400) | 160 800 (112 800–206 100) |
 | Nacimientos, proyección oficial | 240 800 | 240 500 | 236 100 | 216 000 |
 | Nacimientos, pobecu central | 196 400 | 189 100 | 180 000 | 148 700 |
-| Población, bayesTFR | 18,56 (18,47–18,64) | 19,05 (18,77–19,27) | 19,48 (18,98–19,88) | 19,94 (19,01–20,74) |
+| Población, bayesTFR | 18,56 (18,47–18,64) | 19,05 (18,78–19,29) | 19,47 (18,98–19,89) | 19,95 (19,00–20,76) |
 | Población, proyección oficial | 18,82 | 19,52 | 20,16 | 21,14 |
 | Población, pobecu central | 18,55 | 18,99 | 19,35 | 19,69 |
-| Diferencia con la oficial: mediana de bayesTFR | −1,4 % | −2,4 % | −3,4 % | −5,7 % |
+| Diferencia con la oficial: mediana de bayesTFR | −1,4 % | −2,4 % | −3,4 % | −5,6 % |
 | Diferencia con la oficial: pobecu central | −1,4 % | −2,7 % | −4,0 % | −6,9 % |
 
 **Lectura de los resultados.**
 
 - **El supuesto oficial queda en el extremo alto.** Según el modelo, la
-  probabilidad de que la TGF lo supere es del 2 % en 2030 y del 11 %
+  probabilidad de que la TGF lo supere es del 3 % en 2030 y del 11 %
   en 2050. La población oficial de 2030 y 2035 queda por encima de las
   2000 trayectorias, porque los nacimientos de 2023–2025 ya registrados
   fueron menores que los proyectados.
 - **El modelo espera que la caída se frene, no que se revierta.** La
-  mediana pasa de 1,41 (2025) a 1,33 (2035) y 1,30 (2050), y dos de cada
-  tres trayectorias quedan por debajo del nivel de 2025. El nivel de
-  largo plazo de la fase III, estimado con los 41 países que ya
-  terminaron el descenso, ronda 1,3–1,4 hijos por mujer.
+  mediana pasa de 1,41 (2025) a 1,33 (2035) y 1,29 (2050), y dos de cada
+  tres trayectorias quedan por debajo del nivel de 2025.
 - **Las tres variantes de pobecu son plausibles.** Caen dentro del
   intervalo del 95 %: la central, algo por debajo de la mediana; la
   constante, algo por encima; la baja, en la cola inferior.
-- **Efecto en la población.** Con la mediana, Ecuador tendría unos 463
+- **Efecto en la población.** Con la mediana, Ecuador tendría unos 465
   000 habitantes menos que en la proyección oficial en 2035 (−2,4 %) y
-  1,2 millones menos en 2050 (−5,7 %), un efecto algo menor que el del
+  1,2 millones menos en 2050 (−5,6 %), un efecto algo menor que el del
   escenario central (−2,7 % y −6,9 %).
 
-**Convergencia y límites.** Una de las 8 cadenas de la fase II quedó
-atrapada con hiperparámetros en el borde de su rango y se excluyó con
-una regla automática: se descarta una cadena si la media de algún
-hiperparámetro se aleja más de 10 desviaciones típicas de la mediana de
-las cadenas. Con las 7 restantes, 2 de 112 parámetros superan 1,1 en el
-diagnóstico de Gelman-Rubin, que compara la variación entre cadenas y
-dentro de ellas; los parámetros de Ecuador convergen, y con o sin las
-cadenas dudosas la mediana y el intervalo del 80 % cambian 0,02 hijos
-por mujer o menos. La ONU usa cadenas de 62 000 iteraciones, así que
-esta corrida es exploratoria. Además, el empalme hereda la escala de
-WPP, la cifra de 2025 es provisional, el nivel de largo plazo se estima
-con pocos países, la mortalidad y la migración son las del INEC y el
-análisis es solo nacional. Método completo, diagnósticos y gráficos en
-la [validación de
-bayesTFR](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio).
+#### Validación fuera de muestra
+
+¿Habría anticipado bayesTFR la caída de 2022–2025? Para saberlo se
+volvió a estimar el modelo **dos veces, con todos los países truncados
+en 2019 y en 2022**, y se comparó lo que proyectaba con la TGF que
+después registró el INEC. Los referentes deterministas parten del mismo
+corte: TGF constante, la regla de la variante central (semivida de 5
+años hacia 1,20) y la TGF implícita en la proyección del INEC.
+
+![Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y
+constante desde 2019 y 2022 frente a la TGF
+registrada](reference/figures/README-bayestfr-validacion.png)
+
+Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y
+constante desde 2019 y 2022 frente a la TGF registrada
+
+| Corte (años evaluados) | Error medio bayesTFR | Constante | Central | INEC | Dentro del 80 % | Dentro del 95 % |
+|----|----|----|----|----|----|----|
+| 2019 (2022–2025) | 0,32 | 0,42 | **0,06** | 0,13 | 0 de 4 | 2 de 4 |
+| 2022 (2023–2025) | 0,15 | 0,21 | **0,09** | 0,17 | 1 de 3 | 3 de 3 |
+
+Error medio: error absoluto medio de la TGF, en hijos por mujer.
+
+- **bayesTFR subestimó la caída.** Desde 2019 proyectaba 1,86 hijos por
+  mujer para 2025 y se registraron 1,41; desde 2022, 1,63. La TGF
+  registrada quedó en el percentil 1–4 de sus trayectorias en 2024
+  y 2025. El modelo frena el descenso porque lo aprende de la
+  experiencia mundial, y el descenso de Ecuador desde 2019 (unas 0,09
+  hijos por mujer al año) es más rápido que casi todos los observados a
+  ese nivel de fecundidad.
+- **Le gana a la TGF constante** en ambos cortes, y al INEC en el corte
+  2022. 
+- **La regla central acierta más, con una salvedad.** Su piso y su
+  semivida se eligieron conociendo la caída hasta 2025, así que su
+  ventaja no es del todo fuera de muestra; tampoco lo es la del INEC en
+  el corte 2019, porque su Revisión 2024 usa datos posteriores. Además,
+  WPP 2024 incorpora información de los demás países posterior a cada
+  corte.
+- **Convergencia de las corridas de validación.** Se hicieron con 10 000
+  iteraciones para que cada corte tarde unas dos horas. El corte 2019
+  tiene 4 de 110 parámetros sobre 1,1 y el corte 2022, 38 de 106 (máximo
+  1,18), así que sus intervalos son aproximados; la conclusión es la
+  misma en ambos.
+
+**Qué implica.** La mediana de bayesTFR es una referencia **alta** para
+Ecuador: si el descenso sigue a este ritmo, la TGF real tenderá a quedar
+por debajo de ella, más cerca de la variante central. Por eso el
+escenario recomendado para planificar sigue siendo
+`"fecundidad_central"`, y el futuro escenario bayesiano deberá calibrar
+sus intervalos con esta validación (por ejemplo, ensanchándolos en los
+primeros años o dando más peso a la tendencia registrada).
+
+**Otros límites.** El empalme hereda la escala de WPP, la cifra de 2025
+es provisional, el nivel de largo plazo se estima con pocos países, la
+mortalidad y la migración son las del INEC y el análisis es solo
+nacional. Método completo, diagnósticos y tablas en la [validación de
+bayesTFR](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md).
 
 ### Validación y reproducibilidad
 
@@ -1759,8 +1880,10 @@ INEC:
 | `02_escenario_nacimientos.R` | Primer escenario exploratorio (brecha de nacimientos constante); no se usa en el paquete. |
 | `03_fecundidad.R` | Tasas de fecundidad por edad de la madre, TGF registrada e implícita en la proyección, las tres variantes y los factores por cohorte de todos los niveles. |
 | `04_mortalidad.R` | Verifica la mortalidad: seguimiento de cohortes de 65 y más años, tasas por edad y esperanza de vida de registro. |
-| `05_bayestfr_simulacion.R` | Simulación de bayesTFR (entre una y dos horas con 8 núcleos). |
+| `05_bayestfr_simulacion.R` | Simulación de bayesTFR. Con la configuración de la ONU (62 000 iteraciones, 8 cadenas) tarda unas 10 horas con 8 núcleos; con 10 000, entre una y dos. |
 | `06_bayestfr_comparacion.R` | Compara las trayectorias de bayesTFR con las variantes, la proyección oficial y WPP 2024. |
+| `07_bayestfr_validacion.R` | Validación fuera de muestra: vuelve a estimar bayesTFR con los datos truncados en 2019 y en 2022 (unas dos horas por corte). |
+| `08_bayestfr_figuras.R` | Figuras de bayesTFR de esta sección: abanico, validación y convergencia. |
 | `data-raw/10_escenarios_fecundidad.R` | Ejecuta 01 y 03 y guarda en `R/sysdata.rda` los factores que usa el paquete. |
 
 Las pruebas automáticas del paquete (`tests/testthat/test-escenarios.R`)
@@ -1777,12 +1900,12 @@ El [issue \#21](https://github.com/f-slg/pobecu/issues/21) reúne los
 pasos para convertir el contraste con bayesTFR en un escenario del
 paquete:
 
-1.  **Convergencia estándar:** cadenas de 62 000 iteraciones, como la
-    ONU, y todos los parámetros por debajo de 1,1 en el diagnóstico de
-    Gelman-Rubin.
-2.  **Validación fuera de muestra:** ajustar el modelo con datos hasta
-    2019 y hasta 2022 y medir si habría anticipado la caída de
-    2022–2025.
+1.  ~~**Convergencia estándar**~~ (hecho): cadenas de 62 000
+    iteraciones, como la ONU; ningún parámetro supera 1,1 en el
+    diagnóstico de Gelman-Rubin.
+2.  ~~**Validación fuera de muestra**~~ (hecho): con datos hasta 2019 y
+    hasta 2022, bayesTFR subestimó la caída de 2022–2025; sus intervalos
+    deberán calibrarse antes de convertirlo en escenario.
 3.  **Sensibilidad** al empalme, al tratamiento de 2020–2021 y a la
     corrección de la cifra provisional de 2025.
 4.  **Provincias** con su propia TGF registrada (`tfr.predict.subnat()`
@@ -1842,6 +1965,47 @@ Referencias del contraste con bayesTFR:
   projection of subnational total fertility rates. *Demographic
   Research*, 38(60), 1843–1884.
   <https://doi.org/10.4054/DemRes.2018.38.60>
+
+## 15. Scripts listos para usar
+
+El paquete instala cuatro scripts comentados que resuelven tareas
+frecuentes de salud pública. Cada uno funciona sin cambios con datos de
+ejemplo; basta con cambiar las variables del inicio y reemplazar los
+datos ficticios por los propios.
+
+``` r
+
+# Dónde están
+dir(system.file("scripts", package = "pobecu"))
+
+# Copiar uno a la carpeta de trabajo y abrirlo (no edites la copia instalada)
+file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"), ".")
+file.edit("02_tasas_parroquiales.R")
+
+# O copiarlos todos
+file.copy(dir(system.file("scripts", package = "pobecu"), full.names = TRUE), ".")
+```
+
+| Script | Para qué sirve | Entradas | Salidas |
+|----|----|----|----|
+| `01_coberturas_vacunacion.R` | Cobertura de vacunación en menores de 1 año por provincia, con el denominador oficial y con el escenario central | Dosis aplicadas por provincia | CSV con ambas coberturas, aviso de coberturas mayores al 100 % y gráfico de pesas |
+| `02_tasas_parroquiales.R` | Tasas por parroquia con intervalos de confianza exactos de Poisson y tasa cantonal correcta (suma de casos y de población, no promedio de tasas) | CSV de casos con código parroquial de 6 dígitos (acepta códigos urbanos y del CONALI) | CSV de tasas y resumen cantonal |
+| `03_escenarios_territorio.R` | Los cuatro escenarios de una provincia o cantón, en población total y menores de 5 años | Nombre del territorio y años | Tabla, gráfico y PNG |
+| `04_exportar_poblacion.R` | Exporta los cuatro niveles territoriales por sexo y grupos de edad, con control de coherencia parroquia–cantón | Años y escenario | CSV en UTF-8 legible en Excel y, si está `writexl`, un .xlsx; listos para Power BI, Looker Studio o QGIS |
+
+Un ejemplo de por qué conviene el script 01: en Azuay, el escenario
+central tiene un 31 % menos de menores de 1 año en 2025 que la
+proyección oficial, así que una cobertura del 63 % con el denominador
+oficial sube al 91 % con el central. Reportar ambas cifras evita
+declarar como bajas coberturas que no lo son.
+
+Para reproducir los análisis del repositorio (no se instalan con el
+paquete):
+
+| Carpeta | Contenido |
+|----|----|
+| [`validacion/estadisticas-vitales/`](https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales) | Registros vitales, escenarios de fecundidad, bayesTFR (simulación, comparación, validación fuera de muestra y figuras) |
+| [`data-raw/`](https://github.com/f-slg/pobecu/tree/main/data-raw) | Preparación de los datos del INEC, estimación parroquial y generación de esta guía |
 
 # Package index
 

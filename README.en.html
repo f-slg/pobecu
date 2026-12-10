@@ -238,8 +238,24 @@
 </tr><tr><td>A stress test with a sharp, sustained decline</td>
 <td><code>"fecundidad_baja"</code></td>
 </tr></tbody></table><div class="section level3">
-<h3 id="comparison-with-the-un-fertility-model-bayestfr-exploratory">Comparison with the UN fertility model (bayesTFR, exploratory)<a class="anchor" aria-label="anchor" href="#comparison-with-the-un-fertility-model-bayestfr-exploratory"></a></h3>
-<p>The floors of the central and low scenarios (1.20 and 1.00) are pobecu assumptions. To check them, Ecuador’s TFR was projected with bayesTFR, the Bayesian hierarchical model the United Nations (UN) Population Division uses in <em>World Population Prospects</em> (WPP). It was fed with WPP 2024 for all countries and, for Ecuador, with the registered TFR spliced onto WPP from 2022 (8 Markov chain Monte Carlo chains, 2,000 trajectories to 2050). Results on the registered-births scale:</p>
+<h3 id="comparison-with-the-un-fertility-model-bayestfr">Comparison with the UN fertility model (bayesTFR)<a class="anchor" aria-label="anchor" href="#comparison-with-the-un-fertility-model-bayestfr"></a></h3>
+<p>The floors of the central and low scenarios (1.20 and 1.00) are pobecu assumptions. To check them, Ecuador’s TFR was projected with <strong>bayesTFR</strong>, the Bayesian hierarchical model the United Nations (UN) Population Division uses in <em>World Population Prospects</em> (WPP). It learns from the fertility history of about 200 countries and returns thousands of possible trajectories instead of a single value. The run uses the UN configuration and has converged; it is not yet a package scenario but the input for version 0.5.0.</p>
+<pre class="mermaid"><code>flowchart LR
+  A["WPP 2024&lt;br/&gt;annual TFR, ~200 countries&lt;br/&gt;1950-2023"] --&gt; C
+  B["INEC live births&lt;br/&gt;registered TFR 2013-2025&lt;br/&gt;2020-2021 excluded"] --&gt; E["Ecuador splice&lt;br/&gt;WPP up to 2019, registered&lt;br/&gt;change from 2022"]
+  E --&gt; C["bayesTFR&lt;br/&gt;phase II: 8 chains x 62,000&lt;br/&gt;phase III: 8 chains x 200,000"]
+  C --&gt; D{"Diagnostics&lt;br/&gt;stuck chains: z above 10&lt;br/&gt;Gelman-Rubin below 1.1"}
+  D --&gt; F["2,000 TFR trajectories&lt;br/&gt;2026-2050"]
+  F --&gt; G["Registered-births scale&lt;br/&gt;x 0.9695"]
+  G --&gt; H["Births by cohort&lt;br/&gt;2023-2025 age schedule,&lt;br/&gt;INEC women"]
+  H --&gt; I["National population&lt;br/&gt;INEC mortality&lt;br/&gt;and migration"]
+  F -.-&gt; V["Out-of-sample validation&lt;br/&gt;cut-offs 2019 and 2022"]</code></pre>
+<p><strong>Model.</strong> Annual version of bayesTFR (Alkema et al. 2011; Liu and Raftery 2020). In phase II (fertility decline) the annual change follows a country-specific double-logistic curve, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>c</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>c</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>c</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>𝛉</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>ε</mi><mrow><mi>c</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{c,t+1} = f_{c,t} -
+g(f_{c,t}\mid\boldsymbol\theta_c) + \varepsilon_{c,t}</annotation></semantics></math>, whose parameters are drawn from world-level distributions; the error variance depends on the TFR level and errors are autocorrelated. In phase III (post-transition) the TFR follows a hierarchical AR(1) around a long-term level, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>c</mi><mo>,</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>=</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>c</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>μ</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>ε</mi><mrow><mi>c</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{c,t+1}-\mu_c =
+\rho_c(f_{c,t}-\mu_c)+\varepsilon_{c,t}</annotation></semantics></math>, estimated from countries that have completed the decline. Ecuador enters with WPP 2024 up to 2019 and, from 2022, the relative change of the registered TFR applied to the WPP level (<code>use.wpp.data = FALSE</code>, because WPP 2024 still puts 2023 at 1.82 versus 1.63 registered). Trajectories are multiplied by 0.9695 (registered / WPP ratio) and each one goes through the same births-and-cohorts computation as the deterministic scenarios.</p>
+<p><strong>Convergence.</strong> 8 chains of 62,000 iterations in phase II (about 10 hours on 8 cores) and 200,000 in phase III. Chain 7 got stuck (66.8 standard deviations away on <code>a_sd</code>) and was dropped by an automatic rule; with the other seven, <strong>none of the 112 identified parameters exceeds 1.1</strong> on the Gelman-Rubin diagnostic (largest: <code>delta_2</code>, 1.013).</p>
+<p><img src="reference/figures/README-bayestfr-convergencia.png" width="100%" alt="Gelman-Rubin diagnostic of the 112 identified parameters, all below 1.1"></p>
+<p><strong>Results</strong> (registered-births scale):</p>
 <table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>TFR (children per woman)</th>
 <th>2030</th>
 <th>2035</th>
@@ -248,13 +264,18 @@
 </tr></thead><tbody><tr><td>bayesTFR median</td>
 <td><strong>1.35</strong></td>
 <td><strong>1.33</strong></td>
-<td><strong>1.32</strong></td>
-<td><strong>1.30</strong></td>
+<td><strong>1.31</strong></td>
+<td><strong>1.29</strong></td>
 </tr><tr><td>bayesTFR 80% interval</td>
-<td>1.14–1.52</td>
-<td>1.04–1.56</td>
-<td>1.00–1.59</td>
-<td>0.93–1.63</td>
+<td>1.14–1.53</td>
+<td>1.03–1.57</td>
+<td>0.99–1.59</td>
+<td>0.93–1.62</td>
+</tr><tr><td>bayesTFR 95% interval</td>
+<td>1.01–1.62</td>
+<td>0.86–1.71</td>
+<td>0.80–1.75</td>
+<td>0.71–1.83</td>
 </tr><tr><td>INEC official projection</td>
 <td>1.60</td>
 <td>1.59</td>
@@ -271,28 +292,70 @@
 <td>1.23</td>
 <td>1.21</td>
 </tr><tr><td>Percentile of INEC’s assumption</td>
-<td>98</td>
-<td>93</td>
+<td>97</td>
+<td>92</td>
 <td>91</td>
-<td>89</td>
+<td>90</td>
 </tr><tr><td>Percentile of the central scenario</td>
-<td>39</td>
-<td>36</td>
+<td>40</td>
+<td>35</td>
 <td>35</td>
 <td>37</td>
 </tr><tr><td>Percentile of the constant / low scenarios</td>
-<td>68 / 21</td>
+<td>67 / 19</td>
+<td>66 / 15</td>
 <td>67 / 15</td>
-<td>68 / 14</td>
-<td>66 / 16</td>
-</tr></tbody></table><p><img src="reference/figures/README-escenarios-bayestfr.png" width="100%" alt="Ecuador's TFR projected by bayesTFR with 80% and 95% intervals, compared with the registered TFR, the INEC projection, WPP 2024 and the pobecu scenarios"></p>
-<p>The model expects the decline to slow down rather than reverse, and INEC’s assumption lies at the top of the distribution (2% probability of being exceeded in 2030, 11% in 2050). With the bayesTFR median, Ecuador would have about 463,000 fewer inhabitants than in the official projection in 2035 (−2.4%) and 1.2 million fewer in 2050 (−5.7%). This is an exploratory run: the UN uses chains of 62,000 iterations, and 2 of 112 parameters have not fully converged, although Ecuador’s results change by 0.02 children per woman or less across chain choices (<a href="https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md#proyecci%C3%B3n-probabil%C3%ADstica-de-la-fecundidad-con-bayestfr-paso-2-exploratorio" class="external-link">details</a>).</p>
-<p><strong>Roadmap</strong> (<a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">issue #21</a>): standard convergence, out-of-sample validation with data up to 2019 and 2022, provinces with their own registered TFR, a <code>"fecundidad_bayesiana"</code> scenario with 80% bounds, allocation of under-5s to parishes using births registered by the mother’s parish of residence, and annual updates. Changes go to GitHub first; the next CRAN release will not be submitted before June 2027.</p>
+<td>68 / 16</td>
+</tr></tbody></table><p><img src="reference/figures/README-bayestfr-abanico.png" width="100%" alt="Ecuador's registered TFR and bayesTFR projection with 50, 80 and 95% intervals, compared with the INEC projection and the pobecu scenarios, 2013-2050"></p>
+<p>The model expects the decline to slow down rather than reverse, and INEC’s assumption lies at the top of the distribution (3% probability of being exceeded in 2030, 11% in 2050). With the bayesTFR median, Ecuador would have about 465,000 fewer inhabitants than in the official projection in 2035 (−2.4%) and 1.2 million fewer in 2050 (−5.6%).</p>
+<p><strong>Out-of-sample validation.</strong> The model was re-estimated with all countries truncated at 2019 and at 2022, and its projections were compared with the TFR INEC registered afterwards (mean absolute error, children per woman):</p>
+<table style="width:100%;" class="table"><colgroup><col width="14%"><col width="14%"><col width="14%"><col width="14%"><col width="14%"><col width="14%"><col width="14%"></colgroup><thead><tr><th>Cut-off (years evaluated)</th>
+<th>bayesTFR</th>
+<th>Constant</th>
+<th>Central rule</th>
+<th>INEC</th>
+<th>Inside 80% interval</th>
+<th>Inside 95% interval</th>
+</tr></thead><tbody><tr><td>2019 (2022–2025)</td>
+<td>0.32</td>
+<td>0.42</td>
+<td><strong>0.06</strong></td>
+<td>0.13</td>
+<td>0 of 4</td>
+<td>2 of 4</td>
+</tr><tr><td>2022 (2023–2025)</td>
+<td>0.15</td>
+<td>0.21</td>
+<td><strong>0.09</strong></td>
+<td>0.17</td>
+<td>1 of 3</td>
+<td>3 of 3</td>
+</tr></tbody></table><p><img src="reference/figures/README-bayestfr-validacion.png" width="100%" alt="Out-of-sample validation: bayesTFR, INEC, central and constant projections from 2019 and 2022 compared with the registered TFR"></p>
+<p>bayesTFR <strong>underestimated the decline</strong>: from 2019 it expected 1.86 children per woman in 2025, against 1.41 registered, and the 2024–2025 values fell in the 1st–4th percentile of its trajectories. Ecuador’s decline since 2019 (about 0.09 per year) is faster than almost any the model learned from. The bayesTFR median is therefore a <strong>high</strong> reference for Ecuador, and <code>"fecundidad_central"</code> remains the recommended planning scenario. Caveats: the central rule’s floor and half-life were chosen knowing 2025, INEC’s Revision 2024 is not fully out of sample for the 2019 cut-off, and the validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of 106 parameters above 1.1), so their intervals are approximate (<a href="https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md" class="external-link">details</a>).</p>
+<p><strong>Roadmap</strong> (<a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">issue #21</a>): <del>standard convergence</del> and <del>out-of-sample validation</del> (done); next, provinces with their own registered TFR, a <code>"fecundidad_bayesiana"</code> scenario with intervals calibrated on the validation, allocation of under-5s to parishes using births registered by the mother’s parish of residence, and annual updates. Changes go to GitHub first; the next CRAN release will not be submitted before June 2027.</p>
 <blockquote>
-<p>The full method, the registered-versus-projected births table, the mortality check (cohorts aged 65+), the limitations and the validation scripts are in the <a href="README.html#14-escenarios-ajustados-por-la-fecundidad-registrada">Spanish README</a> and in <code>validacion/estadisticas-vitales/</code>.</p>
+<p>The full method (including the model equations), the registered-versus-projected births table, the mortality check (cohorts aged 65+), the limitations and the validation scripts are in the <a href="README.html#14-escenarios-ajustados-por-la-fecundidad-registrada">Spanish README</a> and in <code>validacion/estadisticas-vitales/</code>.</p>
 </blockquote>
 </div>
 </div>
+<div class="section level2">
+<h2 id="ready-to-use-scripts">Ready-to-use scripts<a class="anchor" aria-label="anchor" href="#ready-to-use-scripts"></a></h2>
+<p>The package installs four commented scripts for common public health tasks (comments in Spanish). Each runs as is with example data; change the variables at the top and replace the fictitious data with your own.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, package <span class="op">=</span> <span class="st">"pobecu"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Copy one to the working directory before editing it</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.copy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, <span class="st">"02_tasas_parroquiales.R"</span>, package <span class="op">=</span> <span class="st">"pobecu"</span><span class="op">)</span>, <span class="st">"."</span><span class="op">)</span></span></code></pre></div>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Script</th>
+<th>Purpose</th>
+</tr></thead><tbody><tr><td><code>01_coberturas_vacunacion.R</code></td>
+<td>Vaccination coverage among children under one, by province, with the official and the central-scenario denominators; flags coverage above 100% and draws a dumbbell chart</td>
+</tr><tr><td><code>02_tasas_parroquiales.R</code></td>
+<td>Parish rates with exact Poisson confidence intervals and a correct canton rate (sum of cases and population, not an average of rates); accepts urban and CONALI parish codes</td>
+</tr><tr><td><code>03_escenarios_territorio.R</code></td>
+<td>The four scenarios for a province or canton, total population and under-5s, as a table, chart and PNG</td>
+</tr><tr><td><code>04_exportar_poblacion.R</code></td>
+<td>Exports the four territorial levels by sex and age group to Excel-friendly UTF-8 CSV and, with <code>writexl</code>, to .xlsx (Power BI, Looker Studio, QGIS), with a parish–canton consistency check</td>
+</tr></tbody></table></div>
 <div class="section level2">
 <h2 id="glossary">Glossary<a class="anchor" aria-label="anchor" href="#glossary"></a></h2>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Spanish</th>
