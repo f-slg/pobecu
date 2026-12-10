@@ -1908,8 +1908,11 @@ paquete:
     deberán calibrarse antes de convertirlo en escenario.
 3.  **Sensibilidad** al empalme, al tratamiento de 2020–2021 y a la
     corrección de la cifra provisional de 2025.
-4.  **Provincias** con su propia TGF registrada (`tfr.predict.subnat()`
-    de bayesTFR), en lugar del diferencial fijo de 2024–2025.
+4.  ~~**Provincias**~~ (hecho): TGF registrada por provincia y
+    proyección con `tfr.predict.subnat()` de bayesTFR. El escenario
+    central cae dentro del intervalo del 80 % en las 24 provincias
+    (menores de 5 años, 2030 y 2035), así que el diferencial fijo de
+    2024–2025 se mantiene; bayesTFR aporta los intervalos.
 5.  **Escenario `"fecundidad_bayesiana"`** (mediana, con límites del 80
     %), coherente entre niveles y sin dependencias nuevas; `"oficial"`
     seguirá como valor por defecto.
