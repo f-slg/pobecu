@@ -44,6 +44,8 @@ navbar:
         href: articles/metodologia.html
       - text: Mapas con geoecu
         href: articles/pobecu-geoecu.html
+      - text: Escenarios de fecundidad registrada
+        href: articles/fecundidad-registrada.html
     news:
       text: Novedades
       href: news/index.html
