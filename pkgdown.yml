@@ -2,9 +2,10 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  articles/fecundidad-registrada: fecundidad-registrada.html
   metodologia: metodologia.html
   pobecu-geoecu: pobecu-geoecu.html
-last_built: 2026-12-11T20:48Z
+last_built: 2026-12-11T21:00Z
 urls:
   reference: https://f-slg.github.io/pobecu/reference
   article: https://f-slg.github.io/pobecu/articles
