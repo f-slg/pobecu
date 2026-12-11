@@ -18,3 +18,4 @@
 ^\.proc$
 ^\.clustersize$
 ^man/figures/README-script-.*\.png$
+^vignettes/articles$

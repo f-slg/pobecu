@@ -433,7 +433,7 @@ trayectorias se llevan a la escala de registro con el factor nacional
 (2025, provisional); la inscripción tardía se reparte en proporción a los
 nacimientos de cada provincia (en 2013-2014 fue del 6 %); el AR(1) usa los
 parámetros por defecto de bayesTFR, estimados con otros países; y la
-validación nacional (paso 3) indica que el modelo subestima la caída, lo que
+validación nacional (paso 2) indica que el modelo subestima la caída, lo que
 se trasladaría a las provincias, sobre todo a las de la Amazonía, donde la
 TGF cayó entre medio y un hijo por mujer desde 2019.
 
