@@ -375,7 +375,11 @@ validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of
 ([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md)).
 
 **Roadmap** ([issue #21](https://github.com/f-slg/pobecu/issues/21)):
-~~standard convergence~~, ~~out-of-sample validation~~ and ~~provinces~~
+~~standard convergence~~, ~~out-of-sample validation~~, ~~sensitivity~~
+(done: alternative choices for the splice, 2020–2021, the provisional 2025
+figure and late registration move the 2030 and 2050 median by 0.03 children
+per woman or less; a second full 62,000-iteration run reproduced the first
+within 0.015) and ~~provinces~~
 (done: the central scenario falls inside bayesTFR's 80% interval for under-5s
 in all 24 provinces in 2030 and 2035) and ~~the `"fecundidad_bayesiana"`
 scenarios~~ (done, development version), with ~~calibrated intervals~~ (done:

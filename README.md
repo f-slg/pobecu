@@ -1987,8 +1987,12 @@ paquete:
     diagnóstico de Gelman-Rubin.
 2.  ~~**Validación fuera de muestra**~~ (hecho): con datos hasta 2019 y
     hasta 2022, bayesTFR subestimó la caída de 2022–2025.
-3.  **Sensibilidad** al empalme, al tratamiento de 2020–2021 y a la
-    corrección de la cifra provisional de 2025.
+3.  ~~**Sensibilidad**~~ (hecho): al empalme, al tratamiento de
+    2020–2021, a la cifra provisional de 2025 y a la inscripción tardía.
+    La mediana de 2030 y 2050 se mueve 0,03 hijos por mujer o menos;
+    quitar 2025 es lo que más pesa. Una segunda corrida completa de
+    62 000 iteraciones reprodujo la primera (diferencias de 0,015 o
+    menos).
 4.  ~~**Provincias**~~ (hecho): TGF registrada por provincia y
     proyección con `tfr.predict.subnat()` de bayesTFR. El escenario
     central cae dentro del intervalo del 80 % en las 24 provincias

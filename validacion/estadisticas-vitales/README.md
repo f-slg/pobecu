@@ -197,6 +197,24 @@ mujer o menos y los límites del 80 %, 0,03 o menos.
 
 ![TGF de Ecuador: registrada, proyección del INEC, WPP 2024, variantes de pobecu y bayesTFR con intervalos de 80 % y 95 %](resultados/bayestfr_tgf.png)
 
+**Reproducción (10-11 de diciembre de 2026).** La corrida se repitió completa
+con la misma configuración y la misma semilla; se interrumpió por un reinicio
+del equipo en la iteración 21 000 y se continuó con `continue.tfr.mcmc()`. La
+regla volvió a excluir la cadena 7 y a usar las otras siete. Frente a la
+primera corrida, la mediana de la TGF de Ecuador cambia 0,013 hijos por mujer
+o menos entre 2030 y 2050, el percentil 10 entre −0,011 y −0,015 y el
+percentil 90, 0,015 o menos: es variación de Monte Carlo, así que los
+resultados publicados se mantienen.
+
+| Año | Mediana (1.ª → 2.ª) | Percentil 10 | Percentil 90 |
+|---|---|---|---|
+| 2030 | 1,388 → 1,390 | 1,170 → 1,159 | 1,575 → 1,573 |
+| 2035 | 1,368 → 1,354 | 1,062 → 1,050 | 1,619 → 1,616 |
+| 2040 | 1,352 → 1,341 | 1,021 → 1,007 | 1,641 → 1,638 |
+| 2050 | 1,336 → 1,333 | 0,956 → 0,942 | 1,676 → 1,691 |
+
+(Escala de WPP 2024, antes del empalme con la TGF registrada.)
+
 **Nacimientos y población nacional** (mediana e intervalo del 80 %):
 
 | | 2030 | 2035 | 2050 |
@@ -226,7 +244,7 @@ mujer o menos y los límites del 80 %, 0,03 o menos.
 La corrida exploratoria de 10 000 iteraciones (8 de diciembre) se conserva en
 `resultados/exploratoria-10000/`.
 
-## Validación fuera de muestra (paso 3)
+## Validación fuera de muestra (paso 2)
 
 `07_bayestfr_validacion.R` vuelve a estimar bayesTFR con **todos los países
 truncados en 2019 y en 2022** (`BAYESTFR_CORTES`; por defecto 10 000
