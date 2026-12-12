@@ -45,6 +45,7 @@
 <li><a class="dropdown-item" href="../articles/metodologia.html">Metodología</a></li>
     <li><a class="dropdown-item" href="../articles/pobecu-geoecu.html">Mapas con geoecu</a></li>
     <li><a class="dropdown-item" href="../articles/fecundidad-registrada.html">Escenarios de fecundidad registrada</a></li>
+    <li><a class="dropdown-item" href="../articles/registered-fertility.html">Registered fertility scenarios (English)</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Novedades</a></li>
@@ -76,6 +77,7 @@
 
     
     
+<p><strong>Español</strong> · <a href="registered-fertility.html">English</a></p>
 <p>Este artículo reúne el método y la validación de los escenarios de
 fecundidad de pobecu (argumento <code>escenario</code> de
 <code><a href="../reference/poblacion.html">poblacion()</a></code>, <code><a href="../reference/pob_unir.html">pob_unir()</a></code>,
@@ -546,14 +548,14 @@ rural. Por eso las parroquias conservan el factor de su cantón.</p>
 <h2 id="mortalidad">8. Mortalidad<a class="anchor" aria-label="anchor" href="#mortalidad"></a>
 </h2>
 <p>Siguiendo a las cohortes de 65 y más años, donde la migración es
-pequeña, la proyección supone en 2022–2024 un 8,07 % más de defunciones
-que las registradas. El escenario <code>mortalidad = "registrada"</code>
-reduce las tasas de 65 y más años en ese desvío, que se reduce a la
-mitad cada 5 años (4,0 % en 2027, 1,3 % en 2035). Su efecto sobre la
-población total es menor de 0,1 %, y no se corrige la mortalidad de 15 a
-39 años, que subió un 73 % respecto a 2015–2019, porque a esas edades la
-migración impide medir qué supone la proyección. Se combina con
-cualquier escenario de fecundidad:</p>
+pequeña, las defunciones registradas en 2022–2024 son un 8,07 % menos
+que las que supone la proyección. El escenario
+<code>mortalidad = "registrada"</code> reduce las tasas de 65 y más años
+en ese desvío, que se reduce a la mitad cada 5 años (4,0 % en 2027, 1,3
+% en 2035). Su efecto sobre la población total es menor de 0,1 %, y no
+se corrige la mortalidad de 15 a 39 años, que subió un 73 % respecto a
+2015–2019, porque a esas edades la migración impide medir qué supone la
+proyección. Se combina con cualquier escenario de fecundidad:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pob_mortalidad.html">pob_mortalidad</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   edad_min desvio_inicial semivida desvio_2035 desvio_2050     periodos_medidos</span></span>

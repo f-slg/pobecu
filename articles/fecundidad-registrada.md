@@ -1,5 +1,8 @@
 # Escenarios ajustados por la fecundidad registrada: método y validación
 
+**Español** ·
+[English](https://f-slg.github.io/pobecu/articles/registered-fertility.md)
+
 Este artículo reúne el método y la validación de los escenarios de
 fecundidad de pobecu (argumento `escenario` de
 [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
@@ -298,14 +301,14 @@ conservan el factor de su cantón.
 ## 8. Mortalidad
 
 Siguiendo a las cohortes de 65 y más años, donde la migración es
-pequeña, la proyección supone en 2022–2024 un 8,07 % más de defunciones
-que las registradas. El escenario `mortalidad = "registrada"` reduce las
-tasas de 65 y más años en ese desvío, que se reduce a la mitad cada 5
-años (4,0 % en 2027, 1,3 % en 2035). Su efecto sobre la población total
-es menor de 0,1 %, y no se corrige la mortalidad de 15 a 39 años, que
-subió un 73 % respecto a 2015–2019, porque a esas edades la migración
-impide medir qué supone la proyección. Se combina con cualquier
-escenario de fecundidad:
+pequeña, las defunciones registradas en 2022–2024 son un 8,07 % menos
+que las que supone la proyección. El escenario
+`mortalidad = "registrada"` reduce las tasas de 65 y más años en ese
+desvío, que se reduce a la mitad cada 5 años (4,0 % en 2027, 1,3 % en
+2035). Su efecto sobre la población total es menor de 0,1 %, y no se
+corrige la mortalidad de 15 a 39 años, que subió un 73 % respecto a
+2015–2019, porque a esas edades la migración impide medir qué supone la
+proyección. Se combina con cualquier escenario de fecundidad:
 
 ``` r
 

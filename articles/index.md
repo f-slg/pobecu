@@ -15,3 +15,11 @@
 
 - [Mapas de población con
   geoecu](https://f-slg.github.io/pobecu/articles/pobecu-geoecu.md):
+
+- [Scenarios adjusted to registered fertility: method and
+  validation](https://f-slg.github.io/pobecu/articles/registered-fertility.md):
+
+  How pobecu builds its fertility scenarios from the births registered
+  by INEC, the comparison with bayesTFR, the out-of-sample validation,
+  the calibration of the intervals, the sensitivity analysis and the
+  limitations.
