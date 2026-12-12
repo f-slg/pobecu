@@ -1,11 +1,26 @@
 # pobecu (development version)
 
+* README en español y en inglés: nueva sección de ejercicios resueltos que
+  rehacen paso a paso las cifras de los escenarios (nacimientos implícitos, TGF,
+  variantes, factor de una cohorte, coherencia territorial, calibración,
+  validación, mortalidad y una cobertura), con un resumen de qué se hizo, cómo y
+  con qué resultado, y la sensibilidad. El README en inglés incluye ahora el
+  método completo de los escenarios (`data-raw/14_ejercicios_en.R` ejecuta sus
+  ejercicios).
+
+* Documentación: se corrige la descripción del desvío de mortalidad de 65 y más
+  años (las defunciones registradas son un 8 % menos que las supuestas; antes
+  decía que las supuestas eran un 8 % más) y el límite inferior sin calibrar de
+  bayesTFR en 2030 (1,13, no 1,14). Los cálculos y los datos no cambian.
+
 * Nuevo artículo del sitio web, «Escenarios ajustados por la fecundidad
   registrada: método y validación»: el problema, los escenarios
   deterministas, el contraste con bayesTFR (convergencia y reproducción), la
   validación fuera de muestra, la calibración, la sensibilidad, las
   provincias y parroquias, la mortalidad, qué escenario usar, limitaciones y
-  referencias. Solo está en el sitio; no se instala con el paquete.
+  referencias. En español y en inglés («Scenarios adjusted to registered
+  fertility: method and validation»). Solo está en el sitio; no se instala con
+  el paquete.
 
 * README: nueva sección «Ejemplos de los scripts» con la figura o la salida
   de cada script de `inst/scripts` y su código en un bloque desplegable
@@ -18,9 +33,9 @@
 
 * Nuevo argumento `mortalidad` en `poblacion()`, `pob_unir()`, `pob_tasa()` y
   `pob_mapa()`: `"oficial"` (por defecto) o `"registrada"`, que corrige la
-  mortalidad de 65 y más años con las defunciones registradas. La proyección
-  supone en 2022-2024 un 8 % más de defunciones de esas edades que las
-  registradas; el desvío se reduce a la mitad cada 5 años. La población de 80
+  mortalidad de 65 y más años con las defunciones registradas. En
+  2022-2024 las registradas son un 8 % menos que las que supone la
+  proyección; el desvío se reduce a la mitad cada 5 años. La población de 80
   y más años aumenta un 2,4 % en 2030 y un 2,2 % en 2035; la total, menos de
   un 0,1 %. Se combina con cualquier escenario de fecundidad. Nueva función
   `pob_mortalidad()` con el supuesto.

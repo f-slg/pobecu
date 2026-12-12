@@ -21,9 +21,8 @@ Desde los 65 años la migración es pequeña, así que las defunciones que
 supone la proyección oficial del INEC (Revisión 2024) se pueden obtener
 siguiendo a cada cohorte de un año al siguiente. Comparadas con las
 defunciones registradas (Estadísticas de Defunciones Generales del INEC,
-con el subregistro calibrado en 2015-2019), la proyección supone en
-2022-2024 alrededor de un 8 \% más de defunciones de 65 y más años que las
-registradas.
+con el subregistro calibrado en 2015-2019), son mayores: en 2022-2024 las
+registradas de 65 y más años son alrededor de un 8 \% menos.
 
 Con \code{mortalidad = "registrada"}, las tasas de mortalidad de 65 y más años
 de la proyección se reducen en ese desvío. Como solo hay dos años sin

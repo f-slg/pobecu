@@ -975,7 +975,7 @@ sensibilidad.
 softmax:
 
 $$p_{j,t}=\frac{\exp(z_{j,t})}{\sum_k\exp(z_{k,t})},\qquad
-N_{j,t}=N_{\mathrm{padre},t}\,p_{j,t}.$$
+N_{j,t}=N_{\mathrm{padre},t} p_{j,t}.$$
 
 La implementación resta el máximo antes de exponenciar para evitar
 desbordamientos. La distribución se repite de país a provincias,
@@ -1218,6 +1218,12 @@ defecto: sirven para planificar con denominadores más cercanos a los
 nacimientos observados y para medir la sensibilidad de un indicador al
 supuesto de fecundidad.
 
+El método y la validación están resumidos en un artículo del sitio web,
+en
+[español](https://f-slg.github.io/pobecu/articles/fecundidad-registrada.html)
+y en
+[inglés](https://f-slg.github.io/pobecu/articles/registered-fertility.html).
+
 **En resumen:**
 
 - Los escenarios corrigen solo a las personas nacidas desde 2023. Los
@@ -1237,6 +1243,23 @@ supuesto de fecundidad.
 - Para cifras comparables con las publicaciones oficiales, usa
   `"oficial"`; para planificar servicios para la niñez, compáralo con
   `"fecundidad_central"`.
+
+**Qué se hizo, cómo y con qué resultado:**
+
+| Qué se hizo | Cómo | Resultado |
+|----|----|----|
+| Medir la brecha de nacimientos | Nacimientos registrados frente a los que implica la población de 0 años de la proyección, calibrada en 2015–2019 | −12,2 % en 2024 y −14,4 % en 2025 |
+| Calcular la TGF registrada | Suma de las tasas por edad simple de la madre, 12 a 49 años | 1,97 (2019), 1,71 (2022), 1,41 (2025) |
+| Construir las variantes | TGF constante, o convergente a 1,20 o 1,00 con semivida de 5 años; ajuste de las cohortes nacidas desde 2023 | −2,7 % de población en 2035 (central) |
+| Contrastar con el modelo de la ONU | bayesTFR, 8 cadenas de 62 000 iteraciones y 2000 trayectorias | Mediana de 1,33 en 2035; el supuesto oficial, en el percentil 92 |
+| Validar fuera de muestra | Reestimar con datos hasta 2019 y hasta 2022 | Error medio de bayesTFR: 0,32 y 0,15 hijos por mujer; subestimó la caída |
+| Calibrar el intervalo | Cobertura en 112 países con TGF de 1,4 a 2,3 | Límite inferior ampliado con el factor 1,24 |
+| Medir la sensibilidad | Cuatro variantes de los datos de Ecuador | La mediana cambia 0,032 o menos |
+| Revisar la mortalidad | Seguimiento de las cohortes de 65 y más años | Las defunciones registradas son un 8,07 % menos que las supuestas |
+
+Los [ejercicios
+resueltos](#ejercicios-resueltos-rehacer-el-cálculo-paso-a-paso) rehacen
+estas cifras con código.
 
 <figure>
 <img src="man/figures/README-escenarios-nacimientos.png"
@@ -1306,10 +1329,10 @@ registrados**, que es la misma con la que se comparan los escenarios con
 la proyección oficial; no son exactamente la TGF publicada por el INEC.
 
 Las variantes central y baja se acercan a su piso de forma exponencial:
-$\mathrm{TGF}_t = \mathrm{TGF}_\infty + (1{,}41 - \mathrm{TGF}_\infty)\,2^{-(t-2025)/5}$,
-con $\mathrm{TGF}_\infty$ igual a 1,20 o 1,00. Cada 5 años recorren la
-mitad de la distancia que les falta: la central pasa por 1,31 en 2030,
-1,25 en 2035 y 1,21 en 2050.
+$F_t = F_\infty + (1{,}41 - F_\infty) 2^{-(t-2025)/5}$, donde $F_t$ es
+la TGF del año $t$ y $F_\infty$ su piso, 1,20 o 1,00. Cada 5 años
+recorren la mitad de la distancia que les falta: la central pasa por
+1,31 en 2030, 1,25 en 2035 y 1,21 en 2050.
 
 <figure>
 <img src="man/figures/README-escenarios-tgf.png"
@@ -1598,12 +1621,12 @@ head(parr[order(-parr$poblacion), ], 5)
 La mortalidad es la de la proyección oficial, salvo que se pida
 `mortalidad = "registrada"`. Desde los 65 años la migración es pequeña,
 así que las defunciones que supone la proyección se obtienen siguiendo a
-cada cohorte de un año al siguiente. Frente a las defunciones
-registradas (con el subregistro calibrado en 2015–2019), la proyección
-supone en 2022–2024 un 8.1 % más de defunciones de 65 y más años. El
-escenario reduce las tasas de mortalidad de esas edades en ese desvío,
-que se reduce a la mitad cada 5 años porque solo hay dos años sin
-COVID-19 para medirlo. Se combina con cualquier escenario de fecundidad:
+cada cohorte de un año al siguiente. En 2022–2024, las defunciones
+registradas de 65 y más años (con el subregistro calibrado en 2015–2019)
+son un 8,1 % menos que las que supone la proyección. El escenario reduce
+las tasas de mortalidad de esas edades en ese desvío, que se reduce a la
+mitad cada 5 años porque solo hay dos años sin COVID-19 para medirlo. Se
+combina con cualquier escenario de fecundidad:
 
 ``` r
 # Población de 80 y más años: oficial y con la mortalidad registrada
@@ -1658,12 +1681,12 @@ declaración sugerida al final de esta sección.
 2.  **Nacimientos implícitos en la proyección oficial.** El INEC no
     publica los nacimientos anuales de su proyección; se aproximan con
     la población de 0 años,
-    $B_t \approx \tfrac{1}{2}\,[P_0(t) + P_0(t+1)] / k$, donde $k$ se
+    $B_t \approx \tfrac{1}{2} [P_0(t) + P_0(t+1)] / k$, donde $k$ se
     calibra con 2015–2019 y recoge sobrevivencia y corrección de
     subregistro.
 3.  **Nacimientos del escenario.** En 2023–2025 son los registrados.
-    Desde 2026, $B_t = \mathrm{TGF}_t \sum_a s_a\,W_{a,t}$, con el
-    calendario $s_a$ de 2023–2025 y las mujeres $W_{a,t}$ de la
+    Desde 2026, $B_t = F_t \sum_a s_a W_{a,t}$, donde $F_t$ es la TGF,
+    con el calendario $s_a$ de 2023–2025 y las mujeres $W_{a,t}$ de la
     proyección; las nacidas desde 2023 ya están reducidas por el propio
     escenario (eco de cohortes).
 4.  **Ajuste de cohortes.** Cada cohorte nacida desde 2023 se multiplica
@@ -1676,12 +1699,12 @@ declaración sugerida al final de esta sección.
     cantón.
 
 **Mortalidad.** Se verificó siguiendo las cohortes de 65 y más años,
-donde la migración es pequeña: en 2022–2024 la proyección supone
-alrededor de un 8 % más defunciones que las registradas (unas 4 500 al
-año), y la mortalidad registrada de 15 a 39 años subió un 73 % respecto
-a 2015–2019. Ambos efectos van en sentido contrario y mueven la
-población menos de 0,1 % al año, frente a −2,7 % de la fecundidad hacia
-2035, por lo que la mortalidad del INEC se mantiene sin cambios.
+donde la migración es pequeña: en 2022–2024 las defunciones registradas
+son un 8 % menos que las que supone la proyección (unas 4 500 al año), y
+la mortalidad registrada de 15 a 39 años subió un 73 % respecto a
+2015–2019. Ambos efectos van en sentido contrario y mueven la población
+menos de 0,1 % al año, frente a −2,7 % de la fecundidad hacia 2035, por
+lo que la mortalidad del INEC se mantiene sin cambios.
 
 **Limitaciones.** Los pisos de TGF (1,20 y 1,00) son supuestos de
 escenario; las cifras de 2025 son provisionales y pueden subir con las
@@ -1736,7 +1759,7 @@ modela las dos últimas:
 
   $$f_{c,t+1} = f_{c,t} - g(f_{c,t}\mid \boldsymbol\theta_c) + \varepsilon_{c,t},$$
 
-  $$g(f\mid\boldsymbol\theta_c) = \frac{-d_c}{1+\exp\!\left[-\frac{2\ln 9}{\Delta_{c1}}\left(f-\sum_{i=1}^{3}\Delta_{ci}+0{,}5\,\Delta_{c1}\right)\right]} + \frac{d_c}{1+\exp\!\left[-\frac{2\ln 9}{\Delta_{c3}}\left(f-\Delta_{c4}-0{,}5\,\Delta_{c3}\right)\right]}.$$
+  $$g(f\mid\boldsymbol\theta_c) = \frac{-d_c}{1+\exp\left[-\frac{2\ln 9}{\Delta_{c1}}\left(f-\sum_{i=1}^{3}\Delta_{ci}+0{,}5 \Delta_{c1}\right)\right]} + \frac{d_c}{1+\exp\left[-\frac{2\ln 9}{\Delta_{c3}}\left(f-\Delta_{c4}-0{,}5 \Delta_{c3}\right)\right]}.$$
 
   $d_c$ es el ritmo máximo de descenso; $\Delta_{c1},\dots,\Delta_{c4}$
   son los tramos de TGF en que el descenso se acelera, se mantiene y se
@@ -1752,7 +1775,7 @@ modela las dos últimas:
 - **Fase III, la postransición.** Cuando la TGF ya bajó y empezó a
   subir, oscila alrededor de un nivel de largo plazo:
 
-  $$f_{c,t+1} - \mu_c = \rho_c\,(f_{c,t}-\mu_c) + \varepsilon_{c,t},\qquad \mu_c\sim N(\bar\mu,\sigma_\mu^2),\quad \rho_c\sim N(\bar\rho,\sigma_\rho^2).$$
+  $$f_{c,t+1} - \mu_c = \rho_c (f_{c,t}-\mu_c) + \varepsilon_{c,t},\qquad \mu_c\sim N(\bar\mu,\sigma_\mu^2),\quad \rho_c\sim N(\bar\rho,\sigma_\rho^2).$$
 
   $\bar\mu$ y $\bar\rho$ se estiman con los países que ya completaron el
   descenso; Ecuador aún no está en esa fase, así que su trayectoria
@@ -1815,7 +1838,7 @@ del INEC y las variantes de pobecu, 2013-2050</figcaption>
 |  | 2030 | 2035 | 2040 | 2050 |
 |----|----|----|----|----|
 | bayesTFR: mediana | **1,35** | **1,33** | **1,31** | **1,29** |
-| bayesTFR: intervalo del 80 % | 1,14–1,53 | 1,03–1,57 | 0,99–1,59 | 0,93–1,62 |
+| bayesTFR: intervalo del 80 % | 1,13–1,53 | 1,03–1,57 | 0,99–1,59 | 0,93–1,62 |
 | bayesTFR: intervalo del 80 % calibrado | 1,08–1,53 | 0,96–1,57 | 0,91–1,59 | 0,84–1,62 |
 | bayesTFR: intervalo del 95 % | 1,01–1,62 | 0,86–1,71 | 0,80–1,75 | 0,71–1,83 |
 | Proyección oficial del INEC | 1,60 | 1,59 | 1,60 | 1,62 |
@@ -1932,7 +1955,7 @@ llega al 18 % a cuatro años) y solo el 2,5 % **encima** del percentil
 90. El límite inferior se aleja entonces de la mediana con el factor que
 da una cobertura del 90 % en ese grupo:
 
-$$    ext{p10}_{  ext{cal}} =     ext{mediana} - 1{,}24\,(    ext{mediana} -  ext{p10})$$
+$$\text{p10}_{\text{cal}} = \text{mediana} - 1{,}24 \times (\text{mediana} - \text{p10})$$
 
 (intervalo del 90 % del factor, remuestreando países: 0,98–1,50). El
 límite superior **no se estrecha**, aunque los datos lo sugieren (factor
@@ -1948,6 +1971,616 @@ es provisional, el nivel de largo plazo se estima con pocos países, la
 mortalidad y la migración son las del INEC y el análisis es solo
 nacional. Método completo, diagnósticos y tablas en la [validación de
 bayesTFR](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md).
+
+#### Sensibilidad a los datos y repetición de la corrida
+
+Cuatro decisiones sobre la serie de Ecuador son discutibles. Para medir
+su peso se hizo una corrida propia (10 000 iteraciones, 8 cadenas) en la
+que Ecuador es un país “extra”: se proyecta, pero no influye en los
+parámetros mundiales. Entre variantes solo cambian los datos de Ecuador.
+
+| Variante | Qué cambia | Mediana 2030 | Mediana 2050 | p10 calibrado 2030 |
+|----|----|---:|---:|---:|
+| `base` | Empalme en 2019, 2020–2021 interpolados, 2025 provisional | 1,344 | 1,305 | 1,092 |
+| `empalme_2017` | Empalme en 2017 | +0,013 | +0,010 | −0,005 |
+| `covid_registrado` | 2020–2021 con la TGF registrada | +0,002 | −0,007 | −0,022 |
+| `sin_2025` | Sin la cifra provisional de 2025 | **−0,030** | **−0,028** | **−0,072** |
+| `registro_tardio` | 2025 aumentado un 0,55 % por inscripción tardía | +0,014 | +0,014 | +0,001 |
+
+La primera fila son valores; las demás, diferencias con ella, en hijos
+por mujer. La mediana se mueve 0,032 o menos, frente a un intervalo del
+80 % de unos 0,4 a 0,7: los datos discutibles pesan mucho menos que la
+incertidumbre del futuro. La cifra de 2025 es la que más pesa, así que
+conviene repetir el cálculo cuando el INEC publique la definitiva.
+
+La corrida principal de 62 000 iteraciones se repitió completa con la
+misma semilla. Volvió a excluirse la cadena 7, y la mediana de la TGF
+cambió 0,013 o menos entre 2030 y 2050 y los percentiles 10 y 90, 0,015
+o menos: es variación de Monte Carlo.
+
+### Ejercicios resueltos: rehacer el cálculo paso a paso
+
+Estos nueve ejercicios rehacen las cifras principales de esta sección
+con código corto. Cada uno indica la pregunta, el cálculo, el resultado
+y su lectura, y termina con una variante para practicar, con la
+respuesta oculta. Las salidas son las que produce R al generar este
+documento.
+
+| Ejercicio | Qué se comprueba | Cifra publicada |
+|----|----|----|
+| 1 | Nacimientos que supone la proyección | −14,4 % en 2025 |
+| 2 | TGF a partir de las tasas por edad | 1,41 en 2025 |
+| 3 | Trayectorias de las variantes central y baja | 1,31 y 1,21 en 2030 |
+| 4 | Factor de una cohorte, de los nacimientos a la población | −14,8 % en los nacidos en 2025–2026 |
+| 5 | Coherencia entre niveles territoriales | Las provincias suman al país |
+| 6 | Factor de calibración del percentil 10 | 1,24 |
+| 7 | Error y cobertura fuera de muestra | 0,32 y 0,15 hijos por mujer |
+| 8 | Desvío de la mortalidad de 65 y más años | 8,07 % |
+| 9 | Uso en una cobertura de vacunación | — |
+
+Los datos intermedios están en el repositorio, no en el paquete. El
+código los lee de la copia local o, si no existe, de GitHub:
+
+``` r
+dir_res <- "validacion/estadisticas-vitales/resultados"
+if (!dir.exists(dir_res)) {
+  dir_res <- paste0("https://raw.githubusercontent.com/f-slg/pobecu/main/", dir_res)
+}
+leer <- function(archivo) read.csv(paste0(dir_res, "/", archivo))
+```
+
+#### Ejercicio 1. ¿Cuántos nacimientos supone la proyección oficial?
+
+**Pregunta.** El INEC publica la población proyectada, pero no los
+nacimientos de cada año. ¿Cuántos supone, y cuánto se apartan de los
+registrados?
+
+**Cómo se hace.** Los niños de 0 años a mitad de los años $t$ y $t+1$
+nacieron sobre todo en el año $t$. Su promedio, dividido para una
+constante $k$, estima los nacimientos:
+$B_t \approx \tfrac12[P_0(t)+P_0(t+1)]/k$. La constante se calibra en
+2015–2019, antes de la pandemia.
+
+``` r
+registrados <- c("2015" = 290264, "2016" = 281814, "2017" = 292059,
+                 "2018" = 294518, "2019" = 287092, "2022" = 251475,
+                 "2023" = 240077, "2024" = 216360, "2025" = 208985)
+
+# Población de 0 años de cada año y promedio de dos años seguidos
+simple <- poblacion("nacional", anio = 2015:2027, edad = "simple")
+p0 <- with(subset(simple, edad == 0), setNames(poblacion, anio))
+p0_medio <- (head(p0, -1) + tail(p0, -1)) / 2
+
+# k: cociente entre esa población y los nacimientos registrados, 2015-2019
+calib <- as.character(2015:2019)
+k <- sum(p0_medio[calib]) / sum(registrados[calib])
+round(k, 4)
+#> [1] 1.0574
+
+implicitos <- p0_medio / k
+anios <- names(registrados)
+data.frame(anio = anios, registrados = unname(registrados),
+           implicitos = round(unname(implicitos[anios])),
+           dif_pct = round(100 * unname(registrados / implicitos[anios] - 1), 1))
+#>   anio registrados implicitos dif_pct
+#> 1 2015      290264     301571    -3.7
+#> 2 2016      281814     295729    -4.7
+#> 3 2017      292059     289366     0.9
+#> 4 2018      294518     282945     4.1
+#> 5 2019      287092     276136     4.0
+#> 6 2022      251475     254737    -1.3
+#> 7 2023      240077     249947    -3.9
+#> 8 2024      216360     246525   -12.2
+#> 9 2025      208985     244124   -14.4
+```
+
+**Lectura.** En los años de calibración la diferencia cambia de signo y
+no pasa del 5 %: ese es el margen del método. En 2024 y 2025 es más del
+doble y siempre negativa. Que $k$ sea mayor que 1 indica que la
+proyección cuenta más niños que los registros, por la corrección del
+subregistro.
+
+**Para practicar.** Calibra $k$ solo con 2017–2019. ¿Cambia la
+conclusión de 2025?
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+k2 <- sum(p0_medio[c("2017", "2018", "2019")]) / sum(registrados[c("2017", "2018", "2019")])
+round(100 * (registrados[["2025"]] / (p0_medio[["2025"]] / k2) - 1), 1)
+#> [1] -16.9
+```
+
+La brecha es algo mayor. La conclusión no depende de los años de
+calibración.
+
+</details>
+
+#### Ejercicio 2. ¿Cómo se obtiene la TGF de 1,41?
+
+**Pregunta.** ¿Qué tasa global de fecundidad dan los nacimientos
+registrados, y en qué edades cayó más?
+
+**Cómo se hace.** Para cada edad simple $a$ de la madre, la tasa es
+$f_a = B_a / W_a$: nacimientos entre mujeres de esa edad. La TGF es la
+suma de las tasas de 12 a 49 años.
+
+``` r
+tasas <- leer("fecundidad_tef_observadas.csv")  # b: nacimientos; tef: tasa
+
+# Una tasa, a mano: madres de 25 años en 2025
+subset(tasas, anio == 2025 & edad == 25)
+#>     anio edad        b mujeres        tef
+#> 508 2025   25 11814.15  149426 0.07906354
+
+# La TGF es la suma de las tasas por edad
+tgf <- tapply(tasas$tef, tasas$anio, sum)
+round(tgf[c("2019", "2022", "2023", "2024", "2025")], 2)
+#> 2019 2022 2023 2024 2025
+#> 1.97 1.71 1.63 1.47 1.41
+
+# Aporte de cada grupo de edad a la caída de 2019 a 2025
+tasas$grupo <- cut(tasas$edad, c(11, 19, 24, 29, 34, 49),
+                   labels = c("12-19", "20-24", "25-29", "30-34", "35-49"))
+g <- tapply(tasas$tef, list(tasas$grupo, tasas$anio), sum)[, c("2019", "2025")]
+data.frame(grupo = rownames(g), hijos_2019 = round(g[, 1], 3),
+           hijos_2025 = round(g[, 2], 3),
+           cambio_pct = round(100 * (g[, 2] / g[, 1] - 1), 1),
+           aporte_pct = round(100 * (g[, 2] - g[, 1]) / sum(g[, 2] - g[, 1]), 1),
+           row.names = NULL)
+#>   grupo hijos_2019 hijos_2025 cambio_pct aporte_pct
+#> 1 12-19      0.344      0.197      -42.9       26.4
+#> 2 20-24      0.492      0.345      -29.7       26.1
+#> 3 25-29      0.465      0.360      -22.6       18.8
+#> 4 30-34      0.371      0.288      -22.4       14.9
+#> 5 35-49      0.301      0.223      -25.7       13.8
+```
+
+**Lectura.** La TGF bajó de 1,97 a 1,41 en seis años. Cayó en todas las
+edades, pero sobre todo antes de los 20 años (−43 %). Las mujeres
+menores de 25 años explican algo más de la mitad del descenso total.
+
+**Para practicar.** ¿Cuál sería la TGF de 2025 si las menores de 20 años
+hubieran mantenido las tasas de 2019?
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+round(sum(g[-1, "2025"]) + g["12-19", "2019"], 2)
+#> [1] 1.56
+```
+
+Seguiría por debajo del 1,65 que implica la proyección oficial para
+2025: la fecundidad adolescente no explica por sí sola la brecha.
+
+</details>
+
+#### Ejercicio 3. ¿De dónde salen las variantes central y baja?
+
+**Pregunta.** ¿Qué TGF supone cada variante en 2030, 2035 y 2050?
+
+**Cómo se hace.** Desde la TGF de 2025, la distancia al piso se reduce a
+la mitad cada 5 años:
+$F_t = F_\infty + (F_{2025}-F_\infty) 2^{-(t-2025)/5}$, donde $F_t$ es
+la TGF.
+
+``` r
+variante <- function(anio, piso, semivida = 5) {
+  piso + (tgf[["2025"]] - piso) * 2^(-(anio - 2025) / semivida)
+}
+t <- c(2030, 2035, 2050)
+rbind(central = round(variante(t, piso = 1.20), 2),
+      baja    = round(variante(t, piso = 1.00), 2))
+#>         [,1] [,2] [,3]
+#> central 1.31 1.25 1.21
+#> baja    1.21 1.10 1.01
+
+# Lo que declara el paquete
+subset(pob_escenarios(), escenario %in% c("fecundidad_central", "fecundidad_baja"),
+       select = c(escenario, tgf_2030, tgf_2035, tgf_2050))
+#>            escenario tgf_2030 tgf_2035 tgf_2050
+#> 3 fecundidad_central     1.31     1.25     1.21
+#> 4    fecundidad_baja     1.21     1.10     1.01
+```
+
+**Lectura.** La fórmula y el paquete coinciden. La mayor parte del
+descenso ocurre en los primeros diez años; después la TGF casi se
+estabiliza. El piso y la semivida son supuestos, no estimaciones.
+
+**Para practicar.** ¿Qué TGF daría la variante central en 2030 con una
+semivida de 10 años?
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+round(variante(2030, piso = 1.20, semivida = 10), 2)
+#> [1] 1.35
+```
+
+La diferencia con la semivida de 5 años es pequeña en 2030, porque la
+distancia inicial al piso es de solo 0,21 hijos por mujer.
+
+</details>
+
+#### Ejercicio 4. De la TGF a la población: el factor de una cohorte
+
+**Pregunta.** ¿Cómo se convierte la TGF de 2026 en la población de 0
+años del escenario central?
+
+**Cómo se hace.** En cuatro pasos:
+
+1.  Calendario $s_a$: reparto de la fecundidad por edad, promedio de
+    2023–2025.
+2.  Nacimientos: $B_{2026} = F_{2026} \sum_a s_a W_{a,2026}$.
+3.  Cociente con los nacimientos de la proyección:
+    $r_t = B_t / B_t^{\text{INEC}}$.
+4.  Los niños de 0 años al 30 de junio de 2026 nacieron entre julio de
+    2025 y junio de 2026, así que su factor es el promedio de $r_{2025}$
+    y $r_{2026}$.
+
+``` r
+# 1. Calendario por edad, promedio de 2023-2025
+cal <- subset(tasas, anio %in% 2023:2025)
+cal$s <- cal$tef / ave(cal$tef, cal$anio, FUN = sum)
+s <- tapply(cal$s, cal$edad, mean)
+
+# 2. Nacimientos de 2026 con las mujeres de la proyección
+mujeres <- subset(poblacion("nacional", anio = 2026, edad = "simple", sexo = TRUE),
+                  sexo == "mujer" & edad %in% 12:49)
+b_2026 <- variante(2026, piso = 1.20) * sum(s * mujeres$poblacion)
+
+# 3 y 4. Cocientes r y factor de la cohorte
+r_2025 <- registrados[["2025"]] / implicitos[["2025"]]
+r_2026 <- b_2026 / implicitos[["2026"]]
+factor_mano <- (r_2025 + r_2026) / 2
+
+# Comparación con el paquete
+ninos <- function(e) subset(poblacion("nacional", anio = 2026, edad = "simple",
+                                      escenario = e), edad == 0)$poblacion
+c(nacimientos_2026 = round(b_2026), r_2025 = round(r_2025, 4),
+  r_2026 = round(r_2026, 4))
+#> nacimientos_2026           r_2025           r_2026
+#>      205605.0000           0.8561           0.8478
+c(a_mano = round(factor_mano, 4),
+  paquete = round(ninos("fecundidad_central") / ninos("oficial"), 4))
+#>  a_mano paquete
+#>  0.8519  0.8519
+```
+
+**Lectura.** El factor calculado a mano coincide con el del paquete. La
+población de 0 años de 2026 se reduce un 14,8 %, y esa cohorte conserva
+el mismo factor al envejecer: en 2031 se aplicará a los niños de 5 años.
+
+**Para practicar.** Comprueba que el factor se conserva en 2031, a los 5
+años.
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+cinco <- function(e) subset(poblacion("nacional", anio = 2031, edad = "simple",
+                                      escenario = e), edad == 5)$poblacion
+round(cinco("fecundidad_central") / cinco("oficial"), 4)
+#> [1] 0.8519
+```
+
+</details>
+
+#### Ejercicio 5. ¿Suman los niveles territoriales?
+
+**Pregunta.** Cada provincia tiene su propio descenso de nacimientos.
+¿Siguen sumando al total del país, y qué recibe un cantón?
+
+**Cómo se hace.** Se comparan los menores de 5 años de 2030 sumados por
+provincia con el total nacional, y el factor de los cantones de Loja con
+el de su provincia.
+
+``` r
+men5 <- function(nivel, e, ...) {
+  subset(poblacion(nivel, anio = 2030, edad = c(0, 5), escenario = e, ...),
+         edad == "0-4")
+}
+c(pais = men5("nacional", "fecundidad_central")$poblacion,
+  suma_provincias = sum(men5("provincia", "fecundidad_central")$poblacion),
+  suma_cantones = sum(men5("canton", "fecundidad_central")$poblacion))
+#>            pais suma_provincias   suma_cantones
+#>         1064178         1064181         1064178
+
+# Factor de la provincia de Loja y rango del factor de sus cantones
+f_prov <- men5("provincia", "fecundidad_central", provincia = "11")$poblacion /
+  men5("provincia", "oficial", provincia = "11")$poblacion
+f_cant <- men5("canton", "fecundidad_central", provincia = "11")$poblacion /
+  men5("canton", "oficial", provincia = "11")$poblacion
+round(c(provincia = f_prov, canton_min = min(f_cant), canton_max = max(f_cant)), 3)
+#>  provincia canton_min canton_max
+#>      0.734      0.733      0.735
+```
+
+**Lectura.** Los tres niveles coinciden, salvo el redondeo a personas
+enteras. Los cantones reciben casi el mismo factor que su provincia; las
+pequeñas diferencias se deben al redondeo y a la distribución por edad
+simple. Por eso el escenario **no** informa sobre diferencias de
+fecundidad entre cantones de una misma provincia.
+
+**Para practicar.** ¿En qué tres provincias es mayor la reducción?
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+o <- men5("provincia", "oficial")
+ce <- men5("provincia", "fecundidad_central")
+o$dif_pct <- round(100 * (ce$poblacion[match(o$dpa_provin, ce$dpa_provin)] /
+                            o$poblacion - 1), 1)
+head(o[order(o$dif_pct), c("provincia", "dif_pct")], 3)
+#>    provincia dif_pct
+#> 1      Azuay   -33.8
+#> 5      Cañar   -32.2
+#> 21      Loja   -26.6
+```
+
+</details>
+
+#### Ejercicio 6. ¿Por qué se amplió el intervalo de bayesTFR?
+
+**Pregunta.** Un intervalo del 80 % debería dejar un 10 % de los casos
+por debajo. ¿Lo cumple bayesTFR en países parecidos a Ecuador?
+
+**Cómo se hace.** Con las corridas truncadas en 2019 y 2022 se toman los
+países con TGF entre 1,4 y 2,3. Para cada caso se calcula
+$s = (\text{mediana}-\text{observada})/(\text{mediana}-\text{p10})$; si
+$s>1$, el valor cayó bajo el percentil 10. El percentil 90 de $s$ es el
+factor que deja fuera justo el 10 %.
+
+``` r
+casos <- subset(leer("bayestfr_calibracion_casos.csv"),
+                tgf_corte >= 1.4 & tgf_corte <= 2.3)
+c(paises = length(unique(casos$country_code)), casos = nrow(casos),
+  bajo_p10_pct = round(100 * mean(casos$observada < casos$p10), 1))
+#>       paises        casos bajo_p10_pct
+#>        112.0        520.0         13.5
+
+factor_cal <- unname(quantile(casos$s, 0.9))
+round(factor_cal, 2)
+#> [1] 1.24
+
+# Percentil 10 de Ecuador antes y después de calibrar
+bt <- subset(leer("bayestfr_comparacion_tgf.csv"), anio %in% c(2030, 2035, 2050))
+data.frame(anio = bt$anio, mediana = round(bt$bayes_p50, 2),
+           p10 = round(bt$bayes_p10, 2),
+           p10_calibrado = round(bt$bayes_p50 -
+                                   factor_cal * (bt$bayes_p50 - bt$bayes_p10), 2))
+#>   anio mediana  p10 p10_calibrado
+#> 1 2030    1.35 1.13          1.08
+#> 2 2035    1.33 1.03          0.96
+#> 3 2050    1.29 0.93          0.84
+```
+
+**Lectura.** Cayó por debajo el 13,5 % y no el 10 %: el modelo se quedó
+corto hacia abajo. Al alejar el percentil 10 de la mediana en un 24 % se
+obtienen los valores de `"fecundidad_bayesiana_p10"`.
+
+**Para practicar.** ¿Empeora el problema al proyectar más lejos? Calcula
+el porcentaje bajo el percentil 10 según el horizonte.
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+round(100 * tapply(casos$observada < casos$p10, casos$horizonte, mean), 1)
+#>    1    2    3    4
+#> 11.5 10.6 15.4 18.3
+```
+
+A cuatro años es claramente mayor que a uno. El factor se estimó con
+horizontes de hasta cuatro años; más allá es una extrapolación.
+
+</details>
+
+#### Ejercicio 7. ¿Qué método predijo mejor la caída?
+
+**Pregunta.** Con datos solo hasta 2019 o hasta 2022, ¿cuánto se
+equivoca cada método en los años siguientes?
+
+**Cómo se hace.** Se calcula el error absoluto medio,
+$\frac1n\sum|\text{proyectada}-\text{observada}|$, y cuántos valores
+cayeron dentro de los intervalos.
+
+``` r
+ev <- leer("bayestfr_validacion_evaluacion.csv")
+metodos <- c(bayesTFR = "bayes_mediana", constante = "constante",
+             central = "central", inec = "inec")
+mae <- sapply(metodos, function(m) tapply(abs(ev[[m]] - ev$observada), ev$corte, mean))
+round(mae, 2)
+#>      bayesTFR constante central inec
+#> 2019     0.32      0.42    0.06 0.13
+#> 2022     0.15      0.21    0.09 0.17
+
+# Años evaluados y cuántos cayeron en los intervalos del 80 y del 95 %
+aggregate(cbind(anios = 1, en_80, en_95) ~ corte, data = ev, FUN = sum)
+#>   corte anios en_80 en_95
+#> 1  2019     4     0     2
+#> 2  2022     3     1     3
+```
+
+**Lectura.** La regla central tuvo el menor error en ambos cortes, y
+bayesTFR superó a la TGF constante. Son solo 7 comparaciones de un país,
+y el piso y la semivida de la regla central se eligieron conociendo
+2025: es un indicio a su favor, no una prueba.
+
+**Para practicar.** ¿bayesTFR se equivocó siempre en el mismo sentido?
+Calcula el error con signo.
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+data.frame(corte = ev$corte, anio = ev$anio,
+           error = round(ev$bayes_mediana - ev$observada, 2))
+#>   corte anio error
+#> 1  2019 2022  0.18
+#> 2  2019 2023  0.25
+#> 3  2019 2024  0.40
+#> 4  2019 2025  0.45
+#> 5  2022 2023  0.04
+#> 6  2022 2024  0.18
+#> 7  2022 2025  0.22
+```
+
+Todos los errores son positivos y crecen con el horizonte: es un sesgo,
+no ruido. Por eso su mediana se considera una referencia alta.
+
+</details>
+
+#### Ejercicio 8. ¿Cuánto se desvía la mortalidad de 65 y más años?
+
+**Pregunta.** ¿Mueren tantas personas mayores como supone la proyección?
+
+**Cómo se hace.** Las personas de 65 y más años en $t$ que no están
+entre las de 66 y más en $t+1$ son las defunciones que supone la
+proyección (la migración es pequeña a esas edades). Se comparan con las
+registradas, multiplicadas por una constante calibrada en 2015–2019.
+
+``` r
+mort <- subset(leer("mortalidad_cohortes.csv"), edad_desde == 65 & anio >= 2015)
+data.frame(periodo = mort$periodo, proyeccion = mort$d_inec,
+           registradas = round(mort$d_reg_aj), dif_pct = round(mort$dif_pct, 1),
+           covid = mort$covid)
+#>     periodo proyeccion registradas dif_pct covid
+#> 1 2015-2016      39675       40023     0.9 FALSE
+#> 2 2016-2017      40904       41860     2.3 FALSE
+#> 3 2017-2018      39146       43313    10.6 FALSE
+#> 4 2018-2019      41078       44618     8.6 FALSE
+#> 5 2019-2020      69016       60005   -13.1  TRUE
+#> 6 2020-2021      84360       69615   -17.5  TRUE
+#> 7 2021-2022      67067       59937   -10.6  TRUE
+#> 8 2022-2023      57429       52912    -7.9 FALSE
+#> 9 2023-2024      56224       51570    -8.3 FALSE
+
+# Desvío medio de los dos periodos posteriores a la pandemia
+desvio <- -mean(mort$dif_pct[mort$anio >= 2022])
+round(c(desvio_pct = desvio, paquete_pct = 100 * pob_mortalidad()$desvio_inicial), 2)
+#>  desvio_pct paquete_pct
+#>        8.07        8.07
+
+# Desvío que queda cada año: se reduce a la mitad cada 5 años
+anio <- c(2022, 2027, 2035, 2050)
+setNames(round(desvio * 2^(-(anio - 2022) / 5), 1), anio)
+#> 2022 2027 2035 2050
+#>  8.1  4.0  1.3  0.2
+```
+
+**Lectura.** Las defunciones registradas en 2022–2024 son un 8,07 %
+menos que las de la proyección. En 2017–2019 el desvío era del signo
+contrario y de tamaño parecido, así que dos periodos no bastan para
+suponerlo permanente: por eso el escenario lo desvanece.
+
+**Para practicar.** Expresa el mismo desvío al revés: ¿cuántas
+defunciones más supone la proyección que las registradas?
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+post <- mort[mort$anio >= 2022, ]
+round(100 * (mean(post$d_inec / post$d_reg_aj) - 1), 1)
+#> [1] 8.8
+```
+
+Cambia la base del porcentaje, de ahí que no sea 8,07 %. Al reportarlo
+hay que indicar siempre el denominador.
+
+</details>
+
+#### Ejercicio 9. ¿Cambia una cobertura de vacunación?
+
+**Pregunta.** Un programa registra 190 000 niños menores de 1 año
+vacunados en 2026 (**cifra ficticia**). ¿Qué cobertura tiene y con
+cuánta incertidumbre?
+
+**Cómo se hace.** El mismo numerador se divide para el denominador de
+cada escenario.
+
+``` r
+dosis <- 190000
+esc <- c("oficial", "fecundidad_constante", "fecundidad_central", "fecundidad_baja",
+         "fecundidad_bayesiana_p90", "fecundidad_bayesiana",
+         "fecundidad_bayesiana_p10")
+denominador <- sapply(esc, ninos)
+data.frame(escenario = esc, menores_1 = unname(denominador),
+           cobertura_pct = round(100 * dosis / unname(denominador), 1))
+#>                  escenario menores_1 cobertura_pct
+#> 1                  oficial    257108          73.9
+#> 2     fecundidad_constante    221207          85.9
+#> 3       fecundidad_central    219034          86.7
+#> 4          fecundidad_baja    216998          87.6
+#> 5 fecundidad_bayesiana_p90    224597          84.6
+#> 6     fecundidad_bayesiana    219036          86.7
+#> 7 fecundidad_bayesiana_p10    212320          89.5
+```
+
+**Lectura.** Con el denominador oficial la cobertura queda por debajo
+del 75 %; con los escenarios ajustados está entre el 85 % y el 90 %. La
+mayor parte de la diferencia viene de corregir los nacimientos ya
+registrados; la variante elegida pesa mucho menos, porque en 2026 todas
+parten del mismo punto. Conviene reportar la cobertura oficial y la del
+escenario central.
+
+**Para practicar.** ¿Cuántos niños faltan por vacunar para llegar al 95
+% según la proyección oficial y según el escenario central?
+
+<details>
+
+<summary>
+
+<b>Ver la respuesta</b>
+</summary>
+
+``` r
+round(0.95 * denominador[c("oficial", "fecundidad_central")] - dosis)
+#>            oficial fecundidad_central
+#>              54253              18082
+```
+
+La brecha operativa es muy distinta: con el denominador oficial se
+buscarían niños que, según los registros, no nacieron.
+
+</details>
 
 ### Validación y reproducibilidad
 
@@ -2009,8 +2642,8 @@ paquete:
     que se atribuye sobre todo a la residencia declarada por la madre.
     Por eso las parroquias conservan el factor de su cantón (ver
     `12_parroquias_nacimientos.R`).
-7.  **Artículo en el sitio web** con el método, la validación y las
-    referencias.
+7.  ~~**Artículo en el sitio web**~~ (hecho), en español y en inglés,
+    con el método, la validación y las referencias.
 8.  **Actualización anual** con cada publicación de estadísticas vitales
     del INEC y **validación prospectiva** con los nacimientos de 2026.
 
