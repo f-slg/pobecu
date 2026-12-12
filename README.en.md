@@ -367,12 +367,18 @@ flowchart LR
 
 **Model.** Annual version of bayesTFR (Alkema et al. 2011; Liu and Raftery
 2020). In phase II (fertility decline) the annual change follows a
-country-specific double-logistic curve, $f_{c,t+1} = f_{c,t} -
-g(f_{c,t}\mid\boldsymbol\theta_c) + \varepsilon_{c,t}$, whose parameters are
+country-specific double-logistic curve,
+
+$$f_{c,t+1} = f_{c,t} - g(f_{c,t}\mid\boldsymbol\theta_c) + \varepsilon_{c,t},$$
+
+whose parameters are
 drawn from world-level distributions; the error variance depends on the TFR
 level and errors are autocorrelated. In phase III (post-transition) the TFR
-follows a hierarchical AR(1) around a long-term level, $f_{c,t+1}-\mu_c =
-\rho_c(f_{c,t}-\mu_c)+\varepsilon_{c,t}$, estimated from countries that have
+follows a hierarchical AR(1) around a long-term level,
+
+$$f_{c,t+1}-\mu_c = \rho_c(f_{c,t}-\mu_c)+\varepsilon_{c,t},$$
+
+estimated from countries that have
 completed the decline. Ecuador enters with WPP 2024 up to 2019 and, from 2022,
 the relative change of the registered TFR applied to the WPP level
 (`use.wpp.data = FALSE`, because WPP 2024 still puts 2023 at 1.82 versus 1.63
