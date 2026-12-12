@@ -12,8 +12,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/f-slg/pobecu/blob/main/LICENSE.md)
 [![Data: INEC](https://img.shields.io/badge/data-INEC%20%C2%B7%20Revision%202024-F2B705.svg)](https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/)
 
-> **About the language.** This is a shortened translation of the Spanish
-> README, which is generated from
+> **About the language.** This is a translation of the Spanish README: shortened
+> for the basic functions and detailed for the fertility scenarios, with worked
+> exercises. The Spanish version is generated from
 > [README.Rmd](https://github.com/f-slg/pobecu/blob/main/README.Rmd) and shows
 > the real R output of every example. The package is aimed at users in Ecuador
 > and Latin America: function names, arguments, column names, messages and the
@@ -238,6 +239,65 @@ poblacion("nacional", anio = c(2030, 2035, 2050), escenario = "fecundidad_centra
 pob_tasa(datos, "casos", nivel = "provincia", escenario = "fecundidad_central")
 ```
 
+**What was done, how, and the result.**
+
+| What was done | How | Result |
+|---|---|---|
+| Measure the gap in births | Registered births versus those implied by the projection's population aged 0, calibrated on 2015–2019 | −12.2% in 2024 and −14.4% in 2025 |
+| Compute the registered TFR | Sum of the rates by single age of the mother, 12 to 49 | 1.97 (2019), 1.71 (2022), 1.41 (2025) |
+| Build the variants | Constant TFR, or converging to 1.20 or 1.00 with a 5-year half-life; cohorts born since 2023 are adjusted | −2.7% population in 2035 (central) |
+| Compare with the UN model | bayesTFR, 8 chains of 62,000 iterations and 2,000 trajectories | Median of 1.33 in 2035; the official assumption is at percentile 92 |
+| Validate out of sample | Re-estimate with data up to 2019 and up to 2022 | bayesTFR mean error: 0.32 and 0.15 children per woman; it underestimated the decline |
+| Calibrate the interval | Coverage in 112 countries with a TFR of 1.4 to 2.3 | Lower bound widened by a factor of 1.24 |
+| Measure the sensitivity | Four variants of Ecuador's data | The median changes by 0.032 or less |
+| Check mortality | Follow the cohorts aged 65 and over | Registered deaths are 8.07% fewer than assumed |
+
+The [worked exercises](#worked-exercises-recomputing-the-results-step-by-step)
+recompute these figures with code.
+
+**Registered births versus the official projection.** INEC does not publish the
+annual births of its projection; they are approximated from the population aged
+0 (exercise 1):
+
+| Year | Registered births | Implied by the projection | Difference | Registered TFR |
+|---|---:|---:|---:|---:|
+| 2015 | 290,264 | 301,600 | −3.7% | 2.12 |
+| 2016 | 281,814 | 295,700 | −4.7% | 2.03 |
+| 2017 | 292,059 | 289,400 | +0.9% | 2.07 |
+| 2018 | 294,518 | 282,900 | +4.1% | 2.05 |
+| 2019 | 287,092 | 276,100 | +4.0% | 1.97 |
+| 2020 ¹ | 268,120 | 268,600 | −0.2% | — |
+| 2021 ¹ | 252,726 | 261,100 | −3.2% | — |
+| 2022 | 251,475 | 254,700 | −1.3% | 1.71 |
+| 2023 | 240,077 | 249,900 | −3.9% | 1.63 |
+| 2024 | 216,360 | 246,500 | **−12.2%** | 1.47 |
+| 2025 ² | 208,985 | 244,100 | **−14.4%** | 1.41 |
+
+¹ COVID-19 pandemic: excluded from every calculation. ² Provisional; it may rise
+with late registrations.
+
+**Method.**
+
+1. **Observed fertility.** Rates by single age of the mother (12 to 49):
+   registered births, brought to the most complete figure for each year, divided
+   by the women in the official projection.
+2. **Births implied by the projection.**
+   $B_t \approx \tfrac{1}{2}[P_0(t) + P_0(t+1)]/k$, with $k$ calibrated on
+   2015–2019; it captures survival and the correction of under-registration.
+3. **Scenario births.** Registered in 2023–2025. From 2026,
+   $B_t = F_t \sum_a s_a W_{a,t}$, where $F_t$ is the TFR, with the 2023–2025 age schedule
+   $s_a$ and the women $W_{a,t}$ of the projection, already reduced for those
+   born since 2023 (cohort echo).
+4. **TFR variants.**
+   $F_t = F_\infty + (1.41 - F_\infty) 2^{-(t-2025)/5}$,
+   with a floor $F_\infty$ of 1.20 (central) or 1.00 (low).
+5. **Cohort adjustment.** Each cohort is multiplied by
+   $r_t = B^{\text{scenario}}_t / B^{\text{INEC}}_t$, averaged over its two
+   calendar years of birth, and keeps that factor as it ages.
+6. **Territorial consistency.** Each province applies its 2024–2025 birth
+   differential and is rescaled to the national total by age; cantons and
+   parishes inherit the factor of the level above.
+
 **What changes and what does not.** Only people born since 2023 are
 adjusted: in year *t*, ages 0 to *t* − 2023 change (0–7 in 2030, 0–12 in 2035)
 and the rest of the pyramid is INEC's. Years up to 2022 are unchanged at every
@@ -274,8 +334,8 @@ projection; the effect concentrates on children (−34% under-5s in Azuay in
 
 **Registered mortality (ages 65+).** `mortalidad = "registrada"` corrects the
 projection's mortality at ages 65 and over: following cohorts from one year
-to the next, the projection assumes about 8% more deaths in 2022–2024 than
-registered (after calibrating under-registration on 2015–2019). The gap is
+to the next, registered deaths in 2022–2024 (after calibrating under-registration
+on 2015–2019) are about 8% fewer than the projection assumes. The gap is
 halved every 5 years, since only two post-COVID years are available. It adds
 2.4% to the population aged 80+ in 2030 and 2.2% in 2035, and under 0.1% to
 the total; it combines with any fertility scenario (see `?pob_mortalidad`).
@@ -333,7 +393,7 @@ Gelman-Rubin diagnostic (largest: `delta_2`, 1.013).
 | TFR (children per woman) | 2030 | 2035 | 2040 | 2050 |
 |---|---|---|---|---|
 | bayesTFR median | **1.35** | **1.33** | **1.31** | **1.29** |
-| bayesTFR 80% interval | 1.14–1.53 | 1.03–1.57 | 0.99–1.59 | 0.93–1.62 |
+| bayesTFR 80% interval | 1.13–1.53 | 1.03–1.57 | 0.99–1.59 | 0.93–1.62 |
 | bayesTFR 80% interval, calibrated | 1.08–1.53 | 0.96–1.57 | 0.91–1.59 | 0.84–1.62 |
 | bayesTFR 95% interval | 1.01–1.62 | 0.86–1.71 | 0.80–1.75 | 0.71–1.83 |
 | INEC official projection | 1.60 | 1.59 | 1.60 | 1.62 |
@@ -350,6 +410,18 @@ assumption lies at the top of the distribution (3% probability of being
 exceeded in 2030, 11% in 2050). With the bayesTFR median, Ecuador would have
 about 465,000 fewer inhabitants than in the official projection in 2035
 (−2.4%) and 1.2 million fewer in 2050 (−5.6%).
+
+**Births and national population** (median and 80% interval; population in
+millions):
+
+| | 2030 | 2035 | 2040 | 2050 |
+|---|---|---|---|---|
+| Births, bayesTFR | 202,300 (170,500–229,400) | 200,000 (155,300–236,700) | 192,300 (145,300–233,400) | 160,800 (112,800–206,100) |
+| Births, official projection | 240,800 | 240,500 | 236,100 | 216,000 |
+| Births, pobecu central | 196,400 | 189,100 | 180,000 | 148,700 |
+| Population, bayesTFR | 18.56 (18.47–18.64) | 19.05 (18.78–19.29) | 19.47 (18.98–19.89) | 19.95 (19.00–20.76) |
+| Population, official projection | 18.82 | 19.52 | 20.16 | 21.14 |
+| Population, pobecu central | 18.55 | 18.99 | 19.35 | 19.69 |
 
 **Out-of-sample validation.** The model was re-estimated with all countries
 truncated at 2019 and at 2022, and its projections were compared with the
@@ -374,6 +446,704 @@ validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of
 106 parameters above 1.1), so their intervals are approximate
 ([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md)).
 
+**Calibration of the interval.** The same runs predict every country, so they
+measure the real coverage of the 80% interval. In the 112 countries with a TFR of
+1.4 to 2.3 at the cut-off (520 cases), 13.5% of the values fell below the 10th
+percentile and 2.5% above the 90th. The lower bound is therefore moved away from
+the median:
+
+$$\text{p10}_{\text{cal}} = \text{median} - 1.24 \times (\text{median} - \text{p10})$$
+
+Resampling countries, the 90% interval of the factor is 0.98–1.50. The upper
+bound is not narrowed, because WPP figures are smoothed estimates and the horizon
+evaluated is only four years. In Ecuador, which was left out of the estimation,
+the calibrated interval covers 3 of the 7 years evaluated (1 of 7 before).
+
+**Sensitivity to the data and replication.** Four decisions about Ecuador's
+series are open to debate. They were compared in a dedicated run (10,000
+iterations, 8 chains) in which Ecuador does not influence the world parameters:
+
+| Variant | What changes | Median 2030 | Median 2050 | Calibrated p10, 2030 |
+|---|---|---:|---:|---:|
+| `base` | Splice in 2019, 2020–2021 interpolated, provisional 2025 | 1.344 | 1.305 | 1.092 |
+| `empalme_2017` | Splice in 2017 | +0.013 | +0.010 | −0.005 |
+| `covid_registrado` | 2020–2021 with the registered TFR | +0.002 | −0.007 | −0.022 |
+| `sin_2025` | Without the provisional 2025 figure | **−0.030** | **−0.028** | **−0.072** |
+| `registro_tardio` | 2025 increased by 0.55% for late registration | +0.014 | +0.014 | +0.001 |
+
+The first row shows values; the others, differences from it, in children per
+woman. The 2025 figure matters most, so the calculation should be repeated when
+INEC publishes the final one. A second full run of 62,000 iterations with the
+same seed changed the median TFR by 0.013 or less between 2030 and 2050, and the
+10th and 90th percentiles by 0.015 or less (Monte Carlo variation).
+
+**Limitations.** The TFR floors are scenario assumptions; the 2025 figures are
+provisional; the long-term level of bayesTFR is estimated from few countries;
+within provinces, cantons and parishes the factor is the same for men and women
+and for urban and rural areas; cantons have no differential of their own; and
+migration is that of the official projection.
+
+### Worked exercises: recomputing the results step by step
+
+<!-- exercises:start -->
+
+These nine exercises recompute the main figures of this section with short
+code. Each one states the question, the calculation, the result and how to read
+it, and ends with a variation to practise, with the answer hidden. The output is
+what R produces when this document is built. Function, argument and column names
+are in Spanish (see the [glossary](#glossary)).
+
+| Exercise | What is checked | Published figure |
+|---|---|---|
+| 1 | Births assumed by the projection | −14.4% in 2025 |
+| 2 | TFR from age-specific rates | 1.41 in 2025 |
+| 3 | Paths of the central and low variants | 1.31 and 1.21 in 2030 |
+| 4 | Factor of one cohort, from births to population | −14.8% for those born in 2025–2026 |
+| 5 | Consistency between territorial levels | Provinces add up to the country |
+| 6 | Calibration factor of the 10th percentile | 1.24 |
+| 7 | Out-of-sample error and coverage | 0.32 and 0.15 children per woman |
+| 8 | Mortality gap at ages 65 and over | 8.07% |
+| 9 | Use in a vaccination coverage | — |
+
+The intermediate data are in the repository, not in the package. The code reads
+them from the local copy or, if there is none, from GitHub:
+
+
+``` r
+library(pobecu)
+results <- "validacion/estadisticas-vitales/resultados"
+if (!dir.exists(results)) {
+  results <- paste0("https://raw.githubusercontent.com/f-slg/pobecu/main/", results)
+}
+read_result <- function(file) read.csv(paste0(results, "/", file))
+```
+
+#### Exercise 1. How many births does the official projection assume?
+
+**Question.** INEC publishes the projected population, but not the births of
+each year. How many does it assume, and how far are they from registered births?
+
+**How it is done.** Children aged 0 in the middle of years $t$ and $t+1$ were
+mostly born in year $t$. Their average divided by a constant $k$ estimates
+births: $B_t \approx \tfrac12[P_0(t)+P_0(t+1)]/k$. The constant is calibrated on
+2015–2019, before the pandemic.
+
+
+``` r
+registered <- c("2015" = 290264, "2016" = 281814, "2017" = 292059,
+                "2018" = 294518, "2019" = 287092, "2022" = 251475,
+                "2023" = 240077, "2024" = 216360, "2025" = 208985)
+
+# Population aged 0 in each year, and average of two consecutive years
+single <- poblacion("nacional", anio = 2015:2027, edad = "simple")
+p0 <- with(subset(single, edad == 0), setNames(poblacion, anio))
+p0_mean <- (head(p0, -1) + tail(p0, -1)) / 2
+
+# k: ratio of that population to registered births, 2015-2019
+calib <- as.character(2015:2019)
+k <- sum(p0_mean[calib]) / sum(registered[calib])
+round(k, 4)
+```
+
+```
+#> [1] 1.0574
+```
+
+``` r
+implied <- p0_mean / k
+years <- names(registered)
+data.frame(year = years, registered = unname(registered),
+           implied = round(unname(implied[years])),
+           diff_pct = round(100 * unname(registered / implied[years] - 1), 1))
+```
+
+```
+#>   year registered implied diff_pct
+#> 1 2015     290264  301571     -3.7
+#> 2 2016     281814  295729     -4.7
+#> 3 2017     292059  289366      0.9
+#> 4 2018     294518  282945      4.1
+#> 5 2019     287092  276136      4.0
+#> 6 2022     251475  254737     -1.3
+#> 7 2023     240077  249947     -3.9
+#> 8 2024     216360  246525    -12.2
+#> 9 2025     208985  244124    -14.4
+```
+
+**Reading.** In the calibration years the difference changes sign and stays
+under 5%: that is the margin of the method. In 2024 and 2025 it is more than
+twice as large and always negative. A $k$ above 1 means that the projection
+counts more children than the registers, because it corrects under-registration.
+
+**Practise.** Calibrate $k$ on 2017–2019 only. Does the conclusion for 2025 change?
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+k2 <- sum(p0_mean[c("2017", "2018", "2019")]) / sum(registered[c("2017", "2018", "2019")])
+round(100 * (registered[["2025"]] / (p0_mean[["2025"]] / k2) - 1), 1)
+```
+
+```
+#> [1] -16.9
+```
+
+The gap is somewhat larger. The conclusion does not depend on the calibration years.
+
+</details>
+
+#### Exercise 2. Where does the TFR of 1.41 come from?
+
+**Question.** What total fertility rate do registered births give, and at which
+ages did it fall the most?
+
+**How it is done.** For each single age $a$ of the mother, the rate is
+$f_a = B_a / W_a$: births divided by women of that age. The TFR is the sum of
+the rates from 12 to 49 years.
+
+
+``` r
+rates <- read_result("fecundidad_tef_observadas.csv")  # b: births; tef: rate
+
+# One rate by hand: mothers aged 25 in 2025
+subset(rates, anio == 2025 & edad == 25)
+```
+
+```
+#>     anio edad        b mujeres        tef
+#> 508 2025   25 11814.15  149426 0.07906354
+```
+
+``` r
+# The TFR is the sum of the age-specific rates
+tfr <- tapply(rates$tef, rates$anio, sum)
+round(tfr[c("2019", "2022", "2023", "2024", "2025")], 2)
+```
+
+```
+#> 2019 2022 2023 2024 2025
+#> 1.97 1.71 1.63 1.47 1.41
+```
+
+``` r
+# Contribution of each age group to the fall from 2019 to 2025
+rates$group <- cut(rates$edad, c(11, 19, 24, 29, 34, 49),
+                   labels = c("12-19", "20-24", "25-29", "30-34", "35-49"))
+g <- tapply(rates$tef, list(rates$group, rates$anio), sum)[, c("2019", "2025")]
+data.frame(group = rownames(g), children_2019 = round(g[, 1], 3),
+           children_2025 = round(g[, 2], 3),
+           change_pct = round(100 * (g[, 2] / g[, 1] - 1), 1),
+           contribution_pct = round(100 * (g[, 2] - g[, 1]) / sum(g[, 2] - g[, 1]), 1),
+           row.names = NULL)
+```
+
+```
+#>   group children_2019 children_2025 change_pct contribution_pct
+#> 1 12-19         0.344         0.197      -42.9             26.4
+#> 2 20-24         0.492         0.345      -29.7             26.1
+#> 3 25-29         0.465         0.360      -22.6             18.8
+#> 4 30-34         0.371         0.288      -22.4             14.9
+#> 5 35-49         0.301         0.223      -25.7             13.8
+```
+
+**Reading.** The TFR fell from 1.97 to 1.41 in six years. It fell at every age,
+but most of all before age 20 (−43%). Women under 25 account for slightly more
+than half of the total decline.
+
+**Practise.** What would the 2025 TFR be if women under 20 had kept their 2019 rates?
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+round(sum(g[-1, "2025"]) + g["12-19", "2019"], 2)
+```
+
+```
+#> [1] 1.56
+```
+
+It would still be below the 1.65 implied by the official projection for 2025:
+adolescent fertility alone does not explain the gap.
+
+</details>
+
+#### Exercise 3. Where do the central and low variants come from?
+
+**Question.** What TFR does each variant assume in 2030, 2035 and 2050?
+
+**How it is done.** From the 2025 TFR, the distance to the floor halves every
+5 years:
+$F_t = F_\infty + (F_{2025}-F_\infty) 2^{-(t-2025)/5}$, where $F_t$ is the TFR.
+
+
+``` r
+variant <- function(year, floor, half_life = 5) {
+  floor + (tfr[["2025"]] - floor) * 2^(-(year - 2025) / half_life)
+}
+horizon <- c(2030, 2035, 2050)
+rbind(central = round(variant(horizon, floor = 1.20), 2),
+      low     = round(variant(horizon, floor = 1.00), 2))
+```
+
+```
+#>         [,1] [,2] [,3]
+#> central 1.31 1.25 1.21
+#> low     1.21 1.10 1.01
+```
+
+``` r
+# What the package declares
+subset(pob_escenarios(), escenario %in% c("fecundidad_central", "fecundidad_baja"),
+       select = c(escenario, tgf_2030, tgf_2035, tgf_2050))
+```
+
+```
+#>            escenario tgf_2030 tgf_2035 tgf_2050
+#> 3 fecundidad_central     1.31     1.25     1.21
+#> 4    fecundidad_baja     1.21     1.10     1.01
+```
+
+**Reading.** The formula and the package agree. Most of the decline happens in
+the first ten years; after that the TFR is almost stable. The floor and the
+half-life are assumptions, not estimates.
+
+**Practise.** What TFR would the central variant give in 2030 with a half-life of
+10 years?
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+round(variant(2030, floor = 1.20, half_life = 10), 2)
+```
+
+```
+#> [1] 1.35
+```
+
+The difference from the 5-year half-life is small in 2030, because the initial
+distance to the floor is only 0.21 children per woman.
+
+</details>
+
+#### Exercise 4. From the TFR to the population: the factor of one cohort
+
+**Question.** How does the 2026 TFR become the population aged 0 in the central
+scenario?
+
+**How it is done.** In four steps:
+
+1. Schedule $s_a$: distribution of fertility by age, average of 2023–2025.
+2. Births: $B_{2026} = F_{2026} \sum_a s_a W_{a,2026}$.
+3. Ratio to the births of the projection: $r_t = B_t / B_t^{\text{INEC}}$.
+4. Children aged 0 on 30 June 2026 were born between July 2025 and June 2026, so
+   their factor is the average of $r_{2025}$ and $r_{2026}$.
+
+
+``` r
+# 1. Age schedule, average of 2023-2025
+sched <- subset(rates, anio %in% 2023:2025)
+sched$s <- sched$tef / ave(sched$tef, sched$anio, FUN = sum)
+s <- tapply(sched$s, sched$edad, mean)
+
+# 2. Births in 2026 with the women of the projection
+women <- subset(poblacion("nacional", anio = 2026, edad = "simple", sexo = TRUE),
+                sexo == "mujer" & edad %in% 12:49)
+b_2026 <- variant(2026, floor = 1.20) * sum(s * women$poblacion)
+
+# 3 and 4. Ratios r and cohort factor
+r_2025 <- registered[["2025"]] / implied[["2025"]]
+r_2026 <- b_2026 / implied[["2026"]]
+by_hand <- (r_2025 + r_2026) / 2
+
+# Comparison with the package
+infants <- function(e) subset(poblacion("nacional", anio = 2026, edad = "simple",
+                                        escenario = e), edad == 0)$poblacion
+c(births_2026 = round(b_2026), r_2025 = round(r_2025, 4), r_2026 = round(r_2026, 4))
+```
+
+```
+#> births_2026      r_2025      r_2026
+#> 205605.0000      0.8561      0.8478
+```
+
+``` r
+c(by_hand = round(by_hand, 4),
+  package = round(infants("fecundidad_central") / infants("oficial"), 4))
+```
+
+```
+#> by_hand package
+#>  0.8519  0.8519
+```
+
+**Reading.** The factor computed by hand matches the package. The population
+aged 0 in 2026 is reduced by 14.8%, and that cohort keeps the same factor as it
+ages: in 2031 it will apply to children aged 5.
+
+**Practise.** Check that the factor is kept in 2031, at age 5.
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+five <- function(e) subset(poblacion("nacional", anio = 2031, edad = "simple",
+                                     escenario = e), edad == 5)$poblacion
+round(five("fecundidad_central") / five("oficial"), 4)
+```
+
+```
+#> [1] 0.8519
+```
+
+</details>
+
+#### Exercise 5. Do the territorial levels add up?
+
+**Question.** Each province has its own decline in births. Do they still add up
+to the country, and what does a canton receive?
+
+**How it is done.** The under-5s of 2030 summed by province are compared with the
+national total, and the factor of the cantons of Loja with that of their province.
+
+
+``` r
+under5 <- function(level, e, ...) {
+  subset(poblacion(level, anio = 2030, edad = c(0, 5), escenario = e, ...),
+         edad == "0-4")
+}
+c(country = under5("nacional", "fecundidad_central")$poblacion,
+  sum_provinces = sum(under5("provincia", "fecundidad_central")$poblacion),
+  sum_cantons = sum(under5("canton", "fecundidad_central")$poblacion))
+```
+
+```
+#>       country sum_provinces   sum_cantons
+#>       1064178       1064181       1064178
+```
+
+``` r
+# Factor of the province of Loja and range of the factor of its cantons
+f_prov <- under5("provincia", "fecundidad_central", provincia = "11")$poblacion /
+  under5("provincia", "oficial", provincia = "11")$poblacion
+f_cant <- under5("canton", "fecundidad_central", provincia = "11")$poblacion /
+  under5("canton", "oficial", provincia = "11")$poblacion
+round(c(province = f_prov, canton_min = min(f_cant), canton_max = max(f_cant)), 3)
+```
+
+```
+#>   province canton_min canton_max
+#>      0.734      0.733      0.735
+```
+
+**Reading.** The three levels agree, except for rounding to whole persons.
+Cantons receive almost the same factor as their province; the small differences
+come from rounding and from the distribution by single age. The scenario
+therefore does **not** inform about fertility differences between cantons of the
+same province.
+
+**Practise.** Which three provinces have the largest reduction?
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+o <- under5("provincia", "oficial")
+ce <- under5("provincia", "fecundidad_central")
+o$diff_pct <- round(100 * (ce$poblacion[match(o$dpa_provin, ce$dpa_provin)] /
+                             o$poblacion - 1), 1)
+head(o[order(o$diff_pct), c("provincia", "diff_pct")], 3)
+```
+
+```
+#>    provincia diff_pct
+#> 1      Azuay    -33.8
+#> 5      Cañar    -32.2
+#> 21      Loja    -26.6
+```
+
+</details>
+
+#### Exercise 6. Why was the bayesTFR interval widened?
+
+**Question.** An 80% interval should leave 10% of the cases below it. Does
+bayesTFR achieve that in countries similar to Ecuador?
+
+**How it is done.** From the runs truncated at 2019 and 2022, take the countries
+with a TFR between 1.4 and 2.3. For each case compute
+$s = (\text{median}-\text{observed})/(\text{median}-\text{p10})$; if $s>1$, the
+value fell below the 10th percentile. The 90th percentile of $s$ is the factor
+that leaves out exactly 10%.
+
+
+``` r
+cases <- subset(read_result("bayestfr_calibracion_casos.csv"),
+                tgf_corte >= 1.4 & tgf_corte <= 2.3)
+c(countries = length(unique(cases$country_code)), cases = nrow(cases),
+  below_p10_pct = round(100 * mean(cases$observada < cases$p10), 1))
+```
+
+```
+#>     countries         cases below_p10_pct
+#>         112.0         520.0          13.5
+```
+
+``` r
+cal_factor <- unname(quantile(cases$s, 0.9))
+round(cal_factor, 2)
+```
+
+```
+#> [1] 1.24
+```
+
+``` r
+# Ecuador's 10th percentile before and after calibration
+bt <- subset(read_result("bayestfr_comparacion_tgf.csv"), anio %in% c(2030, 2035, 2050))
+data.frame(year = bt$anio, median = round(bt$bayes_p50, 2),
+           p10 = round(bt$bayes_p10, 2),
+           p10_calibrated = round(bt$bayes_p50 -
+                                    cal_factor * (bt$bayes_p50 - bt$bayes_p10), 2))
+```
+
+```
+#>   year median  p10 p10_calibrated
+#> 1 2030   1.35 1.13           1.08
+#> 2 2035   1.33 1.03           0.96
+#> 3 2050   1.29 0.93           0.84
+```
+
+**Reading.** 13.5% fell below instead of 10%: the lower bound was too close to
+the median. Moving the 10th percentile 24% further away gives the values of
+`"fecundidad_bayesiana_p10"`.
+
+**Practise.** Does the problem get worse further ahead? Compute the percentage
+below the 10th percentile by horizon (in years).
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+round(100 * tapply(cases$observada < cases$p10, cases$horizonte, mean), 1)
+```
+
+```
+#>    1    2    3    4
+#> 11.5 10.6 15.4 18.3
+```
+
+At four years it is clearly higher than at one. The factor was estimated on
+horizons of up to four years; beyond that it is an extrapolation.
+
+</details>
+
+#### Exercise 7. Which method predicted the decline best?
+
+**Question.** With data only up to 2019 or up to 2022, how wrong is each method
+in the following years?
+
+**How it is done.** Compute the mean absolute error,
+$\frac1n\sum|\text{projected}-\text{observed}|$, and how many values fell inside
+the intervals.
+
+
+``` r
+ev <- read_result("bayestfr_validacion_evaluacion.csv")
+methods <- c(bayesTFR = "bayes_mediana", constant = "constante",
+             central = "central", inec = "inec")
+mae <- sapply(methods, function(m) tapply(abs(ev[[m]] - ev$observada), ev$corte, mean))
+round(mae, 2)
+```
+
+```
+#>      bayesTFR constant central inec
+#> 2019     0.32     0.42    0.06 0.13
+#> 2022     0.15     0.21    0.09 0.17
+```
+
+``` r
+# Years evaluated and how many fell inside the 80% and 95% intervals
+aggregate(cbind(years = 1, in_80 = en_80, in_95 = en_95) ~ corte, data = ev, FUN = sum)
+```
+
+```
+#>   corte years in_80 in_95
+#> 1  2019     4     0     2
+#> 2  2022     3     1     3
+```
+
+**Reading.** The central rule had the smallest error at both cut-offs (`corte`),
+and bayesTFR did better than a constant TFR. These are only 7 comparisons for one
+country, and the floor and half-life of the central rule were chosen knowing
+2025: this is an indication in its favour, not proof.
+
+**Practise.** Was bayesTFR always wrong in the same direction? Compute the signed
+error.
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+data.frame(cutoff = ev$corte, year = ev$anio,
+           error = round(ev$bayes_mediana - ev$observada, 2))
+```
+
+```
+#>   cutoff year error
+#> 1   2019 2022  0.18
+#> 2   2019 2023  0.25
+#> 3   2019 2024  0.40
+#> 4   2019 2025  0.45
+#> 5   2022 2023  0.04
+#> 6   2022 2024  0.18
+#> 7   2022 2025  0.22
+```
+
+Every error is positive and grows with the horizon: it is bias, not noise. That
+is why its median is treated as a high reference.
+
+</details>
+
+#### Exercise 8. How large is the mortality gap at ages 65 and over?
+
+**Question.** Do as many older people die as the projection assumes?
+
+**How it is done.** People aged 65 and over in $t$ who are not among those aged 66
+and over in $t+1$ are the deaths the projection assumes (migration is small at
+those ages). They are compared with registered deaths, multiplied by a constant
+calibrated on 2015–2019.
+
+
+``` r
+mort <- subset(read_result("mortalidad_cohortes.csv"), edad_desde == 65 & anio >= 2015)
+data.frame(period = mort$periodo, projection = mort$d_inec,
+           registered = round(mort$d_reg_aj), diff_pct = round(mort$dif_pct, 1),
+           covid = mort$covid)
+```
+
+```
+#>      period projection registered diff_pct covid
+#> 1 2015-2016      39675      40023      0.9 FALSE
+#> 2 2016-2017      40904      41860      2.3 FALSE
+#> 3 2017-2018      39146      43313     10.6 FALSE
+#> 4 2018-2019      41078      44618      8.6 FALSE
+#> 5 2019-2020      69016      60005    -13.1  TRUE
+#> 6 2020-2021      84360      69615    -17.5  TRUE
+#> 7 2021-2022      67067      59937    -10.6  TRUE
+#> 8 2022-2023      57429      52912     -7.9 FALSE
+#> 9 2023-2024      56224      51570     -8.3 FALSE
+```
+
+``` r
+# Mean gap of the two post-pandemic periods
+gap <- -mean(mort$dif_pct[mort$anio >= 2022])
+round(c(gap_pct = gap, package_pct = 100 * pob_mortalidad()$desvio_inicial), 2)
+```
+
+```
+#>     gap_pct package_pct
+#>        8.07        8.07
+```
+
+``` r
+# Gap left in each year: it halves every 5 years
+year <- c(2022, 2027, 2035, 2050)
+setNames(round(gap * 2^(-(year - 2022) / 5), 1), year)
+```
+
+```
+#> 2022 2027 2035 2050
+#>  8.1  4.0  1.3  0.2
+```
+
+**Reading.** Registered deaths in 2022–2024 are 8.07% fewer than those of the
+projection. In 2017–2019 the gap had the opposite sign and a similar size, so two
+periods are not enough to assume it is permanent: that is why the scenario fades
+it out.
+
+**Practise.** Express the same gap the other way round: how many more deaths does
+the projection assume than those registered?
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+post <- mort[mort$anio >= 2022, ]
+round(100 * (mean(post$d_inec / post$d_reg_aj) - 1), 1)
+```
+
+```
+#> [1] 8.8
+```
+
+The base of the percentage changes, so it is not 8.07%. Always state the
+denominator when reporting it.
+
+</details>
+
+#### Exercise 9. Does a vaccination coverage change?
+
+**Question.** A programme records 190,000 vaccinated children under 1 in 2026
+(**fictitious figure**). What is its coverage, and how uncertain is it?
+
+**How it is done.** The same numerator is divided by the denominator of each
+scenario.
+
+
+``` r
+doses <- 190000
+scen <- c("oficial", "fecundidad_constante", "fecundidad_central", "fecundidad_baja",
+          "fecundidad_bayesiana_p90", "fecundidad_bayesiana",
+          "fecundidad_bayesiana_p10")
+denominator <- sapply(scen, infants)
+data.frame(scenario = scen, under_1 = unname(denominator),
+           coverage_pct = round(100 * doses / unname(denominator), 1))
+```
+
+```
+#>                   scenario under_1 coverage_pct
+#> 1                  oficial  257108         73.9
+#> 2     fecundidad_constante  221207         85.9
+#> 3       fecundidad_central  219034         86.7
+#> 4          fecundidad_baja  216998         87.6
+#> 5 fecundidad_bayesiana_p90  224597         84.6
+#> 6     fecundidad_bayesiana  219036         86.7
+#> 7 fecundidad_bayesiana_p10  212320         89.5
+```
+
+**Reading.** With the official denominator coverage is below 75%; with the
+adjusted scenarios it lies between 85% and 90%. Most of the difference comes from
+correcting births that are already registered; the choice of variant matters much
+less, because in 2026 they all start from the same point. Report both the
+official coverage and that of the central scenario.
+
+**Practise.** How many children remain to be vaccinated to reach 95% under the
+official projection and under the central scenario?
+
+<details><summary><b>Show the answer</b></summary>
+
+
+``` r
+round(0.95 * denominator[c("oficial", "fecundidad_central")] - doses)
+```
+
+```
+#>            oficial fecundidad_central
+#>              54253              18082
+```
+
+The operational gap is very different: with the official denominator the
+programme would be looking for children who, according to the registers, were
+never born.
+
+</details>
+
+<!-- exercises:end -->
+
+### Roadmap and references
+
 **Roadmap** ([issue #21](https://github.com/f-slg/pobecu/issues/21)):
 ~~standard convergence~~, ~~out-of-sample validation~~, ~~sensitivity~~
 (done: alternative choices for the splice, 2020–2021, the provisional 2025
@@ -394,10 +1164,36 @@ submitted before June 2027.
 
 > **Article in English:** [Scenarios adjusted to registered fertility: method
 > and validation](https://f-slg.github.io/pobecu/articles/registered-fertility.html).
-> The full method (including the model equations), the registered-versus-projected births table, the mortality
-> check (cohorts aged 65+), the limitations and the validation scripts are in
+> The full equations of the bayesTFR model and the list of validation scripts are in
 > the [Spanish README](README.md#14-escenarios-ajustados-por-la-fecundidad-registrada)
 > and in `validacion/estadisticas-vitales/`.
+
+**References.**
+
+- Alkema, L., Raftery, A. E., Gerland, P., Clark, S. J., Pelletier, F.,
+  Buettner, T. and Heilig, G. K. (2011). Probabilistic projections of the total
+  fertility rate for all countries. *Demography*, 48(3), 815–839.
+- Gelman, A. and Rubin, D. B. (1992). Inference from iterative simulation using
+  multiple sequences. *Statistical Science*, 7(4), 457–472.
+- Instituto Nacional de Estadística y Censos (2024). *Proyecciones
+  poblacionales, Revisión 2024*. Quito: INEC.
+- Instituto Nacional de Estadística y Censos (2026). *Estadísticas de Nacidos
+  Vivos y Defunciones Fetales, 2025*. Quito: INEC.
+  <https://www.ecuadorencifras.gob.ec/nacidos-vivos-y-defunciones-fetales/>
+- Liu, P. and Raftery, A. E. (2020). Accounting for uncertainty about past
+  values in probabilistic projections of the total fertility rate for most
+  countries. *The Annals of Applied Statistics*, 14(2), 685–705.
+- Raftery, A. E., Alkema, L. and Gerland, P. (2014). Bayesian population
+  projections for the United Nations. *Statistical Science*, 29(1), 58–68.
+- Ševčíková, H., Alkema, L. and Raftery, A. E. (2011). bayesTFR: An R package
+  for probabilistic projections of the total fertility rate. *Journal of
+  Statistical Software*, 43(1), 1–29.
+- Ševčíková, H., Raftery, A. E. and Gerland, P. (2018). Probabilistic
+  projection of subnational total fertility rates. *Demographic Research*,
+  38(60), 1843–1884.
+- United Nations, Department of Economic and Social Affairs, Population
+  Division (2024). *World Population Prospects 2024*. New York: United
+  Nations.
 
 ## Ready-to-use scripts
 

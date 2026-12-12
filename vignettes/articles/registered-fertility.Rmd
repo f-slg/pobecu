@@ -268,7 +268,7 @@ keep the factor of their canton.
 ## 8. Mortality
 
 Following the cohorts aged 65 and over, among whom migration is small, the
-projection assumes 8.07% more deaths in 2022–2024 than those registered. The
+deaths registered in 2022–2024 are 8.07% fewer than the projection assumes. The
 `mortalidad = "registrada"` scenario lowers the rates at ages 65 and over by
 that deviation, which halves every 5 years (4.0% in 2027, 1.3% in 2035). Its
 effect on the total population is below 0.1%. Mortality at ages 15 to 39, which

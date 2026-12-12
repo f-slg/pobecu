@@ -1,0 +1,438 @@
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(comment = "#>", collapse = FALSE, message = FALSE)
+options(width = 90)
+```
+
+These nine exercises recompute the main figures of this section with short
+code. Each one states the question, the calculation, the result and how to read
+it, and ends with a variation to practise, with the answer hidden. The output is
+what R produces when this document is built. Function, argument and column names
+are in Spanish (see the [glossary](#glossary)).
+
+| Exercise | What is checked | Published figure |
+|---|---|---|
+| 1 | Births assumed by the projection | −14.4% in 2025 |
+| 2 | TFR from age-specific rates | 1.41 in 2025 |
+| 3 | Paths of the central and low variants | 1.31 and 1.21 in 2030 |
+| 4 | Factor of one cohort, from births to population | −14.8% for those born in 2025–2026 |
+| 5 | Consistency between territorial levels | Provinces add up to the country |
+| 6 | Calibration factor of the 10th percentile | 1.24 |
+| 7 | Out-of-sample error and coverage | 0.32 and 0.15 children per woman |
+| 8 | Mortality gap at ages 65 and over | 8.07% |
+| 9 | Use in a vaccination coverage | — |
+
+The intermediate data are in the repository, not in the package. The code reads
+them from the local copy or, if there is none, from GitHub:
+
+```{r ex-data}
+library(pobecu)
+results <- "validacion/estadisticas-vitales/resultados"
+if (!dir.exists(results)) {
+  results <- paste0("https://raw.githubusercontent.com/f-slg/pobecu/main/", results)
+}
+read_result <- function(file) read.csv(paste0(results, "/", file))
+```
+
+#### Exercise 1. How many births does the official projection assume?
+
+**Question.** INEC publishes the projected population, but not the births of
+each year. How many does it assume, and how far are they from registered births?
+
+**How it is done.** Children aged 0 in the middle of years $t$ and $t+1$ were
+mostly born in year $t$. Their average divided by a constant $k$ estimates
+births: $B_t \approx \tfrac12[P_0(t)+P_0(t+1)]/k$. The constant is calibrated on
+2015–2019, before the pandemic.
+
+```{r ex1}
+registered <- c("2015" = 290264, "2016" = 281814, "2017" = 292059,
+                "2018" = 294518, "2019" = 287092, "2022" = 251475,
+                "2023" = 240077, "2024" = 216360, "2025" = 208985)
+
+# Population aged 0 in each year, and average of two consecutive years
+single <- poblacion("nacional", anio = 2015:2027, edad = "simple")
+p0 <- with(subset(single, edad == 0), setNames(poblacion, anio))
+p0_mean <- (head(p0, -1) + tail(p0, -1)) / 2
+
+# k: ratio of that population to registered births, 2015-2019
+calib <- as.character(2015:2019)
+k <- sum(p0_mean[calib]) / sum(registered[calib])
+round(k, 4)
+
+implied <- p0_mean / k
+years <- names(registered)
+data.frame(year = years, registered = unname(registered),
+           implied = round(unname(implied[years])),
+           diff_pct = round(100 * unname(registered / implied[years] - 1), 1))
+```
+
+**Reading.** In the calibration years the difference changes sign and stays
+under 5%: that is the margin of the method. In 2024 and 2025 it is more than
+twice as large and always negative. A $k$ above 1 means that the projection
+counts more children than the registers, because it corrects under-registration.
+
+**Practise.** Calibrate $k$ on 2017–2019 only. Does the conclusion for 2025 change?
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex1-practice}
+k2 <- sum(p0_mean[c("2017", "2018", "2019")]) / sum(registered[c("2017", "2018", "2019")])
+round(100 * (registered[["2025"]] / (p0_mean[["2025"]] / k2) - 1), 1)
+```
+
+The gap is somewhat larger. The conclusion does not depend on the calibration years.
+
+</details>
+
+#### Exercise 2. Where does the TFR of 1.41 come from?
+
+**Question.** What total fertility rate do registered births give, and at which
+ages did it fall the most?
+
+**How it is done.** For each single age $a$ of the mother, the rate is
+$f_a = B_a / W_a$: births divided by women of that age. The TFR is the sum of
+the rates from 12 to 49 years.
+
+```{r ex2}
+rates <- read_result("fecundidad_tef_observadas.csv")  # b: births; tef: rate
+
+# One rate by hand: mothers aged 25 in 2025
+subset(rates, anio == 2025 & edad == 25)
+
+# The TFR is the sum of the age-specific rates
+tfr <- tapply(rates$tef, rates$anio, sum)
+round(tfr[c("2019", "2022", "2023", "2024", "2025")], 2)
+
+# Contribution of each age group to the fall from 2019 to 2025
+rates$group <- cut(rates$edad, c(11, 19, 24, 29, 34, 49),
+                   labels = c("12-19", "20-24", "25-29", "30-34", "35-49"))
+g <- tapply(rates$tef, list(rates$group, rates$anio), sum)[, c("2019", "2025")]
+data.frame(group = rownames(g), children_2019 = round(g[, 1], 3),
+           children_2025 = round(g[, 2], 3),
+           change_pct = round(100 * (g[, 2] / g[, 1] - 1), 1),
+           contribution_pct = round(100 * (g[, 2] - g[, 1]) / sum(g[, 2] - g[, 1]), 1),
+           row.names = NULL)
+```
+
+**Reading.** The TFR fell from 1.97 to 1.41 in six years. It fell at every age,
+but most of all before age 20 (−43%). Women under 25 account for slightly more
+than half of the total decline.
+
+**Practise.** What would the 2025 TFR be if women under 20 had kept their 2019 rates?
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex2-practice}
+round(sum(g[-1, "2025"]) + g["12-19", "2019"], 2)
+```
+
+It would still be below the 1.65 implied by the official projection for 2025:
+adolescent fertility alone does not explain the gap.
+
+</details>
+
+#### Exercise 3. Where do the central and low variants come from?
+
+**Question.** What TFR does each variant assume in 2030, 2035 and 2050?
+
+**How it is done.** From the 2025 TFR, the distance to the floor halves every
+5 years:
+$F_t = F_\infty + (F_{2025}-F_\infty) 2^{-(t-2025)/5}$, where $F_t$ is the TFR.
+
+```{r ex3}
+variant <- function(year, floor, half_life = 5) {
+  floor + (tfr[["2025"]] - floor) * 2^(-(year - 2025) / half_life)
+}
+horizon <- c(2030, 2035, 2050)
+rbind(central = round(variant(horizon, floor = 1.20), 2),
+      low     = round(variant(horizon, floor = 1.00), 2))
+
+# What the package declares
+subset(pob_escenarios(), escenario %in% c("fecundidad_central", "fecundidad_baja"),
+       select = c(escenario, tgf_2030, tgf_2035, tgf_2050))
+```
+
+**Reading.** The formula and the package agree. Most of the decline happens in
+the first ten years; after that the TFR is almost stable. The floor and the
+half-life are assumptions, not estimates.
+
+**Practise.** What TFR would the central variant give in 2030 with a half-life of
+10 years?
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex3-practice}
+round(variant(2030, floor = 1.20, half_life = 10), 2)
+```
+
+The difference from the 5-year half-life is small in 2030, because the initial
+distance to the floor is only 0.21 children per woman.
+
+</details>
+
+#### Exercise 4. From the TFR to the population: the factor of one cohort
+
+**Question.** How does the 2026 TFR become the population aged 0 in the central
+scenario?
+
+**How it is done.** In four steps:
+
+1. Schedule $s_a$: distribution of fertility by age, average of 2023–2025.
+2. Births: $B_{2026} = F_{2026} \sum_a s_a W_{a,2026}$.
+3. Ratio to the births of the projection: $r_t = B_t / B_t^{\text{INEC}}$.
+4. Children aged 0 on 30 June 2026 were born between July 2025 and June 2026, so
+   their factor is the average of $r_{2025}$ and $r_{2026}$.
+
+```{r ex4}
+# 1. Age schedule, average of 2023-2025
+sched <- subset(rates, anio %in% 2023:2025)
+sched$s <- sched$tef / ave(sched$tef, sched$anio, FUN = sum)
+s <- tapply(sched$s, sched$edad, mean)
+
+# 2. Births in 2026 with the women of the projection
+women <- subset(poblacion("nacional", anio = 2026, edad = "simple", sexo = TRUE),
+                sexo == "mujer" & edad %in% 12:49)
+b_2026 <- variant(2026, floor = 1.20) * sum(s * women$poblacion)
+
+# 3 and 4. Ratios r and cohort factor
+r_2025 <- registered[["2025"]] / implied[["2025"]]
+r_2026 <- b_2026 / implied[["2026"]]
+by_hand <- (r_2025 + r_2026) / 2
+
+# Comparison with the package
+infants <- function(e) subset(poblacion("nacional", anio = 2026, edad = "simple",
+                                        escenario = e), edad == 0)$poblacion
+c(births_2026 = round(b_2026), r_2025 = round(r_2025, 4), r_2026 = round(r_2026, 4))
+c(by_hand = round(by_hand, 4),
+  package = round(infants("fecundidad_central") / infants("oficial"), 4))
+```
+
+**Reading.** The factor computed by hand matches the package. The population
+aged 0 in 2026 is reduced by 14.8%, and that cohort keeps the same factor as it
+ages: in 2031 it will apply to children aged 5.
+
+**Practise.** Check that the factor is kept in 2031, at age 5.
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex4-practice}
+five <- function(e) subset(poblacion("nacional", anio = 2031, edad = "simple",
+                                     escenario = e), edad == 5)$poblacion
+round(five("fecundidad_central") / five("oficial"), 4)
+```
+
+</details>
+
+#### Exercise 5. Do the territorial levels add up?
+
+**Question.** Each province has its own decline in births. Do they still add up
+to the country, and what does a canton receive?
+
+**How it is done.** The under-5s of 2030 summed by province are compared with the
+national total, and the factor of the cantons of Loja with that of their province.
+
+```{r ex5}
+under5 <- function(level, e, ...) {
+  subset(poblacion(level, anio = 2030, edad = c(0, 5), escenario = e, ...),
+         edad == "0-4")
+}
+c(country = under5("nacional", "fecundidad_central")$poblacion,
+  sum_provinces = sum(under5("provincia", "fecundidad_central")$poblacion),
+  sum_cantons = sum(under5("canton", "fecundidad_central")$poblacion))
+
+# Factor of the province of Loja and range of the factor of its cantons
+f_prov <- under5("provincia", "fecundidad_central", provincia = "11")$poblacion /
+  under5("provincia", "oficial", provincia = "11")$poblacion
+f_cant <- under5("canton", "fecundidad_central", provincia = "11")$poblacion /
+  under5("canton", "oficial", provincia = "11")$poblacion
+round(c(province = f_prov, canton_min = min(f_cant), canton_max = max(f_cant)), 3)
+```
+
+**Reading.** The three levels agree, except for rounding to whole persons.
+Cantons receive almost the same factor as their province; the small differences
+come from rounding and from the distribution by single age. The scenario
+therefore does **not** inform about fertility differences between cantons of the
+same province.
+
+**Practise.** Which three provinces have the largest reduction?
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex5-practice}
+o <- under5("provincia", "oficial")
+ce <- under5("provincia", "fecundidad_central")
+o$diff_pct <- round(100 * (ce$poblacion[match(o$dpa_provin, ce$dpa_provin)] /
+                             o$poblacion - 1), 1)
+head(o[order(o$diff_pct), c("provincia", "diff_pct")], 3)
+```
+
+</details>
+
+#### Exercise 6. Why was the bayesTFR interval widened?
+
+**Question.** An 80% interval should leave 10% of the cases below it. Does
+bayesTFR achieve that in countries similar to Ecuador?
+
+**How it is done.** From the runs truncated at 2019 and 2022, take the countries
+with a TFR between 1.4 and 2.3. For each case compute
+$s = (\text{median}-\text{observed})/(\text{median}-\text{p10})$; if $s>1$, the
+value fell below the 10th percentile. The 90th percentile of $s$ is the factor
+that leaves out exactly 10%.
+
+```{r ex6}
+cases <- subset(read_result("bayestfr_calibracion_casos.csv"),
+                tgf_corte >= 1.4 & tgf_corte <= 2.3)
+c(countries = length(unique(cases$country_code)), cases = nrow(cases),
+  below_p10_pct = round(100 * mean(cases$observada < cases$p10), 1))
+
+cal_factor <- unname(quantile(cases$s, 0.9))
+round(cal_factor, 2)
+
+# Ecuador's 10th percentile before and after calibration
+bt <- subset(read_result("bayestfr_comparacion_tgf.csv"), anio %in% c(2030, 2035, 2050))
+data.frame(year = bt$anio, median = round(bt$bayes_p50, 2),
+           p10 = round(bt$bayes_p10, 2),
+           p10_calibrated = round(bt$bayes_p50 -
+                                    cal_factor * (bt$bayes_p50 - bt$bayes_p10), 2))
+```
+
+**Reading.** 13.5% fell below instead of 10%: the lower bound was too close to
+the median. Moving the 10th percentile 24% further away gives the values of
+`"fecundidad_bayesiana_p10"`.
+
+**Practise.** Does the problem get worse further ahead? Compute the percentage
+below the 10th percentile by horizon (in years).
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex6-practice}
+round(100 * tapply(cases$observada < cases$p10, cases$horizonte, mean), 1)
+```
+
+At four years it is clearly higher than at one. The factor was estimated on
+horizons of up to four years; beyond that it is an extrapolation.
+
+</details>
+
+#### Exercise 7. Which method predicted the decline best?
+
+**Question.** With data only up to 2019 or up to 2022, how wrong is each method
+in the following years?
+
+**How it is done.** Compute the mean absolute error,
+$\frac1n\sum|\text{projected}-\text{observed}|$, and how many values fell inside
+the intervals.
+
+```{r ex7}
+ev <- read_result("bayestfr_validacion_evaluacion.csv")
+methods <- c(bayesTFR = "bayes_mediana", constant = "constante",
+             central = "central", inec = "inec")
+mae <- sapply(methods, function(m) tapply(abs(ev[[m]] - ev$observada), ev$corte, mean))
+round(mae, 2)
+
+# Years evaluated and how many fell inside the 80% and 95% intervals
+aggregate(cbind(years = 1, in_80 = en_80, in_95 = en_95) ~ corte, data = ev, FUN = sum)
+```
+
+**Reading.** The central rule had the smallest error at both cut-offs (`corte`),
+and bayesTFR did better than a constant TFR. These are only 7 comparisons for one
+country, and the floor and half-life of the central rule were chosen knowing
+2025: this is an indication in its favour, not proof.
+
+**Practise.** Was bayesTFR always wrong in the same direction? Compute the signed
+error.
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex7-practice}
+data.frame(cutoff = ev$corte, year = ev$anio,
+           error = round(ev$bayes_mediana - ev$observada, 2))
+```
+
+Every error is positive and grows with the horizon: it is bias, not noise. That
+is why its median is treated as a high reference.
+
+</details>
+
+#### Exercise 8. How large is the mortality gap at ages 65 and over?
+
+**Question.** Do as many older people die as the projection assumes?
+
+**How it is done.** People aged 65 and over in $t$ who are not among those aged 66
+and over in $t+1$ are the deaths the projection assumes (migration is small at
+those ages). They are compared with registered deaths, multiplied by a constant
+calibrated on 2015–2019.
+
+```{r ex8}
+mort <- subset(read_result("mortalidad_cohortes.csv"), edad_desde == 65 & anio >= 2015)
+data.frame(period = mort$periodo, projection = mort$d_inec,
+           registered = round(mort$d_reg_aj), diff_pct = round(mort$dif_pct, 1),
+           covid = mort$covid)
+
+# Mean gap of the two post-pandemic periods
+gap <- -mean(mort$dif_pct[mort$anio >= 2022])
+round(c(gap_pct = gap, package_pct = 100 * pob_mortalidad()$desvio_inicial), 2)
+
+# Gap left in each year: it halves every 5 years
+year <- c(2022, 2027, 2035, 2050)
+setNames(round(gap * 2^(-(year - 2022) / 5), 1), year)
+```
+
+**Reading.** Registered deaths in 2022–2024 are 8.07% fewer than those of the
+projection. In 2017–2019 the gap had the opposite sign and a similar size, so two
+periods are not enough to assume it is permanent: that is why the scenario fades
+it out.
+
+**Practise.** Express the same gap the other way round: how many more deaths does
+the projection assume than those registered?
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex8-practice}
+post <- mort[mort$anio >= 2022, ]
+round(100 * (mean(post$d_inec / post$d_reg_aj) - 1), 1)
+```
+
+The base of the percentage changes, so it is not 8.07%. Always state the
+denominator when reporting it.
+
+</details>
+
+#### Exercise 9. Does a vaccination coverage change?
+
+**Question.** A programme records 190,000 vaccinated children under 1 in 2026
+(**fictitious figure**). What is its coverage, and how uncertain is it?
+
+**How it is done.** The same numerator is divided by the denominator of each
+scenario.
+
+```{r ex9}
+doses <- 190000
+scen <- c("oficial", "fecundidad_constante", "fecundidad_central", "fecundidad_baja",
+          "fecundidad_bayesiana_p90", "fecundidad_bayesiana",
+          "fecundidad_bayesiana_p10")
+denominator <- sapply(scen, infants)
+data.frame(scenario = scen, under_1 = unname(denominator),
+           coverage_pct = round(100 * doses / unname(denominator), 1))
+```
+
+**Reading.** With the official denominator coverage is below 75%; with the
+adjusted scenarios it lies between 85% and 90%. Most of the difference comes from
+correcting births that are already registered; the choice of variant matters much
+less, because in 2026 they all start from the same point. Report both the
+official coverage and that of the central scenario.
+
+**Practise.** How many children remain to be vaccinated to reach 95% under the
+official projection and under the central scenario?
+
+<details><summary><b>Show the answer</b></summary>
+
+```{r ex9-practice}
+round(0.95 * denominator[c("oficial", "fecundidad_central")] - doses)
+```
+
+The operational gap is very different: with the official denominator the
+programme would be looking for children who, according to the registers, were
+never born.
+
+</details>

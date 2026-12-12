@@ -3,9 +3,9 @@
 # ==============================================================================
 # Requiere 04_mortalidad.R (resultados/mortalidad_cohortes.csv).
 #
-# 04 mide, siguiendo a las cohortes, que la proyección del INEC supone en
-# 2022-2024 alrededor de un 8 % más de defunciones de 65 y más años que las
-# registradas (después de calibrar el subregistro con 2015-2019). El escenario
+# 04 mide, siguiendo a las cohortes, que en 2022-2024 las defunciones
+# registradas de 65 y más años (después de calibrar el subregistro con
+# 2015-2019) son un 8 % menos que las que supone la proyección. El escenario
 # "registrada" corrige ese desvío:
 #   1. Tasa de mortalidad que implica la proyección, por sexo, edad simple x
 #      (65-99) y periodo t -> t+1 (30 de junio a 30 de junio), siguiendo a la

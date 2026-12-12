@@ -99,8 +99,8 @@ systemd-inhibit --what=sleep:idle:handle-lid-switch --why="bayesTFR" \
 - Población 2035, escenario central (TGF hacia 1,20): −2,7 % frente a la
   proyección oficial; menores de 5 años en 2030: entre −4 % (Amazonía,
   Galápagos) y −34 % (Azuay).
-- Mortalidad: en 2022-2024 la proyección supone alrededor de un 8 % más
-  defunciones de 65 y más años que las registradas; la mortalidad registrada
+- Mortalidad: en 2022-2024 las defunciones registradas de 65 y más años son
+  alrededor de un 8 % menos que las que supone la proyección; la mortalidad registrada
   de 15 a 39 años es un 73 % mayor que en 2015-2019. El efecto conjunto sobre
   la población es menor de 0,1 % al año, por lo que los escenarios mantienen
   la mortalidad del INEC.
@@ -186,7 +186,7 @@ mujer o menos y los límites del 80 %, 0,03 o menos.
 | | 2030 | 2035 | 2040 | 2050 |
 |---|---|---|---|---|
 | bayesTFR, mediana | 1,35 | 1,33 | 1,31 | 1,29 |
-| bayesTFR, intervalo del 80 % | 1,14-1,53 | 1,03-1,57 | 0,99-1,59 | 0,93-1,62 |
+| bayesTFR, intervalo del 80 % | 1,13-1,53 | 1,03-1,57 | 0,99-1,59 | 0,93-1,62 |
 | bayesTFR, intervalo del 80 % calibrado (11) | 1,08-1,53 | 0,96-1,57 | 0,91-1,59 | 0,84-1,62 |
 | bayesTFR, intervalo del 95 % | 1,01-1,62 | 0,86-1,71 | 0,80-1,75 | 0,71-1,83 |
 | Proyección INEC | 1,60 | 1,59 | 1,60 | 1,62 |
@@ -409,7 +409,7 @@ trayectorias se llevan a la escala de registro con el factor nacional
 | Guayas | 1,47 | 1,38 (1,15-1,58) | 1,35 (1,04-1,62) |
 | Esmeraldas | 1,88 | 1,73 (1,45-1,97) | 1,67 (1,29-2,00) |
 | Orellana (la más alta) | 2,13 | 1,99 (1,68-2,28) | 1,92 (1,47-2,28) |
-| País | 1,41 | 1,35 (1,14-1,53) | 1,33 (1,03-1,57) |
+| País | 1,41 | 1,35 (1,13-1,53) | 1,33 (1,03-1,57) |
 
 ![TGF por provincia: registrada y proyectada con bayesTFR](resultados/bayestfr_provincias.png)
 
@@ -532,9 +532,9 @@ tabulados con la tendencia por parroquia.
 
 ## Escenario de mortalidad registrada
 
-`04_mortalidad.R` mide, siguiendo a las cohortes de 65 y más años, que la
-proyección supone en 2022-2023 y 2023-2024 un 8,07 % más de defunciones que
-las registradas, con el subregistro calibrado en 2015-2019. Antes de la
+`04_mortalidad.R` mide, siguiendo a las cohortes de 65 y más años, que en
+2022-2023 y 2023-2024 las defunciones registradas (con el subregistro
+calibrado en 2015-2019) son un 8,07 % menos que las que supone la proyección. Antes de la
 pandemia el desvío iba en sentido contrario: en 2017-2019, las defunciones
 registradas superaban en un 9 % a 11 % a las supuestas.
 `14_mortalidad_escenario.R` construye el escenario
