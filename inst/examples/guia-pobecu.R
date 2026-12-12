@@ -872,6 +872,10 @@ stopifnot(all(sumas_parroquiales$poblacion == cantones_ext$poblacion[i]))
 #' planificar con denominadores más cercanos a los nacimientos observados y para
 #' medir la sensibilidad de un indicador al supuesto de fecundidad.
 #'
+#' El método y la validación están resumidos en un artículo del sitio web, en
+#' [español](https://f-slg.github.io/pobecu/articles/fecundidad-registrada.html)
+#' y en [inglés](https://f-slg.github.io/pobecu/articles/registered-fertility.html).
+#'
 #' **En resumen:**
 #'
 #' - Los escenarios corrigen solo a las personas nacidas desde 2023. Los años
@@ -1540,8 +1544,8 @@ m80
 #'    rurales un 13 % menos. La brecha ya existía en 2023, así que se atribuye
 #'    sobre todo a la residencia declarada por la madre. Por eso las parroquias
 #'    conservan el factor de su cantón (ver `12_parroquias_nacimientos.R`).
-#' 7. **Artículo en el sitio web** con el método, la validación y las
-#'    referencias.
+#' 7. ~~**Artículo en el sitio web**~~ (hecho), en español y en inglés, con el
+#'    método, la validación y las referencias.
 #' 8. **Actualización anual** con cada publicación de estadísticas vitales del
 #'    INEC y **validación prospectiva** con los nacimientos de 2026.
 #'

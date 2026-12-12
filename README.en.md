@@ -392,6 +392,8 @@ mostly reflects the mother's declared residence, and parishes keep their
 canton's factor. Next: annual updates. Changes go to GitHub first; the next CRAN release will not be
 submitted before June 2027.
 
+> **Article in English:** [Scenarios adjusted to registered fertility: method
+> and validation](https://f-slg.github.io/pobecu/articles/registered-fertility.html).
 > The full method (including the model equations), the registered-versus-projected births table, the mortality
 > check (cohorts aged 65+), the limitations and the validation scripts are in
 > the [Spanish README](README.md#14-escenarios-ajustados-por-la-fecundidad-registrada)

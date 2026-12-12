@@ -15,6 +15,8 @@ fmt <- function(x, d = 0) format(round(x, d), big.mark = " ", decimal.mark = ","
                                  nsmall = d, scientific = FALSE)
 ```
 
+**Español** · [English](registered-fertility.html)
+
 Este artículo reúne el método y la validación de los escenarios de fecundidad
 de pobecu (argumento `escenario` de `poblacion()`, `pob_unir()`, `pob_tasa()`
 y `pob_mapa()`). Está escrito para quien necesita decidir si usar estos

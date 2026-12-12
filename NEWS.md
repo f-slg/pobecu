@@ -5,7 +5,9 @@
   deterministas, el contraste con bayesTFR (convergencia y reproducción), la
   validación fuera de muestra, la calibración, la sensibilidad, las
   provincias y parroquias, la mortalidad, qué escenario usar, limitaciones y
-  referencias. Solo está en el sitio; no se instala con el paquete.
+  referencias. En español y en inglés («Scenarios adjusted to registered
+  fertility: method and validation»). Solo está en el sitio; no se instala con
+  el paquete.
 
 * README: nueva sección «Ejemplos de los scripts» con la figura o la salida
   de cada script de `inst/scripts` y su código en un bloque desplegable

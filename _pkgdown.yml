@@ -46,6 +46,8 @@ navbar:
         href: articles/pobecu-geoecu.html
       - text: Escenarios de fecundidad registrada
         href: articles/fecundidad-registrada.html
+      - text: Registered fertility scenarios (English)
+        href: articles/registered-fertility.html
     news:
       text: Novedades
       href: news/index.html
