@@ -52,8 +52,43 @@ official INEC projections.
 registered births in `poblacion()`, `pob_unir()`, `pob_tasa()` and
 `pob_mapa()`. The official INEC projection is the default.
 
+[Test GitHub](#test-the-github-version-before-cran) ·
 [Installation in R](#installation-and-first-query) ·
 [Changelog](NEWS.md)
+
+### Test the GitHub version before CRAN
+
+The development version is open for testing. Start a new R session and
+install it in a temporary library to run this check alongside your usual
+installation.
+
+```r
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+test_library <- tempfile("pobecu-github-")
+dir.create(test_library)
+remotes::install_github("f-slg/pobecu", lib = test_library, upgrade = "never")
+library(pobecu, lib.loc = test_library)
+packageVersion("pobecu", lib.loc = test_library)
+
+check <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5),
+                    escenario = "fecundidad_central", procedencia = TRUE)
+check[c("anio", "edad", "poblacion", "origen_poblacion")]
+```
+
+The 2022 rows should show `estimacion_inec`, and ages 0 to 4 in 2025
+should show `escenario_pobecu`. The query uses five-year groups supplied
+with the package. To share an issue, [include your version, operating
+system and reproducible example](https://github.com/f-slg/pobecu/issues/new/choose).
+GitHub checks run on [Linux, macOS and Windows](https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml).
+
+<details>
+<summary>View a reproducible series for children under one</summary>
+
+![Population under one in Ecuador from 2020 to 2030, including the official projection, pobecu scenarios, an approximate band based on fertility percentiles, and registered births as points.](man/figures/README-script-05-serie.png)
+
+[Full R script](https://github.com/f-slg/pobecu/blob/main/inst/scripts/05_menores_un_anio.R)
+
+</details>
 
 <img src="man/figures/README-principal.png" width="100%" alt="Three panels: population of Ecuador 1950-2050, population pyramids for 2025 and 2050, and population density of the 221 cantons in 2025" />
 
