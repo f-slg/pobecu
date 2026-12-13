@@ -109,6 +109,21 @@ test_that("un archivo propio que no se puede leer se explica", {
                "No se pudo leer el archivo de edades simples")
 })
 
+test_that("la procedencia identifica un archivo propio por edad simple", {
+  cache_temporal()
+  carpeta <- tempfile("pobecu-propia-")
+  dir.create(carpeta)
+  on.exit(unlink(carpeta, recursive = TRUE), add = TRUE)
+  saveRDS(data.frame(nivel = "nacional", codigo = "00", anio = 2025L,
+                     area = "urbana", sexo = "mujer", edad = 0L, poblacion = 25L),
+          file.path(carpeta, "pobecu_edad_simple.rds"))
+  pobecu_usar_carpeta(carpeta)
+  d <- poblacion("nacional", anio = 2025, edad = "simple", procedencia = TRUE)
+  expect_identical(d$origen_poblacion, "archivo_personalizado")
+  expect_identical(d$revision_inec, NA_character_)
+  expect_identical(d$poblacion, 25L)
+})
+
 test_that("una cach\u00e9 da\u00f1ada se repara descargando de nuevo", {
   skip_on_cran()
   skip_if_offline("github.com")

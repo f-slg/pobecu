@@ -43,20 +43,33 @@
 #' @param escenario `"oficial"` (por defecto) para las cifras del INEC, o un
 #'   escenario de pobecu ajustado por la fecundidad registrada:
 #'   `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"`,
-#'   o los escenarios probabilísticos `"fecundidad_bayesiana"` (mediana de
+#'   o los escenarios `"fecundidad_bayesiana"` (mediana de la TGF de
 #'   bayesTFR), `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"`
-#'   (límites del intervalo del 80 %). Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
-#'   nacional y 2023-2035 en los demás). No son cifras oficiales; ver
-#'   [pob_escenarios()].
+#'   (trayectorias de los percentiles 10 y 90 de la TGF que dan límites
+#'   aproximados para la población). Solo cambian las cohortes nacidas desde
+#'   2023 (años 2023-2050 en el nivel nacional y 2023-2035 en los demás).
+#'   Son escenarios de pobecu. Ver [pob_escenarios()].
 #' @param mortalidad `"oficial"` (por defecto) para la mortalidad de la
 #'   proyección del INEC, o `"registrada"` para corregir la mortalidad de 65 y
 #'   más años con las defunciones registradas (desde 2023). Se combina con
 #'   cualquier `escenario`. No son cifras oficiales; ver [pob_mortalidad()].
+#' @param procedencia Si es `TRUE`, agrega a cada fila la procedencia de la
+#'   cifra y los parámetros de la consulta, como columnas que se conservan
+#'   al exportar a CSV o Excel.
 #'
 #' @return Un `data.frame` con los códigos y nombres del nivel (`dpa_provin`,
 #'   `provincia`, `dpa_canton`, `canton`, `dpa_parroq`, `parroquia`, según
 #'   corresponda), `anio`, las columnas de desagregación pedidas (`sexo`,
-#'   `area`, `edad`) y `poblacion`.
+#'   `area`, `edad`) y `poblacion`. Con `procedencia = TRUE` incluye:
+#'   * `origen_poblacion`: `"estimacion_inec"` hasta 2022,
+#'     `"proyeccion_inec"` desde 2023, `"estimacion_parroquial_pobecu"` o
+#'     `"escenario_pobecu"` cuando el cálculo incorpora un ajuste. Para
+#'     archivos propios de edad simple, el origen es
+#'     `"archivo_personalizado"`.
+#'   * `revision_inec`: revisión de la serie base (NA para archivos propios).
+#'   * `escenario` y `mortalidad`: opciones seleccionadas para la consulta.
+#'   * `version_pobecu`: versión del paquete.
+#'
 #'
 #' @seealso [pob_unir()] y [pob_tasa()] para unir la población con tus datos.
 #' @export
@@ -83,19 +96,25 @@
 #' poblacion("provincia", anio = 2035, provincia = "Azuay", edad = c(0, 5, 15),
 #'           escenario = "fecundidad_central")
 #'
+#' # Procedencia por fila para exportar a CSV
+#' poblacion("nacional", anio = 2022:2025, escenario = "fecundidad_central",
+#'           procedencia = TRUE)
+#'
 #' @examplesIf pobecu_datos_disponibles()
 #' # Edades simples (se descargan la primera vez)
 #' poblacion("provincia", anio = 2025, provincia = "Pichincha", edad = "simple")
 poblacion <- function(nivel = c("canton", "provincia", "parroquia", "nacional"),
                       anio = NULL, provincia = NULL, canton = NULL,
                       sexo = FALSE, area = FALSE, edad = NULL,
-                      escenario = "oficial", mortalidad = "oficial") {
+                      escenario = "oficial", mortalidad = "oficial",
+                      procedencia = FALSE) {
   nivel <- match.arg(nivel)
   escenario <- .validar_escenario(escenario)
   mortalidad <- .validar_mortalidad(mortalidad)
   anio <- .validar_anio(anio, nivel)
   .validar_logico(sexo, "sexo")
   .validar_logico(area, "area")
+  .validar_logico(procedencia, "procedencia")
 
   if (nivel == "nacional" && (!is.null(provincia) || !is.null(canton))) {
     stop("El nivel nacional no admite filtros por provincia o cant\u00f3n.", call. = FALSE)
@@ -125,8 +144,10 @@ poblacion <- function(nivel = c("canton", "provincia", "parroquia", "nacional"),
   d <- d[d$anio %in% anio, , drop = FALSE]
   if (!is.null(cod_prov)) d <- d[substr(d$codigo, 1, 2) %in% cod_prov, , drop = FALSE]
   if (!is.null(cod_cant)) d <- d[substr(d$codigo, 1, 4) %in% cod_cant, , drop = FALSE]
+  if (procedencia) base <- d$poblacion
   d <- .aplicar_escenario(d, nivel, escenario, modo$fuente)
   d <- .aplicar_mortalidad(d, nivel, mortalidad, modo$fuente)
+  if (procedencia) d$.ajustada <- d$poblacion != base
 
   # Edad
   if (!is.null(modo$cortes)) {
@@ -145,6 +166,10 @@ poblacion <- function(nivel = c("canton", "provincia", "parroquia", "nacional"),
   for (v in intersect(c("sexo", "area"), names(res))) res[[v]] <- as.character(res[[v]])
 
   res <- .agregar_nombres(res, nivel)
+  if (procedencia) {
+    archivo_inec <- modo$fuente != "simple" || isTRUE(.pobecu_env$simple_inec)
+    res <- .agregar_procedencia(res, nivel, escenario, mortalidad, archivo_inec)
+  }
   rownames(res) <- NULL
   if (nivel == "parroquia") .aviso_parroquia()
   res
@@ -248,9 +273,27 @@ poblacion <- function(nivel = c("canton", "provincia", "parroquia", "nacional"),
 # Suma `poblacion` por las columnas indicadas, conservando el orden y el tipo
 .agregar <- function(d, por) {
   clave <- do.call(paste, c(unname(as.list(d[por])), sep = "\r"))
-  suma <- rowsum(as.numeric(d$poblacion), clave, reorder = FALSE)
+  valores <- as.numeric(d$poblacion)
+  if (!is.null(d$.ajustada)) valores <- cbind(valores, d$.ajustada)
+  suma <- rowsum(valores, clave, reorder = FALSE)
   res <- d[!duplicated(clave), por, drop = FALSE]
   res$poblacion <- as.integer(round(suma[, 1]))
+  if (ncol(suma) > 1L) res$.ajustada <- suma[, 2L] > 0
+  res
+}
+
+.agregar_procedencia <- function(res, nivel, escenario, mortalidad, archivo_inec) {
+  n <- nrow(res)
+  origen <- ifelse(res$anio <= 2022, "estimacion_inec", "proyeccion_inec")
+  if (nivel == "parroquia") origen <- rep("estimacion_parroquial_pobecu", n)
+  origen[res$.ajustada] <- "escenario_pobecu"
+  if (!archivo_inec) origen <- rep("archivo_personalizado", n)
+  res$.ajustada <- NULL
+  res$origen_poblacion <- as.character(origen)
+  res$revision_inec <- rep(if (archivo_inec) .pobecu_revision else NA_character_, n)
+  res$escenario <- rep(escenario, n)
+  res$mortalidad <- rep(mortalidad, n)
+  res$version_pobecu <- rep(as.character(utils::packageVersion("pobecu")), n)
   res
 }
 

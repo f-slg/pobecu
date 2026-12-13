@@ -67,6 +67,33 @@ poblacion("nacional", anio = c(2022, 2025, 2030))
 pob_fuentes()                                   # available coverage
 ```
 
+### Exporting figures with their provenance
+
+In the development version, `poblacion(procedencia = TRUE)` includes five
+columns that travel with the data in CSV and Excel.
+
+| Column | Meaning |
+|---|---|
+| `origen_poblacion` | `estimacion_inec` identifies official estimates through 2022, `proyeccion_inec` identifies official projections from 2023, and `estimacion_parroquial_pobecu` identifies parish estimates. `escenario_pobecu` identifies figures that incorporate a fertility or mortality adjustment. `archivo_personalizado` identifies a custom single-age file. |
+| `revision_inec` | The INEC revision underlying the figure, or `NA` for a custom file. |
+| `escenario` | The fertility setting requested for the query, including rows that retain their base figure. |
+| `mortalidad` | The selected mortality setting, `"oficial"` or `"registrada"`. |
+| `version_pobecu` | The version of pobecu used to generate the table. |
+
+```r
+population <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5, 65),
+                        escenario = "fecundidad_central", mortalidad = "registrada",
+                        procedencia = TRUE)
+population[c("anio", "edad", "poblacion", "origen_poblacion")]
+write.csv(population, "population_ecuador.csv", row.names = FALSE, fileEncoding = "UTF-8")
+```
+
+The query labels the 2022 estimates, the official 2025 projection for ages
+5 to 64, and the adjusted figures. The [export script](#ready-to-use-scripts)
+includes provenance for all four territorial levels. Five-year scenarios
+work with the data supplied in the package. Single-year ages and age breaks
+within a five-year group require the single-age file.
+
 ## Querying territories and years
 
 Names are matched ignoring case and accents, and numeric codes recover their
@@ -231,7 +258,7 @@ registered in 2024-2025 than the projection implies. pobecu now offers three
 | `"fecundidad_central"` | TFR converges to 1.20 (half-life 5 years) |
 | `"fecundidad_baja"` | TFR converges to 1.00 |
 | `"fecundidad_bayesiana"` | TFR follows the bayesTFR median (UN fertility model fed with the registered TFR; 1.33 in 2035) |
-| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Bounds of the bayesTFR 80% interval (0.96 and 1.57 in 2035); the lower one calibrated on the out-of-sample validation |
+| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Trajectories based on the 10th and 90th percentiles of bayesTFR's TFR (0.96 and 1.57 in 2035). The lower TFR bound was calibrated on the out-of-sample validation |
 
 ```r
 pob_escenarios()   # assumptions and method (?pob_escenarios)
@@ -326,9 +353,9 @@ projection; the effect concentrates on children (−34% under-5s in Azuay in
 | If you need… | Use |
 |---|---|
 | Figures comparable with INEC or Ministry of Public Health publications, or historical series | `"oficial"` (default) |
-| Planning services for children (vaccines, well-child visits, school places, supplies) | `"fecundidad_central"`, alongside `"oficial"` |
+| Planning services for children | `"fecundidad_central"` as a planning assumption, alongside `"oficial"`. Its floor and half-life were chosen using the 2025 data. |
 | A plausible upper bound if fertility stops falling | `"fecundidad_constante"` |
-| An 80% probability interval for future fertility | `"fecundidad_bayesiana"` with `"fecundidad_bayesiana_p10"` and `"fecundidad_bayesiana_p90"` (the median is a high reference, see the validation below) |
+| Sensitivity to future fertility | `"fecundidad_bayesiana"` with `"fecundidad_bayesiana_p10"` and `"fecundidad_bayesiana_p90"`. The TFR percentiles yield approximate population bounds. |
 | A stress test with a sharp, sustained decline | `"fecundidad_baja"` |
 | Denominators for older people, especially 80+ | `mortalidad = "registrada"`, alongside the official one |
 
@@ -338,7 +365,9 @@ to the next, registered deaths in 2022–2024 (after calibrating under-registrat
 on 2015–2019) are about 8% fewer than the projection assumes. The gap is
 halved every 5 years, since only two post-COVID years are available. It adds
 2.4% to the population aged 80+ in 2030 and 2.2% in 2035, and under 0.1% to
-the total; it combines with any fertility scenario (see `?pob_mortalidad`).
+the total. It combines with any fertility scenario. The five-year mortality
+factors are weighted using national single-age figures and give an
+approximation by territory and area. See `?pob_mortalidad`.
 
 ### Comparison with the UN fertility model (bayesTFR)
 
@@ -444,12 +473,13 @@ bayesTFR **underestimated the decline**: from 2019 it expected 1.86 children
 per woman in 2025, against 1.41 registered, and the 2024–2025 values fell in
 the 1st–4th percentile of its trajectories. Ecuador's decline since 2019
 (about 0.09 per year) is faster than almost any the model learned from. The
-bayesTFR median is therefore a **high** reference for Ecuador, and
-`"fecundidad_central"` remains the recommended planning scenario. Caveats:
-the central rule's floor and half-life were chosen knowing 2025, INEC's
-Revision 2024 is not fully out of sample for the 2019 cut-off, and the
-validation runs are shorter (10,000 iterations; the 2022 cut-off has 38 of
-106 parameters above 1.1), so their intervals are approximate
+bayesTFR median is therefore a **high** reference for Ecuador.
+`"fecundidad_central"` is a planning assumption whose prospective
+performance can be assessed with data after 2025. Its floor and half-life
+were chosen using the 2025 data. INEC's Revision 2024 also draws on data
+after the 2019 cut-off. The validation runs used 10,000 iterations, and 38
+of 106 parameters were above 1.1 for the 2022 cut-off, so their intervals
+are approximate
 ([details](https://github.com/f-slg/pobecu/blob/main/validacion/estadisticas-vitales/README.md)).
 
 **Calibration of the interval.** The same runs predict every country, so they
@@ -484,10 +514,34 @@ same seed changed the median TFR by 0.013 or less between 2030 and 2050, and the
 10th and 90th percentiles by 0.015 or less (Monte Carlo variation).
 
 **Limitations.** The TFR floors are scenario assumptions; the 2025 figures are
-provisional; the long-term level of bayesTFR is estimated from few countries;
-within provinces, cantons and parishes the factor is the same for men and women
-and for urban and rural areas; cantons have no differential of their own; and
-migration is that of the official projection.
+provisional and the long-term level of bayesTFR is estimated from few countries.
+The single-age factor is shared across sexes and areas within each province
+or canton. From 2023 to 2035, national figures sum provincial figures by sex
+and area. Five-year factors are weighted within each sex and area, and
+parishes use the canton factor weighted over both areas. Cantons inherit
+their province's adjustment. Migration follows the official projection.
+
+#### Checking consistency between age groups
+
+The central scenario for girls aged 0 to 4 in rural Ecuador in 2025 can be
+queried directly or calculated by adding ages 0 and 1 to 4. The second query
+uses the single-age file because the age break at 1 splits a five-year group.
+
+```r
+rural_girls <- function(age_breaks) {
+  x <- poblacion("nacional", anio = 2025, sexo = TRUE, area = TRUE,
+                 edad = age_breaks, escenario = "fecundidad_central")
+  subset(x, sexo == "mujer" & area == "rural")
+}
+grouped <- rural_girls(c(0, 5))
+split <- rural_girls(c(0, 1, 5))
+c(age_0_to_4 = grouped$poblacion[grouped$edad == "0-4"],
+  summed = sum(split$poblacion[split$edad %in% c("0", "1-4")]))
+```
+
+The direct query gives 247,977 and the sum gives 247,976. Each output row is
+rounded after aggregation. In version 0.4.0 the difference was 289 because
+the five-year factor was weighted across both areas together.
 
 ### Worked exercises: recomputing the results step by step
 
@@ -1218,8 +1272,8 @@ file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"),
 | `01_coberturas_vacunacion.R` | Vaccination coverage among children under one, by province, with the official and the central-scenario denominators; flags coverage above 100% and draws a dumbbell chart |
 | `02_tasas_parroquiales.R` | Parish rates with exact Poisson confidence intervals and a correct canton rate (sum of cases and population, not an average of rates); accepts urban and CONALI parish codes |
 | `03_escenarios_territorio.R` | The four scenarios for a province or canton, total population and under-5s, as a table, chart and PNG |
-| `04_exportar_poblacion.R` | Exports the four territorial levels by sex and age group to Excel-friendly UTF-8 CSV and, with `writexl`, to .xlsx (Power BI, Looker Studio, QGIS), with a parish–canton consistency check |
-| `05_menores_un_anio.R` | Under-1 population, 2020–2030: official projection versus the scenarios, with the 80% interval, registered births and the difference by province or canton |
+| `04_exportar_poblacion.R` | Exports the four territorial levels by sex and age group to Excel-friendly UTF-8 CSV and, with `writexl`, to .xlsx (Power BI, Looker Studio, QGIS), with row-level provenance and a parish–canton consistency check |
+| `05_menores_un_anio.R` | Under-1 population, 2020–2030: official projection versus the scenarios, with approximate population bounds, registered births and the difference by province or canton |
 
 The Spanish README has an **examples section** with each script's chart and
 output, and the full code in a collapsible block below each one

@@ -185,6 +185,8 @@ pobecu_datos_disponibles <- function() {
            "da\u00f1ado. Reempl\u00e1zalo o usa pobecu_usar_carpeta(NULL) para descargarlo.",
            call. = FALSE)
     }
+    .pobecu_env$simple_inec <- exists(ruta, envir = .cache_verificada, inherits = FALSE) ||
+      identical(unname(tools::md5sum(ruta)), .pobecu_md5)
     .pobecu_env$simple <- datos
   }
   .pobecu_env$simple

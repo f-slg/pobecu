@@ -281,12 +281,14 @@ pob_mortalidad()
 ## 9. Qué escenario usar
 
 - **Cifras comparables con publicaciones oficiales:** `"oficial"`.
-- **Planificación de servicios para la niñez:** `"fecundidad_central"`, que
-  tuvo el menor error en la validación y queda dentro del intervalo de
-  bayesTFR en el país y en todas las provincias.
-- **Rango de incertidumbre:** `"fecundidad_bayesiana_p10"` y
-  `"fecundidad_bayesiana_p90"`. Los percentiles no suman entre territorios:
-  cada nivel debe leerse por separado.
+- **Planificación de servicios para la niñez.** Usa `"fecundidad_central"`
+  como supuesto de trabajo y compáralo con `"oficial"`. Su piso y semivida
+  se eligieron conociendo el dato de 2025. La evaluación prospectiva
+  requiere registros posteriores.
+- **Sensibilidad a la fecundidad futura.** `"fecundidad_bayesiana_p10"` y
+  `"fecundidad_bayesiana_p90"` siguen los percentiles de la TGF. Cada
+  trayectoria se puede sumar entre territorios y da un límite aproximado
+  para la población.
 - **Sensibilidad de un indicador:** calcularlo con `"oficial"`,
   `"fecundidad_central"` y `"fecundidad_baja"`.
 
@@ -299,8 +301,11 @@ pob_mortalidad()
   reciente.
 - El nivel de largo plazo de bayesTFR se estima con pocos países que ya
   pasaron por fecundidad muy baja.
-- La migración es la de la proyección oficial, y el factor de cada provincia
-  se aplica igual a hombres y mujeres y a las áreas urbana y rural.
+- La migración sigue la proyección oficial. El factor por edad simple de
+  cada provincia o cantón se aplica por igual a ambos sexos y áreas. El
+  nacional se obtiene sumando las provincias por sexo y área hasta 2035.
+  Para los grupos quinquenales se pondera por sexo y área. Las parroquias
+  usan el factor de su cantón ponderado sobre ambas áreas.
 - Los escenarios se revisarán con cada publicación anual de estadísticas
   vitales del INEC y se validarán con los nacimientos de 2026.
 

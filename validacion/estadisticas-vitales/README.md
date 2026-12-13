@@ -27,7 +27,11 @@ repositorio, en este orden:
 `R/sysdata.rda` los factores que usa el paquete. 03 y 06 copian además sus
 figuras principales a `man/figures/` (`README-escenarios-tgf.png`,
 `README-escenarios-nacimientos.png` y `README-escenarios-bayestfr.png`), que
-se muestran en la sección 14 del README del paquete.
+se muestran en la sección 14 del README del paquete. La opción
+`--usar-resultados` vuelve a generar los factores de `R/sysdata.rda` con
+el RDS y los CSV que ya produjo 03. Los factores quinquenales se ponderan
+por sexo y área a partir de las edades simples, y para las parroquias
+se usa la ponderación cantonal de ambas áreas.
 
 Los años 2020 y 2021 (COVID-19) se excluyen de todo ajuste. Los insumos del
 INEC (`insumos/`) y los archivos pesados de `resultados/` (`*.rds`, `*.gz`) no

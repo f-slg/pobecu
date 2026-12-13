@@ -1,5 +1,19 @@
 # pobecu (development version)
 
+* Los escenarios de fecundidad ponderan cada factor quinquenal por sexo y
+  área. Las edades simples y los grupos quinquenales coinciden salvo por
+  el redondeo. Entre 2023 y 2035, el total nacional por sexo, área y edad
+  se obtiene sumando las provincias. Las parroquias usan el factor de su
+  cantón ponderado sobre ambas áreas.
+
+* `poblacion(procedencia = TRUE)` incluye el origen de cada cifra, la
+  revisión del INEC, las opciones de fecundidad y mortalidad y la versión
+  de pobecu. El script de exportación incluye esas columnas en CSV y Excel.
+
+* La documentación presenta `"fecundidad_central"` como un supuesto de
+  planificación. Las trayectorias `p10` y `p90` siguen los percentiles de
+  la TGF y dan límites aproximados para la población.
+
 * README en español y en inglés: nueva sección de ejercicios resueltos que
   rehacen paso a paso las cifras de los escenarios (nacimientos implícitos, TGF,
   variantes, factor de una cohorte, coherencia territorial, calibración,
