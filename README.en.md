@@ -72,11 +72,11 @@ R](#installation-and-first-query) ·
 
 ### Test the GitHub version before CRAN
 
-![Try the pobecu development version on GitHub. Population scenarios for
-Ecuador. Illustrative
-image.](reference/figures/README-prueba-github.jpg)
+![Loja province in 2030, ages 0 to 4. Official INEC projection, 35,513.
+Central pobecu scenario,
+26,067.](reference/figures/README-prueba-github.jpg)
 
-[View the eight-slide carousel in Spanish
+[Read the technical note in Spanish
 (PDF)](https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf)
 
 The development version is open for testing. Start a new R session and
