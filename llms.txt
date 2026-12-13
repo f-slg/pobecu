@@ -52,6 +52,13 @@ cambios](https://github.com/f-slg/pobecu/blob/main/NEWS.md)
 
 ### Prueba la versión de GitHub antes de CRAN
 
+![Prueba las novedades de pobecu desde GitHub. Escenarios de población
+para Ecuador. Imagen
+ilustrativa.](reference/figures/README-prueba-github.jpg)
+
+[Ver el carrusel de ocho láminas
+(PDF)](https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf)
+
 La versión de desarrollo está abierta a pruebas. Usa una sesión nueva de
 R para instalarla en una biblioteca temporal y verificar una consulta.
 Así puedes probar las novedades junto a tu instalación habitual.
