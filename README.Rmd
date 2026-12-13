@@ -67,8 +67,44 @@ oficiales del INEC.
 nacimientos registrados en `poblacion()`, `pob_unir()`, `pob_tasa()` y
 `pob_mapa()`. La proyección oficial del INEC es la opción por defecto.
 
+[Prueba GitHub](#prueba-la-versión-de-github-antes-de-cran) ·
 [Instalación en R](https://github.com/f-slg/pobecu#1-instalaci%C3%B3n-y-primera-consulta) ·
 [Historial de cambios](https://github.com/f-slg/pobecu/blob/main/NEWS.md)
+
+### Prueba la versión de GitHub antes de CRAN
+
+La versión de desarrollo está abierta a pruebas. Usa una sesión nueva de R
+para instalarla en una biblioteca temporal y verificar una consulta. Así
+puedes probar las novedades junto a tu instalación habitual.
+
+```{r prueba-github, eval=FALSE}
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+biblioteca <- tempfile("pobecu-github-")
+dir.create(biblioteca)
+remotes::install_github("f-slg/pobecu", lib = biblioteca, upgrade = "never")
+library(pobecu, lib.loc = biblioteca)
+packageVersion("pobecu", lib.loc = biblioteca)
+
+prueba <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5),
+                    escenario = "fecundidad_central", procedencia = TRUE)
+prueba[c("anio", "edad", "poblacion", "origen_poblacion")]
+```
+
+Las filas de 2022 deben aparecer como `estimacion_inec`. El grupo de 0 a 4
+años de 2025 debe aparecer como `escenario_pobecu`. La consulta usa los
+grupos quinquenales incluidos en el paquete. Si observas una diferencia,
+[abre un reporte](https://github.com/f-slg/pobecu/issues/new/choose) con la
+versión, tu sistema operativo y el ejemplo que ejecutaste. Las pruebas en
+GitHub cubren [Linux, macOS y Windows](https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml).
+
+<details>
+<summary>Ver una serie reproducible de menores de un año</summary>
+
+![Población menor de un año en Ecuador de 2020 a 2030. Se muestra la proyección oficial, los escenarios de pobecu, una banda aproximada basada en los percentiles de fecundidad y los nacimientos registrados como puntos.](man/figures/README-script-05-serie.png)
+
+[Script completo en R](https://github.com/f-slg/pobecu/blob/main/inst/scripts/05_menores_un_anio.R)
+
+</details>
 
 Este README se genera ejecutando [README.Rmd](https://github.com/f-slg/pobecu/blob/main/README.Rmd): las salidas `#>` son
 resultados reales de R y las figuras se producen con el código que las precede.
