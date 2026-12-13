@@ -13,7 +13,8 @@ poblacion(
   area = FALSE,
   edad = NULL,
   escenario = "oficial",
-  mortalidad = "oficial"
+  mortalidad = "oficial",
+  procedencia = FALSE
 )
 }
 \arguments{
@@ -57,22 +58,37 @@ están disponibles para parroquias.}
 \item{escenario}{\code{"oficial"} (por defecto) para las cifras del INEC, o un
 escenario de pobecu ajustado por la fecundidad registrada:
 \code{"fecundidad_constante"}, \code{"fecundidad_central"}, \code{"fecundidad_baja"},
-o los escenarios probabilísticos \code{"fecundidad_bayesiana"} (mediana de
+o los escenarios \code{"fecundidad_bayesiana"} (mediana de la TGF de
 bayesTFR), \code{"fecundidad_bayesiana_p10"} y \code{"fecundidad_bayesiana_p90"}
-(límites del intervalo del 80 \%). Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
-nacional y 2023-2035 en los demás). No son cifras oficiales; ver
-\code{\link[=pob_escenarios]{pob_escenarios()}}.}
+(trayectorias de los percentiles 10 y 90 de la TGF que dan límites
+aproximados para la población). Solo cambian las cohortes nacidas desde
+2023 (años 2023-2050 en el nivel nacional y 2023-2035 en los demás).
+Son escenarios de pobecu. Ver \code{\link[=pob_escenarios]{pob_escenarios()}}.}
 
 \item{mortalidad}{\code{"oficial"} (por defecto) para la mortalidad de la
 proyección del INEC, o \code{"registrada"} para corregir la mortalidad de 65 y
 más años con las defunciones registradas (desde 2023). Se combina con
 cualquier \code{escenario}. No son cifras oficiales; ver \code{\link[=pob_mortalidad]{pob_mortalidad()}}.}
+
+\item{procedencia}{Si es \code{TRUE}, agrega a cada fila la procedencia de la
+cifra y los parámetros de la consulta, como columnas que se conservan
+al exportar a CSV o Excel.}
 }
 \value{
 Un \code{data.frame} con los códigos y nombres del nivel (\code{dpa_provin},
 \code{provincia}, \code{dpa_canton}, \code{canton}, \code{dpa_parroq}, \code{parroquia}, según
 corresponda), \code{anio}, las columnas de desagregación pedidas (\code{sexo},
-\code{area}, \code{edad}) y \code{poblacion}.
+\code{area}, \code{edad}) y \code{poblacion}. Con \code{procedencia = TRUE} incluye:
+\itemize{
+\item \code{origen_poblacion}: \code{"estimacion_inec"} hasta 2022,
+\code{"proyeccion_inec"} desde 2023, \code{"estimacion_parroquial_pobecu"} o
+\code{"escenario_pobecu"} cuando el cálculo incorpora un ajuste. Para
+archivos propios de edad simple, el origen es
+\code{"archivo_personalizado"}.
+\item \code{revision_inec}: revisión de la serie base (NA para archivos propios).
+\item \code{escenario} y \code{mortalidad}: opciones seleccionadas para la consulta.
+\item \code{version_pobecu}: versión del paquete.
+}
 }
 \description{
 Consulta la población de un nivel territorial y uno o varios años, con la
@@ -109,6 +125,10 @@ plot(nac$anio, nac$poblacion / 1e6, type = "l",
 # Escenario ajustado por la fecundidad registrada (no oficial)
 poblacion("provincia", anio = 2035, provincia = "Azuay", edad = c(0, 5, 15),
           escenario = "fecundidad_central")
+
+# Procedencia por fila para exportar a CSV
+poblacion("nacional", anio = 2022:2025, escenario = "fecundidad_central",
+          procedencia = TRUE)
 
 \dontshow{if (pobecu_datos_disponibles()) withAutoprint(\{ # examplesIf}
 # Edades simples (se descargan la primera vez)

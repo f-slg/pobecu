@@ -3,8 +3,8 @@
 # ==============================================================================
 # Revisa la población de 0 años (menores de 1 año) en un rango de años:
 #   1. Serie por escenario: proyección oficial del INEC y escenarios de pobecu
-#      ajustados por la fecundidad registrada, con el intervalo del 80 % de los
-#      escenarios bayesianos.
+#      ajustados por la fecundidad registrada, con una banda de población
+#      aproximada derivada de los percentiles de fecundidad de bayesTFR.
 #   2. Diferencia de cada escenario con la proyección oficial (personas y %).
 #   3. En el país: nacimientos registrados por el INEC y cociente entre la
 #      población de 0 años al 30 de junio y los nacimientos del año (cuánto se
@@ -125,15 +125,14 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
     scale_linetype_manual(values = c("solid", "longdash", "solid", "longdash", "dotted")) +
     scale_x_continuous(breaks = anios) +
     labs(title = paste0(nombre, ": menores de 1 año"),
-         subtitle = "Población de 0 años al 30 de junio. Banda: intervalo del 80 % de bayesTFR",
+         subtitle = "Población de 0 años al 30 de junio",
          x = NULL, y = "Miles", color = NULL, linetype = NULL,
-         caption = "Fuente: INEC, Revisión 2024 y Nacidos Vivos; escenarios de pobecu (no oficiales).") +
+         caption = "Banda aproximada a partir de la fecundidad p10–p90 de bayesTFR.\nFuente: INEC, Revisión 2024 y Nacidos Vivos. Escenarios de pobecu.") +
     theme_minimal(base_size = 12) + theme(legend.position = "bottom")
   if (is.null(territorio)) {
     g <- g + geom_point(data = nac[nac$anio %in% anios, ], aes(anio, nacimientos / 1000),
                         inherit.aes = FALSE, shape = 21, fill = "white", size = 2.5) +
-      labs(subtitle = paste("Población de 0 años al 30 de junio. Puntos: nacimientos registrados.",
-                            "Banda: intervalo del 80 % de bayesTFR"))
+      labs(subtitle = "Población de 0 años al 30 de junio. Puntos: nacimientos registrados")
   }
   ggsave(archivo("serie", "png"), g, width = 10, height = 6, dpi = 150, bg = "white")
 

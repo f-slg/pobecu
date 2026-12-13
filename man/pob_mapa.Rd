@@ -60,11 +60,12 @@ en \code{geoecu::read_cantones()}.}
 \item{escenario}{\code{"oficial"} (por defecto) para las cifras del INEC, o un
 escenario de pobecu ajustado por la fecundidad registrada:
 \code{"fecundidad_constante"}, \code{"fecundidad_central"}, \code{"fecundidad_baja"},
-o los escenarios probabilísticos \code{"fecundidad_bayesiana"} (mediana de
+o los escenarios \code{"fecundidad_bayesiana"} (mediana de la TGF de
 bayesTFR), \code{"fecundidad_bayesiana_p10"} y \code{"fecundidad_bayesiana_p90"}
-(límites del intervalo del 80 \%). Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
-nacional y 2023-2035 en los demás). No son cifras oficiales; ver
-\code{\link[=pob_escenarios]{pob_escenarios()}}.}
+(trayectorias de los percentiles 10 y 90 de la TGF que dan límites
+aproximados para la población). Solo cambian las cohortes nacidas desde
+2023 (años 2023-2050 en el nivel nacional y 2023-2035 en los demás).
+Son escenarios de pobecu. Ver \code{\link[=pob_escenarios]{pob_escenarios()}}.}
 
 \item{mortalidad}{\code{"oficial"} (por defecto) para la mortalidad de la
 proyección del INEC, o \code{"registrada"} para corregir la mortalidad de 65 y

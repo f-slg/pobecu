@@ -431,12 +431,52 @@ head(detalle_mapa[c("canton", "poblacion", "area_km2", "densidad")])
 
 ## 10. Guardar resultados y trabajar sin conexión
 
+### Procedencia de cada cifra
+
+En la versión de desarrollo, `poblacion(procedencia = TRUE)` añade cinco
+columnas que se conservan al exportar. Si omites el argumento, recibes las
+columnas habituales de la consulta.
+
+| Columna | Qué registra |
+|---|---|
+| `origen_poblacion` | `estimacion_inec` para las estimaciones oficiales hasta 2022 y `proyeccion_inec` para las proyecciones oficiales desde 2023. `estimacion_parroquial_pobecu` identifica las cifras parroquiales del paquete. `escenario_pobecu` indica que el cálculo de la fila incorpora un ajuste de fecundidad o mortalidad. `archivo_personalizado` identifica un archivo de edades simples distinto del publicado por pobecu. |
+| `revision_inec` | Revisión del INEC que sirve de base. Para un archivo personalizado se devuelve `NA`. |
+| `escenario` | La opción de fecundidad que solicitaste, incluso en las filas que mantienen su cifra base. |
+| `mortalidad` | La opción de mortalidad que solicitaste, `"oficial"` o `"registrada"`. |
+| `version_pobecu` | Versión del paquete con la que se generó la tabla. |
+
+En el ejemplo siguiente, todas las filas llevan los mismos parámetros de
+consulta. El origen distingue las estimaciones oficiales de 2022, la
+proyección para las edades de 5 a 64 años en 2025 y las filas que incorporan
+un ajuste.
+
+```{r procedencia-tabla}
+serie <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5, 65),
+                   escenario = "fecundidad_central", mortalidad = "registrada",
+                   procedencia = TRUE)
+serie[c("anio", "edad", "poblacion", "origen_poblacion")]
+```
+
 ```{r exportar, eval=FALSE}
 # En la carpeta de trabajo de tu sesión de R
+write.csv(serie, "poblacion_nacional.csv", row.names = FALSE, fileEncoding = "UTF-8")
 write.csv(tasas, "tasas_cantonales.csv", row.names = FALSE, fileEncoding = "UTF-8")
 ggsave("poblacion_nacional.png", grafico_serie, width = 9, height = 5, dpi = 300)
 ggsave("densidad_loja.png", grafico_mapa, width = 8, height = 6, dpi = 300)
+```
 
+Para exportar los cuatro niveles a CSV y Excel, usa el script
+[`04_exportar_poblacion.R`](#ejemplos-de-los-scripts).
+El script incluye la procedencia en todas las tablas.
+
+### Datos disponibles sin conexión
+
+Las tablas quinquenales y los factores de los escenarios vienen con el
+paquete, de modo que puedes consultar `edad = "quinquenal"` o cortes
+múltiplos de 5 sin descargar datos. Las edades simples y los cortes que
+dividen un quinquenio requieren el archivo de edades simples.
+
+```{r preparar-datos-simples, eval=FALSE}
 # Preparar las edades simples mientras hay Internet
 poblacion("nacional", anio = 2025, edad = "simple")
 pobecu_cache_dir()
@@ -969,7 +1009,7 @@ pob_escenarios()
 | `"fecundidad_central"` | La TGF converge a 1,20; recorre la mitad de la distancia cada 5 años. |
 | `"fecundidad_baja"` | La TGF converge a 1,00 con la misma velocidad. |
 | `"fecundidad_bayesiana"` | La TGF sigue la mediana de bayesTFR, el modelo de fecundidad de la ONU, alimentado con la TGF registrada (1,33 en 2035). |
-| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Límites del intervalo del 80 % de bayesTFR (0,96 y 1,57 en 2035); el inferior, calibrado con la validación fuera de muestra. |
+| `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Trayectorias de los percentiles 10 y 90 de la TGF de bayesTFR (0,96 y 1,57 en 2035). El límite inferior de la TGF se calibró con la validación fuera de muestra. |
 
 Las TGF de la tabla están en la escala de los **nacimientos registrados**, que
 es la misma con la que se comparan los escenarios con la proyección oficial;
@@ -983,7 +1023,7 @@ la distancia que les falta: la central pasa por 1,31 en 2030, 1,25 en 2035 y
 
 ![Tasa global de fecundidad registrada, implícita en la proyección oficial y supuesta en cada escenario](man/figures/README-escenarios-tgf.png)
 
-### Qué cambia y qué no
+### Cohortes y territorios del ajuste
 
 Los escenarios solo modifican a las personas nacidas desde 2023, el primer año
 que el Censo 2022 no observó. En cada año $t$ cambian las edades de 0 a
@@ -1008,26 +1048,49 @@ round(xtabs(cociente ~ anio + edad, data = subset(cociente, anio == 2030 & edad 
 
 En 2030, la población de 7 años apenas cambia (−2 %), porque los nacimientos
 de 2023 aún eran cercanos a la proyección; los menores de 5 años son entre un
-15 % y un 18 % menos. Cada cohorte conserva su factor al envejecer. Lo que
-**no** cambia:
+15 % y un 18 % menos. Cada cohorte conserva su ajuste al envejecer.
 
-- **Los años hasta 2022**, en todos los niveles, incluidas las estimaciones
-  parroquiales de 2010–2022. Los escenarios no sirven para reconstruir el
-  pasado: ese tramo se apoya en los censos.
-- **La mortalidad y la migración por edad y sexo**, que son las de la
-  proyección del INEC.
-- **La distribución dentro de cada provincia.** Cada provincia aplica su
-  propio diferencial de nacimientos, pero los cantones heredan el factor de su
-  provincia y las parroquias el de su cantón: la participación de cada cantón
-  en su provincia y de cada parroquia en su cantón es la misma que sin
-  escenario, salvo redondeo.
-- **La proporción por sexo y área.** En provincias, cantones y parroquias el
-  factor es igual para hombres y mujeres y para las áreas urbana y rural.
+- **Hasta 2022.** Las consultas devuelven las estimaciones históricas del INEC
+  o las estimaciones parroquiales de pobecu.
+- **Por edad simple.** Cada cantón hereda el factor de su provincia para
+  una edad dada y lo aplica a ambos sexos y áreas. Entre 2023 y 2035, el
+  resultado nacional por edad, sexo y área se obtiene sumando las provincias.
+- **Por grupo quinquenal.** Se ponderan los factores usando la población de
+  cada edad simple dentro del mismo sexo y área. La composición por edades
+  puede diferir entre áreas, por lo que sus factores quinquenales también
+  pueden diferir.
+- **En parroquias.** El factor se calcula para el conjunto del cantón, por
+  sexo y grupo quinquenal. Cada parroquia recibe ese factor y las sumas se
+  comparan con el total cantonal de ambas áreas.
 
 El nivel nacional se ajusta de 2023 a 2050 y los demás niveles de 2023 a 2035,
 los años que cubre la proyección del INEC en cada nivel. Desde 2035, las
 primeras mujeres nacidas en 2023 cumplen 12 años y el escenario reduce también,
 poco a poco, los nacimientos que tendrán (eco de cohortes).
+
+#### Comprobar la coherencia entre grupos de edad
+
+Compara dos formas de obtener la población de niñas de 0 a 4 años en el
+área rural del país en 2025. Con `edad = c(0, 5)`, el grupo sale de la
+tabla quinquenal. Con `edad = c(0, 1, 5)`, la consulta usa las edades
+simples y permite sumar los grupos de 0 y de 1 a 4 años.
+
+```{r escenarios-coherencia-edad}
+consultar_ninas <- function(edad) {
+  x <- poblacion("nacional", anio = 2025, sexo = TRUE, area = TRUE,
+                 edad = edad, escenario = "fecundidad_central")
+  subset(x, sexo == "mujer" & area == "rural")
+}
+quinquenal <- consultar_ninas(c(0, 5))
+desagregada <- consultar_ninas(c(0, 1, 5))
+grupo_0_4 <- quinquenal$poblacion[quinquenal$edad == "0-4"]
+suma_0_1_4 <- sum(desagregada$poblacion[desagregada$edad %in% c("0", "1-4")])
+data.frame(grupo_0_4, suma_0_1_4, diferencia = grupo_0_4 - suma_0_1_4)
+```
+
+En este caso queda una persona de diferencia porque cada fila se redondea
+después de agregarla. En la versión 0.4.0, las dos consultas diferían en
+289 personas porque el factor quinquenal se ponderaba con las áreas agrupadas.
 
 ### Proyección oficial frente a pobecu
 
@@ -1043,7 +1106,7 @@ comparacion$escenario <- factor(
   comparacion$escenario, levels = escenarios,
   labels = c("Oficial INEC", "pobecu: fecundidad constante",
              "pobecu: fecundidad central", "pobecu: fecundidad baja"))
-# Intervalo del 80 % de los escenarios bayesianos
+# Banda de población aproximada derivada de la fecundidad p10 y p90
 banda <- data.frame(
   anio = 2023:2050,
   p10 = poblacion("nacional", anio = 2023:2050,
@@ -1063,7 +1126,7 @@ ggplot(comparacion, aes(anio, poblacion / 1e6, color = escenario,
            label = "Censo 2022:\nlas cohortes nacidas\ndesde 2023 se ajustan") +
   labs(title = "Ecuador: proyección oficial frente a los escenarios de pobecu",
        subtitle = paste0("Población total al 30 de junio. Mortalidad y migración: las del INEC.\n",
-                         "Banda: intervalo del 80 % de los escenarios bayesianos"),
+                         "Banda aproximada a partir de la fecundidad p10–p90 de bayesTFR"),
        x = "Año", y = "Millones de habitantes", color = NULL, linetype = NULL,
        caption = paste("Fuente: INEC, Revisión 2024 y Estadísticas de Nacidos Vivos",
                        "1990-2025; escenarios de pobecu (no oficiales).")) +
@@ -1172,11 +1235,13 @@ sapply(escenarios, function(e) {
 })
 ```
 
-Los escenarios bayesianos dan una cifra central y un intervalo del 80 % para
-el mismo denominador:
+Las trayectorias bayesianas dan una referencia central y dos límites
+aproximados para el mismo denominador. El intervalo del 80 % corresponde a
+la tasa global de fecundidad (TGF). Cada trayectoria de población se puede
+sumar entre territorios.
 
 ```{r escenarios-bayesianos}
-# Menores de 1 año del cantón Loja en 2030: mediana e intervalo del 80 %
+# Menores de 1 año del cantón Loja en 2030 según tres trayectorias de TGF
 bayes <- c(p10 = "fecundidad_bayesiana_p10", mediana = "fecundidad_bayesiana",
            p90 = "fecundidad_bayesiana_p90")
 round(sapply(bayes, function(e) {
@@ -1233,19 +1298,21 @@ rownames(m80) <- NULL
 m80
 ```
 
-El efecto se concentra en los mayores de 80 años, entre 2025 y 2040; en la
-población total es menor de 0,1 %. El cálculo está en
-`validacion/estadisticas-vitales/14_mortalidad_escenario.R`; ver
-`?pob_mortalidad`.
+El efecto se concentra en los mayores de 80 años, entre 2025 y 2040, y en la
+población total es menor de 0,1 %. Los factores quinquenales de mortalidad
+se ponderan con la estructura de edades simples del país. Su aplicación
+por territorio y área es una aproximación. El cálculo está en
+`validacion/estadisticas-vitales/14_mortalidad_escenario.R`. La ayuda de
+`pob_mortalidad()` describe los supuestos.
 
 ### ¿Qué escenario usar?
 
 | Si necesitas… | Usa | Por qué |
 |---|---|---|
 | Cifras comparables con las publicaciones del INEC y del Ministerio de Salud Pública, o series históricas | `"oficial"` | Es la proyección oficial vigente y el valor por defecto. |
-| Planificar servicios para la niñez: vacunas, control de niño sano, cupos escolares, insumos | `"fecundidad_central"`, junto con `"oficial"` | Parte de los nacimientos ya registrados y supone que la caída continúa a un ritmo moderado; queda algo por debajo de la mediana de bayesTFR y fue la regla con menor error en la validación fuera de muestra. |
+| Planificar servicios para la niñez: vacunas, control de niño sano, cupos escolares, insumos | `"fecundidad_central"`, junto con `"oficial"` | Supuesto de planificación basado en los registros recientes. Su piso y semivida se eligieron conociendo el dato de 2025 y su desempeño prospectivo queda por evaluar. |
 | Un límite superior plausible si la fecundidad deja de bajar | `"fecundidad_constante"` | Mantiene la TGF de 2025; dos de cada tres trayectorias de bayesTFR quedan por debajo. |
-| Expresar la incertidumbre de la fecundidad futura con un intervalo de probabilidad | `"fecundidad_bayesiana"`, con `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"` | Mediana e intervalo del 80 % del modelo de la ONU. En la validación fuera de muestra subestimó la caída reciente: su mediana es una referencia alta. |
+| Explorar cómo la incertidumbre de la fecundidad se refleja en la población | `"fecundidad_bayesiana"`, con `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"` | La mediana y los percentiles de la TGF producen una referencia central y límites aproximados de población. La mediana de bayesTFR subestimó la caída reciente. |
 | Una prueba de estrés con una caída intensa y sostenida | `"fecundidad_baja"` | Escenario de cola: solo entre el 15 % y el 19 % de las trayectorias de bayesTFR quedan por debajo. |
 | Denominadores de personas mayores, sobre todo de 80 y más años (cuidados, enfermedades crónicas, pensiones) | `mortalidad = "registrada"`, junto con la oficial | Corrige el desvío de la proyección frente a las defunciones registradas de 65 y más años; se combina con cualquier escenario de fecundidad. |
 
@@ -1271,29 +1338,26 @@ al final de esta sección.
    ya están reducidas por el propio escenario (eco de cohortes).
 4. **Ajuste de cohortes.** Cada cohorte nacida desde 2023 se multiplica por
    $r_t = B^{\text{escenario}}_t / B^{\text{INEC}}_t$ y conserva ese factor al
-   envejecer. Mortalidad y migración por edad son las de la proyección oficial.
+   envejecer. La migración sigue la proyección oficial. Para variar la
+   mortalidad, se puede solicitar por separado `mortalidad = "registrada"`.
 5. **Coherencia territorial.** Cada provincia aplica su diferencial de
    nacimientos de 2024–2025 y se reescala para sumar el total nacional por
-   edad. Cantones y parroquias heredan el factor de su provincia o cantón.
+   edad. Los cantones heredan el factor por edad simple de su provincia.
+   Entre 2023 y 2035, la población nacional por sexo y área suma las provincias.
+   Los factores quinquenales se ponderan dentro de cada sexo y área. Para
+   las parroquias se usa el factor cantonal ponderado sobre ambas áreas.
 
-**Mortalidad.** Se verificó siguiendo las cohortes de 65 y más años, donde la
-migración es pequeña: en 2022–2024 las defunciones registradas son
-un 8 % menos que las que supone la proyección (unas 4 500 al año), y la mortalidad
-registrada de 15 a 39 años subió un 73 % respecto a 2015–2019. Ambos efectos
-van en sentido contrario y mueven la población menos de 0,1 % al año, frente a
-−2,7 % de la fecundidad hacia 2035, por lo que la mortalidad del INEC se
-mantiene sin cambios.
+**Mortalidad.** El escenario opcional usa el desvío medido en las cohortes
+de 65 y más años. La proyección del INEC es la referencia de mortalidad
+cuando se elige solo un escenario de fecundidad.
 
 **Limitaciones.** Los pisos de TGF (1,20 y 1,00) son supuestos de escenario;
 las cifras de 2025 son provisionales y pueden subir con las inscripciones
-tardías; en provincias, cantones y parroquias el factor es igual para hombres
-y mujeres y para las áreas urbana y rural (el nacional por sexo es la suma de
-las provincias); los cantones no tienen un diferencial propio porque el INEC solo publica
-nacimientos cantonales por edad de la madre para el último año; y la migración
-es la de la proyección oficial. `pob_ajustar()` y `pob_estimar()` se entrenan
-siempre con las cifras oficiales. Los escenarios son trayectorias
-deterministas: no expresan la incertidumbre de la fecundidad futura, de la que
-el contraste con bayesTFR da una primera medida.
+tardías. Cada factor por edad simple se aplica por igual en los sexos y áreas
+de una provincia o cantón. Las parroquias heredan el ajuste de su cantón,
+y los cantones el de su provincia. La migración sigue la proyección oficial.
+`pob_ajustar()` y `pob_estimar()` se entrenan siempre con las cifras oficiales.
+El contraste con bayesTFR permite explorar la incertidumbre de la fecundidad futura.
 
 ### Contraste con el modelo de fecundidad de la ONU (bayesTFR)
 
@@ -1489,9 +1553,10 @@ Error medio: error absoluto medio de la TGF, en hijos por mujer.
 
 **Qué implica.** La mediana de bayesTFR es una referencia **alta** para
 Ecuador: si el descenso sigue a este ritmo, la TGF real tenderá a quedar por
-debajo de ella, más cerca de la variante central. Por eso el escenario
-recomendado para planificar sigue siendo `"fecundidad_central"`, y los
-intervalos del escenario bayesiano se calibraron (ver abajo).
+debajo de ella, más cerca de la variante central. Para planificar, la
+variante central sirve como supuesto de trabajo. Su desempeño prospectivo
+se podrá evaluar con registros posteriores a 2025. Más abajo se documenta
+la calibración del límite inferior de la TGF.
 
 **Calibración de los intervalos.** Las corridas fuera de muestra predicen la
 TGF de todos los países, no solo de Ecuador, así que permiten medir la
@@ -2024,8 +2089,8 @@ convertir el contraste con bayesTFR en un escenario del paquete:
    así que el diferencial fijo de 2024–2025 se mantiene; bayesTFR aporta los
    intervalos.
 5. ~~**Escenario `"fecundidad_bayesiana"`**~~ (hecho, versión de desarrollo):
-   mediana y límites del 80 % (`_p10`, `_p90`), coherentes entre niveles y
-   sin dependencias nuevas; `"oficial"` sigue como valor por defecto.
+   trayectorias basadas en la mediana y los percentiles 10 y 90 de la TGF.
+   La población de cada trayectoria se puede sumar entre territorios.
    ~~Calibración~~ (hecho): el límite inferior se ensancha con el factor 1,24
    estimado en 112 países con TGF baja.
 6. ~~**Parroquias**~~ (diagnóstico hecho): en 2025 las cabeceras registran
@@ -2099,9 +2164,9 @@ file.copy(dir(system.file("scripts", package = "pobecu"), full.names = TRUE), ".
 |---|---|---|---|
 | `01_coberturas_vacunacion.R` | Cobertura de vacunación en menores de 1 año por provincia, con el denominador oficial y con el escenario central | Dosis aplicadas por provincia | CSV con ambas coberturas, aviso de coberturas mayores al 100 % y gráfico de pesas |
 | `02_tasas_parroquiales.R` | Tasas por parroquia con intervalos de confianza exactos de Poisson y tasa cantonal correcta (suma de casos y de población, no promedio de tasas) | CSV de casos con código parroquial de 6 dígitos (acepta códigos urbanos y del CONALI) | CSV de tasas y resumen cantonal |
-| `03_escenarios_territorio.R` | Los escenarios de una provincia o cantón, con el intervalo del 80 % de los bayesianos, en población total y menores de 5 años | Nombre del territorio y años | Tabla, gráfico y PNG |
-| `04_exportar_poblacion.R` | Exporta los cuatro niveles territoriales por sexo y grupos de edad, con control de coherencia parroquia–cantón | Años y escenario | CSV en UTF-8 legible en Excel y, si está `writexl`, un .xlsx; listos para Power BI, Looker Studio o QGIS |
-| `05_menores_un_anio.R` | Menores de 1 año: proyección oficial frente a los escenarios, con el intervalo del 80 %, los nacimientos registrados y la diferencia por provincia o cantón | País o provincia, años (2020–2030) y años de corte | CSV de la serie y del detalle territorial, y dos gráficos PNG |
+| `03_escenarios_territorio.R` | Escenarios de una provincia o cantón, con una banda aproximada para población total y menores de 5 años | Nombre del territorio y años | Tabla, gráfico y PNG |
+| `04_exportar_poblacion.R` | Exporta los cuatro niveles territoriales por sexo y grupos de edad, con procedencia por fila y control de coherencia parroquia–cantón | Años, escenario y mortalidad | CSV en UTF-8 legible en Excel y, si está `writexl`, un .xlsx; listos para Power BI, Looker Studio o QGIS |
+| `05_menores_un_anio.R` | Menores de 1 año: proyección oficial frente a los escenarios, con una banda aproximada, los nacimientos registrados y la diferencia por provincia o cantón | País o provincia, años (2020–2030) y años de corte | CSV de la serie y del detalle territorial, y dos gráficos PNG |
 
 Un ejemplo de por qué conviene el script 01: en Azuay, el escenario central
 tiene un 31 % menos de menores de 1 año en 2025 que la proyección oficial, así
@@ -2131,8 +2196,9 @@ ver_salida <- function(archivo) {
 
 #### Menores de 1 año: proyección oficial frente a los escenarios (`05_menores_un_anio.R`)
 
-La proyección oficial frente a los escenarios de pobecu, con el intervalo del
-80 % y los nacimientos registrados como puntos. Para una provincia, cambia
+La proyección oficial frente a los escenarios de pobecu, con una banda
+aproximada de población y los nacimientos registrados como puntos. Para
+una provincia, cambia
 `territorio <- "Azuay"` y el detalle pasa a ser por cantón.
 
 ![](man/figures/README-script-05-serie.png)
@@ -2158,8 +2224,8 @@ ver_script("01_coberturas_vacunacion.R")
 
 #### Escenarios de una provincia o cantón (`03_escenarios_territorio.R`)
 
-Población total y menores de 5 años de Azuay en todos los escenarios, con el
-intervalo del 80 %.
+Población total y menores de 5 años de Azuay en todos los escenarios, con
+una banda aproximada derivada de los percentiles de fecundidad.
 
 ![](man/figures/README-script-03.png)
 

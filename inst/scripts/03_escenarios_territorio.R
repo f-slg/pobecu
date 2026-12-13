@@ -3,8 +3,8 @@
 # ==============================================================================
 # Para una provincia o un cantón, compara la proyección oficial del INEC con los
 # escenarios de pobecu en la población total y en los menores de 5 años,
-# con el intervalo del 80 % de los escenarios bayesianos, y
-# guarda la tabla y el gráfico.
+# con una banda de población aproximada derivada de los percentiles de
+# fecundidad de bayesTFR. Guarda la tabla y el gráfico.
 #
 # Abrir una copia editable:
 #   file.copy(system.file("scripts", "03_escenarios_territorio.R", package = "pobecu"), ".")
@@ -17,7 +17,7 @@ territorio <- "Azuay"            # nombre o código DPA
 anios     <- 2022:2035
 escenarios <- c("oficial", "fecundidad_constante", "fecundidad_central", "fecundidad_baja",
                 "fecundidad_bayesiana")
-banda     <- c("fecundidad_bayesiana_p10", "fecundidad_bayesiana_p90")   # intervalo del 80 %
+banda     <- c("fecundidad_bayesiana_p10", "fecundidad_bayesiana_p90")   # percentiles de fecundidad
 prefijo   <- "escenarios"
 
 consulta <- function(esc, edad = NULL) {
@@ -33,7 +33,7 @@ menores <- do.call(rbind, lapply(escenarios, consulta, edad = c(0, 5)))
 total$grupo <- "Población total"; menores$grupo <- "Menores de 5 años"
 tabla <- rbind(total, menores)
 
-# Intervalo del 80 % de bayesTFR (percentiles 10 y 90 de la fecundidad)
+# Población de las trayectorias de fecundidad p10 y p90
 lim <- lapply(banda, function(e) {
   rbind(transform(consulta(e), grupo = "Población total"),
         transform(consulta(e, edad = c(0, 5)), grupo = "Menores de 5 años"))
@@ -73,7 +73,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
     scale_y_continuous(labels = function(x) format(x, big.mark = " ", scientific = FALSE)) +
     labs(title = paste(territorio, ": proyección oficial y escenarios de pobecu"),
          x = NULL, y = "Habitantes", color = NULL, linetype = NULL,
-         caption = "Banda: intervalo del 80 % de bayesTFR. Escenarios: estimación pobecu con los nacimientos registrados (no oficiales). Ver ?pob_escenarios.") +
+         caption = "Banda de población aproximada a partir de la fecundidad p10–p90 de bayesTFR.\nEscenarios de pobecu con los nacimientos registrados.") +
     theme_minimal(base_size = 12) + theme(legend.position = "bottom")
   print(g)
   ggsave(paste0(prefijo, "_", gsub("[^A-Za-z0-9]", "_", territorio), ".png"), g, width = 10, height = 5, dpi = 150, bg = "white")

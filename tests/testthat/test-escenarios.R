@@ -116,7 +116,7 @@ test_that("por sexo, las provincias suman al total nacional", {
 
 test_that("una unidad sin factores da un error en lugar de cifras mezcladas", {
   d <- data.frame(codigo = c("0101", "9999"), anio = 2030L, sexo = "hombre",
-                  edad_inicio = 0L, poblacion = c(10, 10))
+                  area = "urbana", edad_inicio = 0L, poblacion = c(10, 10))
   expect_error(.aplicar_escenario(d, "canton", "fecundidad_central", "quinquenal"),
                "9999")
   # fuera del periodo ajustado no hay nada que comprobar
@@ -153,14 +153,40 @@ test_that("el aviso de cifras no oficiales sale una vez por sesión", {
   expect_silent(poblacion("nacional", anio = 2030, escenario = "fecundidad_baja"))
 })
 
-test_that("las edades simples coinciden con los grupos quinquenales", {
+test_that("los escenarios suman por sexo y área desde los territorios al país", {
+  consulta <- function(nivel, ...) suppressMessages(poblacion(
+    nivel, anio = c(2025, 2035), sexo = TRUE, area = TRUE, edad = c(0, 5, 10),
+    escenario = "fecundidad_central", ...
+  ))
+  nac <- consulta("nacional")
+  prov <- consulta("provincia")
+  can <- consulta("canton", provincia = "Guayas")
+  sumar <- function(hijos, padre, n) {
+    tot <- aggregate(poblacion ~ anio + sexo + area + edad, hijos, sum)
+    cru <- merge(tot, padre, by = c("anio", "sexo", "area", "edad"))
+    expect_equal(nrow(cru), nrow(padre))
+    expect_lte(max(abs(cru$poblacion.x - cru$poblacion.y)), (n + 1) / 2)
+  }
+  sumar(prov, nac, length(unique(prov$dpa_provin)))
+  sumar(can, prov[prov$dpa_provin == "09", ], length(unique(can$dpa_canton)))
+})
+
+test_that("el grupo 0-4 coincide con 0 y 1-4 por sexo y área", {
   skip_if_not(pobecu_datos_disponibles())
-  suppressMessages({
-    q <- poblacion("provincia", anio = 2035, provincia = "Azuay", edad = c(0, 5, 10),
-                   escenario = "fecundidad_central")
-    s <- poblacion("provincia", anio = 2035, provincia = "Azuay", edad = c(0, 1, 5, 10),
-                   escenario = "fecundidad_central")
-  })
-  expect_equal(q$poblacion[q$edad == "0-4"],
-               sum(s$poblacion[s$edad %in% c("0", "1-4")]), tolerance = 1e-4)
+  territorios <- list(nacional = list(), provincia = list(provincia = "Guayas"),
+                      canton = list(canton = "Guayaquil"))
+  for (e in c("fecundidad_central", "fecundidad_bayesiana_p10")) {
+    for (n in names(territorios)) {
+      args <- c(list(nivel = n, anio = c(2025, 2035), sexo = TRUE, area = TRUE,
+                     escenario = e), territorios[[n]])
+      q <- suppressMessages(do.call(poblacion, c(args, list(edad = c(0, 5)))))
+      s <- suppressMessages(do.call(poblacion, c(args, list(edad = c(0, 1, 5)))))
+      q <- q[q$edad == "0-4", ]
+      s <- s[s$edad %in% c("0", "1-4"), ]
+      s <- aggregate(poblacion ~ anio + sexo + area, s, sum)
+      cru <- merge(q, s, by = c("anio", "sexo", "area"))
+      expect_equal(nrow(cru), nrow(q))
+      expect_lte(max(abs(cru$poblacion.x - cru$poblacion.y)), 1)
+    }
+  }
 })

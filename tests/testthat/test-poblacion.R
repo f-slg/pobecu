@@ -36,6 +36,27 @@ test_that("poblacion() da errores claros", {
   expect_error(poblacion("provincia", anio = 2025, area = "si"), "`area` debe ser TRUE o FALSE")
 })
 
+test_that("la procedencia distingue el origen de cada cifra y conserva los parámetros", {
+  arg <- list(nivel = "nacional", anio = c(2022, 2025), edad = c(0, 5, 65),
+              escenario = "fecundidad_central", mortalidad = "registrada")
+  base <- suppressMessages(do.call(poblacion, arg))
+  d <- suppressMessages(do.call(poblacion, c(arg, list(procedencia = TRUE))))
+  expect_identical(d[names(base)], base)
+  expect_identical(d$origen_poblacion,
+                   c(rep("estimacion_inec", 3), "escenario_pobecu",
+                     "proyeccion_inec", "escenario_pobecu"))
+  expect_true(all(d$revision_inec == .pobecu_revision))
+  expect_true(all(d$escenario == arg$escenario))
+  expect_true(all(d$mortalidad == arg$mortalidad))
+  expect_true(all(d$version_pobecu == as.character(utils::packageVersion("pobecu"))))
+
+  p <- suppressMessages(poblacion("parroquia", anio = 2025, canton = "Cuenca",
+                                 procedencia = TRUE))
+  expect_identical(unique(p$origen_poblacion), "estimacion_parroquial_pobecu")
+  expect_error(poblacion("nacional", anio = 2025, procedencia = NA),
+               "`procedencia` debe ser TRUE o FALSE")
+})
+
 test_that("edades simples cuando los datos están disponibles", {
   skip_if_not(pobecu_datos_disponibles())
   s <- poblacion("provincia", anio = 2025, provincia = "Pichincha", edad = "simple")
