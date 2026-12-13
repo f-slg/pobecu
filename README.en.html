@@ -49,7 +49,19 @@
 </blockquote>
 <p><strong>pobecu</strong> provides population denominators by year, sex, age and urban/rural area of residence, identified by the codes of Ecuador’s Political-Administrative Division (DPA). Use it to compute rates and coverage indicators and to build maps together with the sister package <a href="https://f-slg.github.io/geoecu/" class="external-link">geoecu</a>.</p>
 <p>This is an independent package. National, provincial and cantonal figures come from <strong>INEC</strong> (National Institute of Statistics and Censuses), <strong>Revision 2024, updated with areas in 2025</strong>. Parish figures are <strong>pobecu’s own estimates</strong>, not official INEC projections.</p>
+<div class="section level2">
+<h2 id="whats-new">What’s new<a class="anchor" aria-label="anchor" href="#whats-new"></a></h2>
+<p><strong>Development version 0.4.0.9000 · GitHub.</strong></p>
+<ul><li>
+<strong>Consistency by age, sex and area.</strong> Fertility scenarios now weight each five-year age group using the single-age population within each sex and area. For rural girls aged 0 to 4 in 2025, the difference between a direct query and the sum of its parts fell from 289 to one person. The remaining difference comes from rounding. <a href="#checking-consistency-between-age-groups">Reproduce the example</a>.</li>
+<li>
+<strong>Provenance in CSV and Excel.</strong> <code>poblacion(procedencia = TRUE)</code> records the origin, INEC revision, fertility and mortality settings, and package version. <a href="#exporting-figures-with-their-provenance">Query and export with provenance</a>.</li>
+<li>
+<strong>Scenarios for planning.</strong> The development version includes an adjustment for registered deaths. The guide shows how to compare scenarios for a single indicator and how to interpret population bands derived from fertility percentiles. <a href="#fertility-adjusted-scenarios-pobecu-040">Methods and examples</a>.</li>
+</ul><p><strong>Stable version 0.4.0 · CRAN.</strong> It includes three scenarios adjusted for registered births in <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> and <code><a href="reference/pob_mapa.html">pob_mapa()</a></code>. The official INEC projection is the default.</p>
+<p><a href="#installation-and-first-query">Installation in R</a> · <a href="NEWS.html">Changelog</a></p>
 <p><img src="reference/figures/README-principal.png" width="100%" alt="Three panels: population of Ecuador 1950-2050, population pyramids for 2025 and 2050, and population density of the 221 cantons in 2025"></p>
+</div>
 <div class="section level2">
 <h2 id="coverage">Coverage<a class="anchor" aria-label="anchor" href="#coverage"></a></h2>
 <table class="table"><colgroup><col width="20%"><col width="20%"><col width="20%"><col width="20%"><col width="20%"></colgroup><thead><tr><th>Level</th>

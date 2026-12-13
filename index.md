@@ -16,20 +16,38 @@ cantonales proceden del **Instituto Nacional de Estadística y Censos
 parroquiales son **estimaciones propias de pobecu**, no proyecciones
 oficiales del INEC.
 
-> **Novedad en pobecu 0.4.0: escenarios ajustados por la fecundidad
-> registrada.** Desde 2024 nacen en Ecuador entre un 12 % y un 14 %
-> menos niños de los que supone la proyección oficial.
-> [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
-> [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),
-> [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) y
-> [`pob_mapa()`](https://f-slg.github.io/pobecu/reference/pob_mapa.md)
-> aceptan ahora `escenario = "fecundidad_central"` (o
-> `"fecundidad_constante"`, `"fecundidad_baja"`) para usar denominadores
-> corregidos con los nacimientos registrados por el INEC. Por defecto se
-> siguen usando las cifras oficiales. Qué cambia, qué escenario usar,
-> método, limitaciones y un contraste con el modelo de fecundidad de las
-> Naciones Unidas en la [sección
-> 14](#id_14-escenarios-ajustados-por-la-fecundidad-registrada).
+## Novedades
+
+**Versión de desarrollo 0.4.0.9000 · GitHub.**
+
+- **Coherencia por edad, sexo y área.** Los escenarios de fecundidad
+  ponderan los grupos quinquenales usando las edades simples de cada
+  sexo y área. En el ejemplo de niñas rurales de 0 a 4 años en 2025, la
+  diferencia entre consultar el grupo y sumar sus partes bajó de 289
+  personas a una por redondeo. [Reproduce el
+  ejemplo](#comprobar-la-coherencia-entre-grupos-de-edad).
+- **Procedencia en CSV y Excel.** `poblacion(procedencia = TRUE)`
+  incluye el origen de cada cifra, la revisión del INEC, las opciones de
+  fecundidad y mortalidad, y la versión del paquete. [Consulta y exporta
+  con procedencia](#procedencia-de-cada-cifra).
+- **Escenarios para planificar.** La versión de desarrollo incluye un
+  ajuste con defunciones registradas. La guía muestra cómo comparar
+  escenarios para un mismo indicador y explica cómo leer las bandas de
+  población derivadas de los percentiles de fecundidad. [Método y
+  ejemplos](#id_14-escenarios-ajustados-por-la-fecundidad-registrada).
+
+**Versión estable 0.4.0 · CRAN.** Incluye tres escenarios ajustados por
+los nacimientos registrados en
+[`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
+[`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),
+[`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) y
+[`pob_mapa()`](https://f-slg.github.io/pobecu/reference/pob_mapa.md). La
+proyección oficial del INEC es la opción por defecto.
+
+[Instalación en
+R](https://github.com/f-slg/pobecu#1-instalaci%C3%B3n-y-primera-consulta)
+· [Historial de
+cambios](https://github.com/f-slg/pobecu/blob/main/NEWS.md)
 
 Este README se genera ejecutando
 [README.Rmd](https://github.com/f-slg/pobecu/blob/main/README.Rmd): las
