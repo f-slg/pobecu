@@ -31,6 +31,30 @@ from **INEC** (National Institute of Statistics and Censuses), **Revision 2024,
 updated with areas in 2025**. Parish figures are **pobecu's own estimates**, not
 official INEC projections.
 
+## What's new
+
+**Development version 0.4.0.9000 · GitHub.**
+
+- **Consistency by age, sex and area.** Fertility scenarios now weight each
+  five-year age group using the single-age population within each sex and
+  area. For rural girls aged 0 to 4 in 2025, the difference between a direct
+  query and the sum of its parts fell from 289 to one person. The remaining
+  difference comes from rounding. [Reproduce the example](#checking-consistency-between-age-groups).
+- **Provenance in CSV and Excel.** `poblacion(procedencia = TRUE)` records the
+  origin, INEC revision, fertility and mortality settings, and package
+  version. [Query and export with provenance](#exporting-figures-with-their-provenance).
+- **Scenarios for planning.** The development version includes an adjustment
+  for registered deaths. The guide shows how to compare scenarios for a
+  single indicator and how to interpret population bands derived from
+  fertility percentiles. [Methods and examples](#fertility-adjusted-scenarios-pobecu-040).
+
+**Stable version 0.4.0 · CRAN.** It includes three scenarios adjusted for
+registered births in `poblacion()`, `pob_unir()`, `pob_tasa()` and
+`pob_mapa()`. The official INEC projection is the default.
+
+[Installation in R](#installation-and-first-query) ·
+[Changelog](NEWS.md)
+
 <img src="man/figures/README-principal.png" width="100%" alt="Three panels: population of Ecuador 1950-2050, population pyramids for 2025 and 2050, and population density of the 221 cantons in 2025" />
 
 ## Coverage
