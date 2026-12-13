@@ -58,6 +58,10 @@ registered births in `poblacion()`, `pob_unir()`, `pob_tasa()` and
 
 ### Test the GitHub version before CRAN
 
+<img src="man/figures/README-prueba-github.jpg" width="100%" alt="Try the pobecu development version on GitHub. Population scenarios for Ecuador. Illustrative image." />
+
+[View the eight-slide carousel in Spanish (PDF)](https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf)
+
 The development version is open for testing. Start a new R session and
 install it in a temporary library to run this check alongside your usual
 installation.
