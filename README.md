@@ -64,9 +64,9 @@ cambios](https://github.com/f-slg/pobecu/blob/main/NEWS.md)
 
 ### Prueba la versión de GitHub antes de CRAN
 
-<img src="man/figures/README-prueba-github.jpg" width="100%" alt="Prueba las novedades de pobecu desde GitHub. Escenarios de población para Ecuador. Imagen ilustrativa." />
+<img src="man/figures/README-prueba-github.jpg" width="100%" alt="Provincia de Loja en 2030, de 0 a 4 años. Proyección oficial del INEC, 35.513. Escenario central de pobecu, 26.067." />
 
-[Ver el carrusel de ocho láminas (PDF)](https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf)
+[Leer la nota técnica de siete láminas (PDF)](https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf)
 
 La versión de desarrollo está abierta a pruebas. Usa una sesión nueva de
 R para instalarla en una biblioteca temporal y verificar una consulta.
