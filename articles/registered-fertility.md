@@ -330,12 +330,14 @@ years, the deviation left in 2035 and 2050, and the periods measured.
 ## 9. Which scenario to use
 
 - **Figures comparable with official publications:** `"oficial"`.
-- **Planning services for children:** `"fecundidad_central"`, which had
-  the smallest validation error and lies inside the bayesTFR interval
-  for the country and for every province.
-- **Range of uncertainty:** `"fecundidad_bayesiana_p10"` and
-  `"fecundidad_bayesiana_p90"`. Percentiles do not add up across
-  territories: each level should be read separately.
+- **Planning services for children.** Use `"fecundidad_central"` as a
+  planning assumption alongside `"oficial"`. Its floor and half-life
+  were chosen using the 2025 data. Prospective evaluation requires later
+  records.
+- **Sensitivity to future fertility.** `"fecundidad_bayesiana_p10"` and
+  `"fecundidad_bayesiana_p90"` follow the TFR percentiles. Each
+  trajectory can be summed across territories and gives an approximate
+  population bound.
 - **Sensitivity of an indicator:** compute it with `"oficial"`,
   `"fecundidad_central"` and `"fecundidad_baja"`.
 
@@ -347,8 +349,11 @@ years, the deviation left in 2035 and 2050, and the periods measured.
   recent decline.
 - The long-term level of bayesTFR is estimated from the few countries
   that have already gone through very low fertility.
-- Migration is that of the official projection, and each province’s
-  factor applies equally to men and women and to urban and rural areas.
+- Migration follows the official projection. Each province or canton
+  uses the same single-age factor for both sexes and areas. National
+  figures are summed from the provinces by sex and area through 2035.
+  Five-year factors are weighted within each sex and area. Parishes use
+  their canton factor weighted across both areas.
 - The scenarios will be reviewed with each annual release of INEC’s
   vital statistics and validated with the births of 2026.
 

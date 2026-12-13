@@ -17,7 +17,8 @@ poblacion(
   area = FALSE,
   edad = NULL,
   escenario = "oficial",
-  mortalidad = "oficial"
+  mortalidad = "oficial",
+  procedencia = FALSE
 )
 ```
 
@@ -82,11 +83,12 @@ poblacion(
   `"oficial"` (por defecto) para las cifras del INEC, o un escenario de
   pobecu ajustado por la fecundidad registrada:
   `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"`,
-  o los escenarios probabilísticos `"fecundidad_bayesiana"` (mediana de
+  o los escenarios `"fecundidad_bayesiana"` (mediana de la TGF de
   bayesTFR), `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"`
-  (límites del intervalo del 80 %). Solo cambia las cohortes nacidas
+  (trayectorias de los percentiles 10 y 90 de la TGF que dan límites
+  aproximados para la población). Solo cambian las cohortes nacidas
   desde 2023 (años 2023-2050 en el nivel nacional y 2023-2035 en los
-  demás). No son cifras oficiales; ver
+  demás). Son escenarios de pobecu. Ver
   [`pob_escenarios()`](https://f-slg.github.io/pobecu/reference/pob_escenarios.md).
 
 - mortalidad:
@@ -97,12 +99,30 @@ poblacion(
   `escenario`. No son cifras oficiales; ver
   [`pob_mortalidad()`](https://f-slg.github.io/pobecu/reference/pob_mortalidad.md).
 
+- procedencia:
+
+  Si es `TRUE`, agrega a cada fila la procedencia de la cifra y los
+  parámetros de la consulta, como columnas que se conservan al exportar
+  a CSV o Excel.
+
 ## Value
 
 Un `data.frame` con los códigos y nombres del nivel (`dpa_provin`,
 `provincia`, `dpa_canton`, `canton`, `dpa_parroq`, `parroquia`, según
 corresponda), `anio`, las columnas de desagregación pedidas (`sexo`,
-`area`, `edad`) y `poblacion`.
+`area`, `edad`) y `poblacion`. Con `procedencia = TRUE` incluye:
+
+- `origen_poblacion`: `"estimacion_inec"` hasta 2022,
+  `"proyeccion_inec"` desde 2023, `"estimacion_parroquial_pobecu"` o
+  `"escenario_pobecu"` cuando el cálculo incorpora un ajuste. Para
+  archivos propios de edad simple, el origen es
+  `"archivo_personalizado"`.
+
+- `revision_inec`: revisión de la serie base (NA para archivos propios).
+
+- `escenario` y `mortalidad`: opciones seleccionadas para la consulta.
+
+- `version_pobecu`: versión del paquete.
 
 ## Details
 
@@ -670,6 +690,20 @@ poblacion("provincia", anio = 2035, provincia = "Azuay", edad = c(0, 5, 15),
 #> 1         01     Azuay 2035  0-4     37650
 #> 2         01     Azuay 2035 5-14     95483
 #> 3         01     Azuay 2035  15+    700178
+
+# Procedencia por fila para exportar a CSV
+poblacion("nacional", anio = 2022:2025, escenario = "fecundidad_central",
+          procedencia = TRUE)
+#>   anio poblacion origen_poblacion                                 revision_inec
+#> 1 2022  17715301  estimacion_inec Revisión 2024 (actualización con áreas, 2025)
+#> 2 2023  17829571 escenario_pobecu Revisión 2024 (actualización con áreas, 2025)
+#> 3 2024  17940109 escenario_pobecu Revisión 2024 (actualización con áreas, 2025)
+#> 4 2025  18042744 escenario_pobecu Revisión 2024 (actualización con áreas, 2025)
+#>            escenario mortalidad version_pobecu
+#> 1 fecundidad_central    oficial     0.4.0.9000
+#> 2 fecundidad_central    oficial     0.4.0.9000
+#> 3 fecundidad_central    oficial     0.4.0.9000
+#> 4 fecundidad_central    oficial     0.4.0.9000
 
 # Edades simples (se descargan la primera vez)
 poblacion("provincia", anio = 2025, provincia = "Pichincha", edad = "simple")

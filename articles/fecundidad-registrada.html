@@ -569,15 +569,17 @@ proyección. Se combina con cualquier escenario de fecundidad:</p>
 <strong>Cifras comparables con publicaciones oficiales:</strong>
 <code>"oficial"</code>.</li>
 <li>
-<strong>Planificación de servicios para la niñez:</strong>
-<code>"fecundidad_central"</code>, que tuvo el menor error en la
-validación y queda dentro del intervalo de bayesTFR en el país y en
-todas las provincias.</li>
+<strong>Planificación de servicios para la niñez.</strong> Usa
+<code>"fecundidad_central"</code> como supuesto de trabajo y compáralo
+con <code>"oficial"</code>. Su piso y semivida se eligieron conociendo
+el dato de 2025. La evaluación prospectiva requiere registros
+posteriores.</li>
 <li>
-<strong>Rango de incertidumbre:</strong>
+<strong>Sensibilidad a la fecundidad futura.</strong>
 <code>"fecundidad_bayesiana_p10"</code> y
-<code>"fecundidad_bayesiana_p90"</code>. Los percentiles no suman entre
-territorios: cada nivel debe leerse por separado.</li>
+<code>"fecundidad_bayesiana_p90"</code> siguen los percentiles de la
+TGF. Cada trayectoria se puede sumar entre territorios y da un límite
+aproximado para la población.</li>
 <li>
 <strong>Sensibilidad de un indicador:</strong> calcularlo con
 <code>"oficial"</code>, <code>"fecundidad_central"</code> y
@@ -595,9 +597,11 @@ los respalda como plausibles, pero su propia mediana subestimó la caída
 reciente.</li>
 <li>El nivel de largo plazo de bayesTFR se estima con pocos países que
 ya pasaron por fecundidad muy baja.</li>
-<li>La migración es la de la proyección oficial, y el factor de cada
-provincia se aplica igual a hombres y mujeres y a las áreas urbana y
-rural.</li>
+<li>La migración sigue la proyección oficial. El factor por edad simple
+de cada provincia o cantón se aplica por igual a ambos sexos y áreas. El
+nacional se obtiene sumando las provincias por sexo y área hasta 2035.
+Para los grupos quinquenales se pondera por sexo y área. Las parroquias
+usan el factor de su cantón ponderado sobre ambas áreas.</li>
 <li>Los escenarios se revisarán con cada publicación anual de
 estadísticas vitales del INEC y se validarán con los nacimientos de
 2026.</li>

@@ -128,11 +128,12 @@ en <code><a href="https://f-slg.github.io/geoecu/reference/read_dpa.html" class=
 <dd><p><code>"oficial"</code> (por defecto) para las cifras del INEC, o un
 escenario de pobecu ajustado por la fecundidad registrada:
 <code>"fecundidad_constante"</code>, <code>"fecundidad_central"</code>, <code>"fecundidad_baja"</code>,
-o los escenarios probabilísticos <code>"fecundidad_bayesiana"</code> (mediana de
+o los escenarios <code>"fecundidad_bayesiana"</code> (mediana de la TGF de
 bayesTFR), <code>"fecundidad_bayesiana_p10"</code> y <code>"fecundidad_bayesiana_p90"</code>
-(límites del intervalo del 80 %). Solo cambia las cohortes nacidas desde 2023 (años 2023-2050 en el nivel
-nacional y 2023-2035 en los demás). No son cifras oficiales; ver
-<code><a href="pob_escenarios.html">pob_escenarios()</a></code>.</p></dd>
+(trayectorias de los percentiles 10 y 90 de la TGF que dan límites
+aproximados para la población). Solo cambian las cohortes nacidas desde
+2023 (años 2023-2050 en el nivel nacional y 2023-2035 en los demás).
+Son escenarios de pobecu. Ver <code><a href="pob_escenarios.html">pob_escenarios()</a></code>.</p></dd>
 
 
 <dt id="arg-mortalidad">mortalidad<a class="anchor" aria-label="anchor" href="#arg-mortalidad"></a></dt>

@@ -35,7 +35,9 @@ sin COVID-19 para medirlo, el desvío se reduce a la mitad cada 5 años (4
 % en 2027, 1,3 % en 2035). Cada cohorte se multiplica por el cambio
 acumulado de su supervivencia desde 2022-2023; el factor es el mismo en
 todos los niveles territoriales y solo cambia las edades de 65 y más
-años desde 2023.
+años desde 2023. Los factores quinquenales se ponderan con la estructura
+nacional de edades simples. Aproximan el ajuste de cada territorio y
+área.
 
 Efecto en el país: la población de 80 y más años aumenta un 2,4 % en
 2030, un 2,2 % en 2035 y un 0,7 % en 2050; la de 65 y más años, menos de

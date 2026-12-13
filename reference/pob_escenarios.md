@@ -48,20 +48,20 @@ implica la proyección. Los escenarios de pobecu corrigen esa diferencia:
     registrada de Ecuador (8 cadenas de 62 000 iteraciones, 2000
     trayectorias): `"fecundidad_bayesiana"` sigue la mediana de cada
     año, y `"fecundidad_bayesiana_p10"` y `"fecundidad_bayesiana_p90"`,
-    los percentiles 10 y 90, que delimitan el intervalo del 80 %. El
-    percentil 10 está calibrado: en una evaluación fuera de muestra en
-    112 países con TGF baja (cortes 2019 y 2022), el límite inferior de
-    bayesTFR quedó corto, así que su distancia a la mediana se
-    multiplica por 1,24 (TGF de 0,96 en 2035 en lugar de 1,03). El
+    los percentiles 10 y 90 de la TGF, que delimitan su intervalo del 80
+    %. El percentil 10 está calibrado: en una evaluación fuera de
+    muestra en 112 países con TGF baja (cortes 2019 y 2022), el límite
+    inferior de bayesTFR quedó corto, así que su distancia a la mediana
+    se multiplica por 1,24 (TGF de 0,96 en 2035 en lugar de 1,03). El
     percentil 90 no se modifica. Cada uno se calcula como una
-    trayectoria de TGF más, por lo que todos los niveles siguen sumando
-    entre sí; los límites son aproximados (el percentil 10 de la
-    población no coincide exactamente con la población del percentil 10
-    de la TGF). En una validación fuera de muestra, con datos hasta 2019
-    y 2022, bayesTFR subestimó la caída de la fecundidad de 2022-2025:
-    su mediana es una referencia alta para Ecuador. Para planificar se
-    recomienda `"fecundidad_central"` y usar los bayesianos para
-    expresar la incertidumbre.
+    trayectoria de TGF más. Por eso sus cifras de población se pueden
+    sumar entre territorios y sirven como límites aproximados para la
+    población. En una validación fuera de muestra con cortes en 2019 y
+    2022, bayesTFR subestimó la caída de 2022-2025. Su mediana es una
+    referencia alta para Ecuador. Para planificar, se puede usar
+    `"fecundidad_central"` como supuesto de trabajo y contrastarlo con
+    las otras trayectorias. Su piso y semivida se eligieron conociendo
+    2025.
 
 3.  Cada cohorte nacida desde 2023 se escala por el cociente entre los
     nacimientos del escenario y los implícitos en la proyección oficial,
@@ -74,11 +74,12 @@ implica la proyección. Los escenarios de pobecu corrigen esa diferencia:
 Niveles: el nacional cubre 2023-2050; las provincias usan su propio
 diferencial de nacimientos (promedio 2024-2025) y se reescalan para
 sumar el total nacional por edad; los cantones heredan el factor de su
-provincia y las parroquias el de su cantón, por sexo y grupo de edad. En
-provincias, cantones y parroquias el factor es el mismo para hombres y
-mujeres y para las áreas urbana y rural; el nacional por sexo de
-2023-2035 es la suma de las provincias. Así, todos los niveles suman
-entre sí, también por sexo (salvo diferencias de redondeo).
+provincia para cada edad simple. El nacional por sexo y área de
+2023-2035 se obtiene sumando las provincias. Los factores quinquenales
+se ponderan con las edades simples de cada sexo y área. Las parroquias
+reciben el factor de su cantón calculado sobre ambas áreas, por sexo y
+grupo quinquenal. Las sumas territoriales pueden diferir por el
+redondeo.
 
 Estos escenarios **no son cifras oficiales**. Los pisos de TGF son
 supuestos de pobecu, los escenarios bayesianos dependen del modelo de la
