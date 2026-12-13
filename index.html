@@ -89,14 +89,36 @@
 <strong>Escenarios para planificar.</strong> La versión de desarrollo incluye un ajuste con defunciones registradas. La guía muestra cómo comparar escenarios para un mismo indicador y explica cómo leer las bandas de población derivadas de los percentiles de fecundidad. <a href="#id_14-escenarios-ajustados-por-la-fecundidad-registrada">Método y ejemplos</a>.</li>
 </ul>
 <p><strong>Versión estable 0.4.0 · CRAN.</strong> Incluye tres escenarios ajustados por los nacimientos registrados en <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code>. La proyección oficial del INEC es la opción por defecto.</p>
-<p><a href="https://github.com/f-slg/pobecu#1-instalaci%C3%B3n-y-primera-consulta" class="external-link">Instalación en R</a> · <a href="https://github.com/f-slg/pobecu/blob/main/NEWS.md" class="external-link">Historial de cambios</a></p>
-<p>Este README se genera ejecutando <a href="https://github.com/f-slg/pobecu/blob/main/README.Rmd" class="external-link">README.Rmd</a>: las salidas <code>#&gt;</code> son resultados reales de R y las figuras se producen con el código que las precede. Puedes abrir el Rmd en RStudio y elegir <strong>Knit → Knit to HTML</strong> para ver código, resultados y gráficos en un documento navegable. También tienes el <a href="https://github.com/f-slg/pobecu/blob/main/inst/examples/guia-pobecu.R" class="external-link">guion completo para R</a>: ejecútalo por bloques en RStudio o con <code>source("inst/examples/guia-pobecu.R", echo = TRUE)</code> desde la raíz del repositorio para imprimir código, resultados y gráficos.</p>
+<p><a href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran">Prueba GitHub</a> · <a href="https://github.com/f-slg/pobecu#1-instalaci%C3%B3n-y-primera-consulta" class="external-link">Instalación en R</a> · <a href="https://github.com/f-slg/pobecu/blob/main/NEWS.md" class="external-link">Historial de cambios</a></p>
+<div class="section level3">
+<h3 id="prueba-la-versión-de-github-antes-de-cran">Prueba la versión de GitHub antes de CRAN<a class="anchor" aria-label="anchor" href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran"></a>
+</h3>
+<p>La versión de desarrollo está abierta a pruebas. Usa una sesión nueva de R para instalarla en una biblioteca temporal y verificar una consulta. Así puedes probar las novedades junto a tu instalación habitual.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="va">biblioteca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"pobecu-github-"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">biblioteca</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, lib <span class="op">=</span> <span class="va">biblioteca</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span>, lib.loc <span class="op">=</span> <span class="va">biblioteca</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"pobecu"</span>, lib.loc <span class="op">=</span> <span class="va">biblioteca</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">prueba</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2022</span>, <span class="fl">2025</span><span class="op">)</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>                    escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span>, procedencia <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">prueba</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"anio"</span>, <span class="st">"edad"</span>, <span class="st">"poblacion"</span>, <span class="st">"origen_poblacion"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>Las filas de 2022 deben aparecer como <code>estimacion_inec</code>. El grupo de 0 a 4 años de 2025 debe aparecer como <code>escenario_pobecu</code>. La consulta usa los grupos quinquenales incluidos en el paquete. Si observas una diferencia, <a href="https://github.com/f-slg/pobecu/issues/new/choose" class="external-link">abre un reporte</a> con la versión, tu sistema operativo y el ejemplo que ejecutaste. Las pruebas en GitHub cubren <a href="https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml" class="external-link">Linux, macOS y Windows</a>.</p>
+<details><summary>
+Ver una serie reproducible de menores de un año
+</summary><figure><img src="reference/figures/README-script-05-serie.png" alt="Población menor de un año en Ecuador de 2020 a 2030. Se muestra la proyección oficial, los escenarios de pobecu, una banda aproximada basada en los percentiles de fecundidad y los nacimientos registrados como puntos."><figcaption aria-hidden="true">
+Población menor de un año en Ecuador de 2020 a 2030. Se muestra la proyección oficial, los escenarios de pobecu, una banda aproximada basada en los percentiles de fecundidad y los nacimientos registrados como puntos.
+</figcaption></figure><p><a href="https://github.com/f-slg/pobecu/blob/main/inst/scripts/05_menores_un_anio.R" class="external-link">Script completo en R</a></p>
+</details><p>Este README se genera ejecutando <a href="https://github.com/f-slg/pobecu/blob/main/README.Rmd" class="external-link">README.Rmd</a>: las salidas <code>#&gt;</code> son resultados reales de R y las figuras se producen con el código que las precede. Puedes abrir el Rmd en RStudio y elegir <strong>Knit → Knit to HTML</strong> para ver código, resultados y gráficos en un documento navegable. También tienes el <a href="https://github.com/f-slg/pobecu/blob/main/inst/examples/guia-pobecu.R" class="external-link">guion completo para R</a>: ejecútalo por bloques en RStudio o con <code>source("inst/examples/guia-pobecu.R", echo = TRUE)</code> desde la raíz del repositorio para imprimir código, resultados y gráficos.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="id_1-instalación-y-primera-consulta">1. Instalación y primera consulta<a class="anchor" aria-label="anchor" href="#id_1-instalaci%C3%B3n-y-primera-consulta"></a>
 </h2>
 <p>Ejecuta la instalación una sola vez. La compilación de viñetas es opcional; la consulta de grupos quinquenales no necesita conexión a Internet.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Versión estable, desde CRAN</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pobecu"</span><span class="op">)</span></span>
 <span></span>
@@ -112,7 +134,7 @@
 <span></span>
 <span><span class="co"># Solo para abrir esta guía como documento HTML desde RStudio</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rmarkdown"</span>, <span class="st">"knitr"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
@@ -123,7 +145,7 @@
 <span><span class="co">#&gt; 3 2030  18815497</span></span></code></pre></div>
 <p>Cada fila representa una combinación de territorio, año y desagregaciones. <code>poblacion</code> cuenta habitantes; <code>anio</code> es el año de referencia al <strong>30 de junio</strong>. Hasta 2022 se trata de estimaciones demográficas del pasado; desde 2023, de proyecciones. Las cifras de 2022 no equivalen al conteo del censo.</p>
 <p>Para ver la cobertura disponible:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/pob_fuentes.html">pob_fuentes</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; pobecu 0.4.0.9000 · datos datos-v0.1.0</span></span>
 <span><span class="co">#&gt; Estimaciones hasta 2022 y proyecciones desde 2023, al 30 de junio de cada año.</span></span>
@@ -191,7 +213,7 @@
 <h2 id="id_2-consultar-territorios-y-años">2. Consultar territorios y años<a class="anchor" aria-label="anchor" href="#id_2-consultar-territorios-y-a%C3%B1os"></a>
 </h2>
 <p>Los nombres admiten mayúsculas o minúsculas y tildes. Los códigos numéricos recuperan sus ceros iniciales. Para nombres repetidos, como Bolívar u Olmedo, indica también la provincia o utiliza el código DPA.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Todas las provincias; mostramos las seis primeras filas</span></span>
 <span><span class="va">provincias_2025</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"provincia"</span>, anio <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">provincias_2025</span><span class="op">)</span></span>
@@ -227,7 +249,7 @@
 <h2 id="id_3-evolución-nacional-estimaciones-y-proyecciones">3. Evolución nacional: estimaciones y proyecciones<a class="anchor" aria-label="anchor" href="#id_3-evoluci%C3%B3n-nacional-estimaciones-y-proyecciones"></a>
 </h2>
 <p>El gráfico distingue los periodos para evitar interpretar el futuro como un dato observado. El eje vertical se expresa en millones de habitantes.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nacional</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span><span class="op">)</span></span>
 <span><span class="va">nacional</span><span class="op">$</span><span class="va">periodo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">nacional</span><span class="op">$</span><span class="va">anio</span> <span class="op">&lt;=</span> <span class="fl">2022</span>, <span class="st">"Estimación"</span>, <span class="st">"Proyección"</span><span class="op">)</span></span>
 <span></span>
@@ -255,7 +277,7 @@
 Población del Ecuador: estimaciones hasta 2022 y proyecciones desde 2023. Fuente: INEC, Revisión 2024.
 </p>
 </div>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">nacional</span>, <span class="va">anio</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1950</span>, <span class="fl">2010</span>, <span class="fl">2022</span>, <span class="fl">2025</span>, <span class="fl">2030</span>, <span class="fl">2050</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     anio poblacion    periodo</span></span>
@@ -271,7 +293,7 @@ Población del Ecuador: estimaciones hasta 2022 y proyecciones desde 2023. Fuent
 <h2 id="id_4-comparar-provincias">4. Comparar provincias<a class="anchor" aria-label="anchor" href="#id_4-comparar-provincias"></a>
 </h2>
 <p>Ordenar las barras facilita reconocer la concentración de población. Se muestran las diez provincias más pobladas, sin confundir este ranking con densidad.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">top10</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">provincias_2025</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">provincias_2025</span><span class="op">$</span><span class="va">poblacion</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">top10</span></span>
 <span><span class="co">#&gt;    dpa_provin                      provincia anio poblacion</span></span>
@@ -349,7 +371,7 @@ Diez provincias más pobladas en 2025. Fuente: INEC.
 </tbody>
 </table>
 <p>Los cortes son los <strong>inicios</strong> de cada grupo; el último es abierto. Para parroquias solo se admiten cortes múltiplos de cinco hasta 85. El archivo de edades simples se descarga una vez y queda guardado en caché.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"canton"</span>, anio <span class="op">=</span> <span class="fl">2026</span>, canton <span class="op">=</span> <span class="st">"Loja"</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   dpa_canton canton dpa_provin provincia anio edad poblacion</span></span>
 <span><span class="co">#&gt; 1       1101   Loja         11      Loja 2026    0      3427</span></span>
@@ -363,7 +385,7 @@ Diez provincias más pobladas en 2025. Fuente: INEC.
 <span><span class="co">#&gt; 4         17 Pichincha 2030 30-64   1665096</span></span>
 <span><span class="co">#&gt; 5         17 Pichincha 2030   65+    371097</span></span></code></pre></div>
 <p>La pirámide usa porcentajes del <strong>total de ambos sexos de cada año</strong>. Los valores negativos solo colocan a los hombres a la izquierda; la población no es negativa.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pir</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2050</span><span class="op">)</span>,</span>
 <span>                 sexo <span class="op">=</span> <span class="cn">TRUE</span>, edad <span class="op">=</span> <span class="st">"quinquenal"</span><span class="op">)</span></span>
 <span><span class="va">pir</span><span class="op">$</span><span class="va">porcentaje</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">pir</span><span class="op">$</span><span class="va">poblacion</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="va">pir</span><span class="op">$</span><span class="va">poblacion</span>, <span class="va">pir</span><span class="op">$</span><span class="va">anio</span>, FUN <span class="op">=</span> <span class="va">sum</span><span class="op">)</span></span>
@@ -390,7 +412,7 @@ Estructura de la población nacional por sexo y edad en 2025 y 2050. Fuente: INE
 <h2 id="id_6-población-urbana-y-rural">6. Población urbana y rural<a class="anchor" aria-label="anchor" href="#id_6-poblaci%C3%B3n-urbana-y-rural"></a>
 </h2>
 <p><code>area = TRUE</code> separa residencia urbana y rural. Este argumento exige años entre 2010 y 2035; por eso se especifica <code>anio</code> incluso al consultar el nivel nacional.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">areas</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"provincia"</span>, anio <span class="op">=</span> <span class="fl">2025</span>,</span>
 <span>                   provincia <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Guayas"</span>, <span class="st">"Pichincha"</span>, <span class="st">"Manabí"</span><span class="op">)</span>, area <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">areas</span></span>
@@ -427,7 +449,7 @@ Composición urbana y rural de tres provincias en 2025. Fuente: INEC.
 <h2 id="id_7-unir-denominadores-y-calcular-tasas">7. Unir denominadores y calcular tasas<a class="anchor" aria-label="anchor" href="#id_7-unir-denominadores-y-calcular-tasas"></a>
 </h2>
 <p>Los siguientes numeradores son <strong>ficticios</strong> y sirven únicamente para aprender el procedimiento. La población utilizada como denominador sí procede del INEC. Numerador y denominador deben corresponder al mismo territorio, periodo, sexo y grupo de edad.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">casos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  dpa_canton <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1101</span>, <span class="fl">1102</span>, <span class="fl">701</span><span class="op">)</span>,</span>
 <span>  anio <span class="op">=</span> <span class="fl">2025</span>,</span>
@@ -444,7 +466,7 @@ Composición urbana y rural de tres provincias en 2025. Fuente: INEC.
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">tasas</span><span class="op">$</span><span class="va">tasa</span>, <span class="va">tasas</span><span class="op">$</span><span class="va">casos</span> <span class="op">/</span> <span class="va">tasas</span><span class="op">$</span><span class="va">poblacion</span> <span class="op">*</span> <span class="fl">100000</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><code>pob_unir(casos)</code> agrega solo <code>poblacion</code>. <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> agrega además <code>tasa</code>. Las funciones conservan el orden y los códigos originales de la tabla. Una fila sin correspondencia deja <code>NA</code> y genera una advertencia que indica cuántas fallan por el código, por el año o por el sexo o la edad.</p>
 <p>Para tasas específicas, pide explícitamente las desagregaciones: tener una columna <code>sexo</code> o <code>edad</code> no activa automáticamente su uso.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">casos_sexo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="st">"2025"</span><span class="op">)</span>,</span>
 <span>                         sexo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hombre"</span>, <span class="st">"mujer"</span><span class="op">)</span>, casos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">14</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">casos_sexo</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, sexo <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -466,7 +488,7 @@ Composición urbana y rural de tres provincias en 2025. Fuente: INEC.
 <h3 id="población-cero-y-entradas-inválidas">Población cero y entradas inválidas<a class="anchor" aria-label="anchor" href="#poblaci%C3%B3n-cero-y-entradas-inv%C3%A1lidas"></a>
 </h3>
 <p>Una tasa con denominador cero es indefinida, incluso si hay cero casos. Desde esta versión se devuelve <code>NA</code> con advertencia, en lugar de <code>Inf</code> o <code>NaN</code>.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ejemplo_cero</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_parroq <span class="op">=</span> <span class="st">"060256"</span>, anio <span class="op">=</span> <span class="fl">2025</span>,</span>
 <span>                           sexo <span class="op">=</span> <span class="st">"hombre"</span>, edad <span class="op">=</span> <span class="st">"70-74"</span>, casos <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">ejemplo_cero</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"parroquia"</span>,</span>
@@ -482,7 +504,7 @@ Composición urbana y rural de tres provincias en 2025. Fuente: INEC.
 <h2 id="id_8-parroquias-estimación-y-coherencia">8. Parroquias: estimación y coherencia<a class="anchor" aria-label="anchor" href="#id_8-parroquias-estimaci%C3%B3n-y-coherencia"></a>
 </h2>
 <p>El paquete representa <strong>1042 unidades del Censo 2022</strong>: 221 cabeceras cantonales y 821 parroquias rurales. Las parroquias urbanas de un cantón se agrupan en la cabecera con sufijo <code>50</code>. Las estimaciones se construyen repartiendo la proyección cantonal según las participaciones censales y ajustando la estructura por sexo y edad.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">parroquias</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"parroquia"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2035</span><span class="op">)</span>, canton <span class="op">=</span> <span class="st">"Puyango"</span><span class="op">)</span></span>
 <span><span class="va">parroquias</span></span>
 <span><span class="co">#&gt;    dpa_parroq  parroquia dpa_canton  canton dpa_provin provincia anio poblacion</span></span>
@@ -516,7 +538,7 @@ Composición urbana y rural de tres provincias en 2025. Fuente: INEC.
 Estimaciones propias de pobecu para las parroquias de Puyango. No son cifras oficiales del INEC.
 </p>
 </div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">poblacion</span> <span class="op">~</span> <span class="va">anio</span>, <span class="va">parroquias</span>, <span class="va">sum</span><span class="op">)</span></span>
 <span><span class="va">oficial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"canton"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2035</span><span class="op">)</span>, canton <span class="op">=</span> <span class="st">"Puyango"</span><span class="op">)</span></span>
@@ -532,7 +554,7 @@ Estimaciones propias de pobecu para las parroquias de Puyango. No son cifras ofi
 <h2 id="id_9-códigos-territoriales-y-mapas-con-geoecu">9. Códigos territoriales y mapas con geoecu<a class="anchor" aria-label="anchor" href="#id_9-c%C3%B3digos-territoriales-y-mapas-con-geoecu"></a>
 </h2>
 <p><code>geoecu</code> desde 0.4.0 usa la DPA del CONALI 2026. <code>pobecu</code> usa unidades del Censo 2022. Antes de unir casos con población, convierte y <strong>agrega</strong> los códigos:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/homologar_parroquia.html">homologar_parroquia</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"010101"</span>, <span class="st">"010115"</span>, <span class="st">"010151"</span>, <span class="st">"131251"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "010150" "010150" "010151" "131250"</span></span>
 <span><span class="fu"><a href="reference/homologar_canton.html">homologar_canton</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0809"</span>, <span class="st">"1413"</span><span class="op">)</span><span class="op">)</span></span>
@@ -551,7 +573,7 @@ Estimaciones propias de pobecu para las parroquias de Puyango. No son cifras ofi
 <h3 id="mapa-de-densidad">Mapa de densidad<a class="anchor" aria-label="anchor" href="#mapa-de-densidad"></a>
 </h3>
 <p>La primera consulta cartográfica descarga las capas de <code>geoecu</code>. Instala <code>geoecu</code> 0.4.1 o posterior: cada capa aporta <code>area_km2</code>, superficie calculada sobre el elipsoide WGS84 a partir de la geometría de resolución alta. <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> agrupa las unidades CONALI que pertenecen a una unidad del Censo 2022, suma las áreas de los polígonos y calcula <code>densidad = poblacion / area_km2</code>. Así, población y superficie corresponden a la misma división territorial.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mapa</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_mapa.html">pob_mapa</a></span><span class="op">(</span><span class="st">"canton"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, provincia <span class="op">=</span> <span class="st">"Loja"</span><span class="op">)</span></span>
 <span><span class="va">detalle_mapa</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="va">mapa</span><span class="op">)</span><span class="op">[</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dpa_canton"</span>, <span class="st">"canton"</span>, <span class="st">"poblacion"</span>, <span class="st">"area_km2"</span>, <span class="st">"densidad"</span><span class="op">)</span><span class="op">]</span></span>
@@ -591,7 +613,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 </div>
 <p>La densidad es el promedio de habitantes por km² en toda la unidad; no muestra su distribución interna. Si pides sexo, edad o residencia urbana/rural, el área sigue siendo la superficie completa del territorio. No equivale a densidad de superficie habitada. Las zonas en estudio conservan población <code>NA</code>.</p>
 <p>Comprueba los insumos y reproduce el cociente con la tabla del mapa:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">mapa</span><span class="op">$</span><span class="va">densidad</span>, <span class="va">mapa</span><span class="op">$</span><span class="va">poblacion</span> <span class="op">/</span> <span class="va">mapa</span><span class="op">$</span><span class="va">area_km2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">detalle_mapa</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"canton"</span>, <span class="st">"poblacion"</span>, <span class="st">"area_km2"</span>, <span class="st">"densidad"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         canton poblacion area_km2 densidad</span></span>
@@ -644,7 +666,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 </tbody>
 </table>
 <p>En el ejemplo siguiente, todas las filas llevan los mismos parámetros de consulta. El origen distingue las estimaciones oficiales de 2022, la proyección para las edades de 5 a 64 años en 2025 y las filas que incorporan un ajuste.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">serie</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2022</span>, <span class="fl">2025</span><span class="op">)</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">65</span><span class="op">)</span>,</span>
 <span>                   escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span>, mortalidad <span class="op">=</span> <span class="st">"registrada"</span>,</span>
 <span>                   procedencia <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -657,7 +679,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <span><span class="co">#&gt; 4 2025  0-4   1274174 escenario_pobecu</span></span>
 <span><span class="co">#&gt; 5 2025 5-64  15230365  proyeccion_inec</span></span>
 <span><span class="co">#&gt; 6 2025  65+   1548976 escenario_pobecu</span></span></code></pre></div>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># En la carpeta de trabajo de tu sesión de R</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">serie</span>, <span class="st">"poblacion_nacional.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>, fileEncoding <span class="op">=</span> <span class="st">"UTF-8"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">tasas</span>, <span class="st">"tasas_cantonales.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>, fileEncoding <span class="op">=</span> <span class="st">"UTF-8"</span><span class="op">)</span></span>
@@ -669,7 +691,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <h3 id="datos-disponibles-sin-conexión">Datos disponibles sin conexión<a class="anchor" aria-label="anchor" href="#datos-disponibles-sin-conexi%C3%B3n"></a>
 </h3>
 <p>Las tablas quinquenales y los factores de los escenarios vienen con el paquete, de modo que puedes consultar <code>edad = "quinquenal"</code> o cortes múltiplos de 5 sin descargar datos. Las edades simples y los cortes que dividen un quinquenio requieren el archivo de edades simples.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Preparar las edades simples mientras hay Internet</span></span>
 <span><span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, edad <span class="op">=</span> <span class="st">"simple"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/pobecu_cache_dir.html">pobecu_cache_dir</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -876,7 +898,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <div class="section level3">
 <h3 id="reproducir-esta-guía-desde-el-repositorio">Reproducir esta guía desde el repositorio<a class="anchor" aria-label="anchor" href="#reproducir-esta-gu%C3%ADa-desde-el-repositorio"></a>
 </h3>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pkgload"</span>, <span class="st">"readxl"</span>, <span class="st">"rmarkdown"</span>, <span class="st">"knitr"</span>, <span class="st">"roxygen2"</span>, <span class="st">"testthat"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Directorio de trabajo: la raíz de tu copia de pobecu</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"data-raw/08_generar_guia.R"</span><span class="op">)</span></span></code></pre></div>
@@ -894,7 +916,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <li>Redondear por mayor residuo preservando cada total cantonal por sexo y edad.</li>
 </ol>
 <p>Las fuentes, fórmulas y limitaciones se desarrollan en la <a href="https://f-slg.github.io/pobecu/articles/metodologia.html">viñeta metodológica</a>. La <a href="https://f-slg.github.io/pobecu/articles/pobecu-geoecu.html">viñeta de mapas</a> amplía los ejemplos cartográficos.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"pobecu"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; To cite package 'pobecu' in publications use:</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -918,15 +940,15 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <a href="https://www.censoecuador.gob.ec/wp-content/uploads/2024/04/01_2022_CPV_Estructura_poblacional.xlsx" class="external-link">INEC: estructura poblacional del Censo 2022</a>.</li>
 </ul>
 <p>En BibTeX:</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="va">@Manual</span>{<span class="ot">pobecu</span>,</span>
-<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  <span class="dt">title</span>  = {pobecu: Population of Ecuador by Province, Canton and Parish</span>
-<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>            (Población del Ecuador por Provincia, Cantón y Parroquia)},</span>
-<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="dt">author</span> = {Ronald Fabricio {Salas Guerrero}},</span>
-<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
-<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>  <span class="dt">note</span>   = {R package version 0.4.0},</span>
-<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>  <span class="dt">doi</span>    = {10.32614/CRAN.package.pobecu},</span>
-<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a>  <span class="dt">url</span>    = {https://CRAN.R-project.org/package=pobecu},</span>
-<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="va">@Manual</span>{<span class="ot">pobecu</span>,</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  <span class="dt">title</span>  = {pobecu: Population of Ecuador by Province, Canton and Parish</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>            (Población del Ecuador por Provincia, Cantón y Parroquia)},</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>  <span class="dt">author</span> = {Ronald Fabricio {Salas Guerrero}},</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>  <span class="dt">year</span>   = {2026},</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a>  <span class="dt">note</span>   = {R package version 0.4.0},</span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>  <span class="dt">doi</span>    = {10.32614/CRAN.package.pobecu},</span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a>  <span class="dt">url</span>    = {https://CRAN.R-project.org/package=pobecu},</span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a>}</span></code></pre></div>
 <p>El DOI apunta siempre a la versión vigente en CRAN; indica la versión que usaste (<code>packageVersion("pobecu")</code>). En GitHub, el botón <strong>Cite this repository</strong> ofrece la misma referencia.</p>
 <p>Si usas datos parroquiales, declara que son estimaciones de pobecu y cita también la fuente censal y las proyecciones cantonales del INEC.</p>
 <p>Los errores y propuestas se reciben en <a href="https://github.com/f-slg/pobecu/issues" class="external-link">Issues</a>. Consulta la <a href="https://github.com/f-slg/pobecu/blob/main/.github/CONTRIBUTING.md" class="external-link">guía de contribución</a> y el <a href="https://github.com/f-slg/pobecu/blob/main/.github/CODE_OF_CONDUCT.md" class="external-link">código de conducta</a>. Código bajo licencia <a href="https://github.com/f-slg/pobecu/blob/main/LICENSE.md" class="external-link">MIT</a>; datos procedentes de las publicaciones del INEC.</p>
@@ -940,7 +962,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <h3 id="uso-completo-en-r">Uso completo en R<a class="anchor" aria-label="anchor" href="#uso-completo-en-r"></a>
 </h3>
 <p>Ajusta una vez y reutiliza el objeto. El cálculo para todo el país puede tardar varios minutos, según el equipo y el número de simulaciones. Se usan únicamente <code>stats</code> y las tablas incluidas; no se descargan datos adicionales.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">modelo_territorial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_ajustar.html">pob_ajustar</a></span><span class="op">(</span></span>
 <span>  ventana <span class="op">=</span> <span class="fl">20</span>,       <span class="co"># Hasta 20 años de cada extremo</span></span>
 <span>  phi_total <span class="op">=</span> <span class="fl">0.98</span>,   <span class="co"># Amortiguación anual del total nacional</span></span>
@@ -967,7 +989,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <span><span class="co">#&gt;   parroquia       67730      27092        114620</span></span>
 <span><span class="co">#&gt;   provincia        1560       1104          2160</span></span></code></pre></div>
 <p>Para trabajos finales conviene aumentar <code>simulaciones</code> a 1000 o más y comprobar la estabilidad de los cuantiles entre semillas. Más simulaciones reducen el error Monte Carlo; <strong>no corrigen los supuestos ni aumentan la información histórica</strong>. El generador restaura el estado aleatorio de la sesión. Filtrar territorios o solicitar menos años mantiene los mismos resultados con idéntica configuración.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Como ya calculamos toda la jerarquía, filtramos sin volver a simular.</span></span>
 <span><span class="va">loja_parroquias</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="va">nivel</span> <span class="op">==</span> <span class="st">"parroquia"</span> <span class="op">&amp;</span> <span class="va">dpa_canton</span> <span class="op">==</span> <span class="st">"1101"</span><span class="op">)</span></span>
 <span><span class="va">seleccion</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">loja_parroquias</span>, <span class="va">anio</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1900</span>, <span class="fl">2022</span>, <span class="fl">2050</span>, <span class="fl">2100</span><span class="op">)</span><span class="op">)</span></span>
@@ -1020,7 +1042,7 @@ N_{j,t}=N_{\mathrm{padre},t} p_{j,t}.</annotation></semantics></math></p>
 <div class="section level3">
 <h3 id="gráfico-nacional-referencias-y-extensión-del-modelo">Gráfico nacional: referencias y extensión del modelo<a class="anchor" aria-label="anchor" href="#gr%C3%A1fico-nacional-referencias-y-extensi%C3%B3n-del-modelo"></a>
 </h3>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nacional_ext</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="va">nivel</span> <span class="op">==</span> <span class="st">"nacional"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">nacional_ext</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">anio</span>, <span class="va">poblacion</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">nacional_ext</span>, <span class="va">origen</span> <span class="op">==</span> <span class="st">"modelo_pobecu"</span><span class="op">)</span>,</span>
@@ -1042,7 +1064,7 @@ N_{j,t}=N_{\mathrm{padre},t} p_{j,t}.</annotation></semantics></math></p>
 <div class="section level3">
 <h3 id="provincias-cantones-y-parroquias-escalas-y-procedencia">Provincias, cantones y parroquias: escalas y procedencia<a class="anchor" aria-label="anchor" href="#provincias-cantones-y-parroquias-escalas-y-procedencia"></a>
 </h3>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Dos ejemplos por nivel; escalas libres para no ocultar territorios pequeños.</span></span>
 <span><span class="va">ejemplos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="va">codigo</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"11"</span>, <span class="st">"17"</span>, <span class="st">"1101"</span>, <span class="st">"1701"</span>, <span class="st">"110150"</span>, <span class="st">"110154"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ejemplos</span><span class="op">$</span><span class="va">territorio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">ejemplos</span><span class="op">$</span><span class="va">nivel</span>, <span class="va">ejemplos</span><span class="op">$</span><span class="va">nombre</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"["</span>, <span class="va">ejemplos</span><span class="op">$</span><span class="va">codigo</span>, <span class="st">"]"</span><span class="op">)</span><span class="op">)</span></span>
@@ -1074,7 +1096,7 @@ N_{j,t}=N_{\mathrm{padre},t} p_{j,t}.</annotation></semantics></math></p>
 <h3 id="sensibilidad-a-la-amortiguación">Sensibilidad a la amortiguación<a class="anchor" aria-label="anchor" href="#sensibilidad-a-la-amortiguaci%C3%B3n"></a>
 </h3>
 <p>El siguiente cálculo mantiene el ajuste nacional y cambia únicamente el supuesto sobre cuánto persiste su pendiente. No es una comparación de modelos reestimados.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Reproduce analíticamente la trayectoria central nacional, sin simulaciones.</span></span>
 <span><span class="va">sensibilidad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">0.95</span>, <span class="fl">0.98</span>, <span class="fl">1</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">phi</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="va">nacional_ext</span></span>
@@ -1281,7 +1303,7 @@ N_{j,t}=N_{\mathrm{padre},t} p_{j,t}.</annotation></semantics></math></p>
 </table>
 <p>Evaluación a cinco años: WAPE (%) y cobertura de bandas condicionales nominales del 95%.</p>
 <p>La comparación debe revisarse por nivel y dirección: un modelo más complejo no garantiza menor error que el referente constante. Una cobertura baja indica que las bandas condicionales subestiman la variabilidad de los valores retenidos; no deben promoverse como intervalos demográficos calibrados. Los resultados completos, los diagnósticos individuales y la auditoría de conservación están en <a href="https://github.com/f-slg/pobecu/tree/main/validacion/modelos-poblacion" class="external-link"><code>validacion/modelos-poblacion</code></a>.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Prueba verificable: todas las parroquias suman a su cantón en cada año.</span></span>
 <span><span class="va">sumas_parroquiales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">poblacion</span> <span class="op">~</span> <span class="va">padre</span> <span class="op">+</span> <span class="va">anio</span>,</span>
 <span>                                <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="va">nivel</span> <span class="op">==</span> <span class="st">"parroquia"</span><span class="op">)</span>, <span class="va">sum</span><span class="op">)</span></span>
@@ -1481,7 +1503,7 @@ Nacimientos registrados por el INEC, nacimientos implícitos en la proyección o
 <div class="section level3">
 <h3 id="escenarios-disponibles">Escenarios disponibles<a class="anchor" aria-label="anchor" href="#escenarios-disponibles"></a>
 </h3>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/pob_escenarios.html">pob_escenarios</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                  escenario tgf_piso tgf_2025 tgf_2030 tgf_2035 tgf_2040 tgf_2050</span></span>
 <span><span class="co">#&gt; 1                  oficial       NA     1.65     1.60     1.59     1.60     1.62</span></span>
@@ -1540,7 +1562,7 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 <h3 id="cohortes-y-territorios-del-ajuste">Cohortes y territorios del ajuste<a class="anchor" aria-label="anchor" href="#cohortes-y-territorios-del-ajuste"></a>
 </h3>
 <p>Los escenarios solo modifican a las personas nacidas desde 2023, el primer año que el Censo 2022 no observó. En cada año <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> cambian las edades de 0 a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2023</mn></mrow><annotation encoding="application/x-tex">t - 2023</annotation></semantics></math>; el resto de la pirámide es el de la proyección oficial:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Cociente entre el escenario central y la proyección oficial por edad simple</span></span>
 <span><span class="va">cociente</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2030</span>, <span class="fl">2035</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">of</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="va">a</span>, edad <span class="op">=</span> <span class="st">"simple"</span><span class="op">)</span></span>
@@ -1578,7 +1600,7 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 <h4 id="comprobar-la-coherencia-entre-grupos-de-edad">Comprobar la coherencia entre grupos de edad<a class="anchor" aria-label="anchor" href="#comprobar-la-coherencia-entre-grupos-de-edad"></a>
 </h4>
 <p>Compara dos formas de obtener la población de niñas de 0 a 4 años en el área rural del país en 2025. Con <code>edad = c(0, 5)</code>, el grupo sale de la tabla quinquenal. Con <code>edad = c(0, 1, 5)</code>, la consulta usa las edades simples y permite sumar los grupos de 0 y de 1 a 4 años.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">consultar_ninas</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">edad</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, sexo <span class="op">=</span> <span class="cn">TRUE</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                 edad <span class="op">=</span> <span class="va">edad</span>, escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
@@ -1597,7 +1619,7 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 <div class="section level3">
 <h3 id="proyección-oficial-frente-a-pobecu">Proyección oficial frente a pobecu<a class="anchor" aria-label="anchor" href="#proyecci%C3%B3n-oficial-frente-a-pobecu"></a>
 </h3>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">escenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oficial"</span>, <span class="st">"fecundidad_constante"</span>, <span class="st">"fecundidad_central"</span>,</span>
 <span>                <span class="st">"fecundidad_baja"</span><span class="op">)</span></span>
 <span><span class="va">comparacion</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1640,7 +1662,7 @@ Tasa global de fecundidad registrada, implícita en la proyección oficial y sup
 Población del Ecuador según la proyección oficial del INEC y los escenarios de pobecu ajustados por la fecundidad registrada.
 </p>
 </div>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tabla</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">comparacion</span>, <span class="va">anio</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2030</span>, <span class="fl">2035</span>, <span class="fl">2040</span>, <span class="fl">2050</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  idvar <span class="op">=</span> <span class="st">"anio"</span>, timevar <span class="op">=</span> <span class="st">"escenario"</span>, direction <span class="op">=</span> <span class="st">"wide"</span><span class="op">)</span></span>
@@ -1658,7 +1680,7 @@ Población del Ecuador según la proyección oficial del INEC y los escenarios d
 <div class="section level3">
 <h3 id="población-infantil-por-provincia">Población infantil por provincia<a class="anchor" aria-label="anchor" href="#poblaci%C3%B3n-infantil-por-provincia"></a>
 </h3>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">menores_oficial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"provincia"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">menores_central</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"provincia"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>                             escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
@@ -1685,7 +1707,7 @@ Población del Ecuador según la proyección oficial del INEC y los escenarios d
 Diferencia de la población menor de 5 años en 2030 entre el escenario central de pobecu y la proyección oficial, por provincia.
 </p>
 </div>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">nacional_menores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>oficial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">menores</span><span class="op">$</span><span class="va">poblacion</span><span class="op">)</span>, central <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">menores</span><span class="op">$</span><span class="va">central</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">nacional_menores</span></span>
@@ -1697,7 +1719,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <h3 id="uso-en-tus-análisis">Uso en tus análisis<a class="anchor" aria-label="anchor" href="#uso-en-tus-an%C3%A1lisis"></a>
 </h3>
 <p>El argumento <code>escenario</code> funciona igual en todas las funciones que consultan población. Los cantones heredan el factor de su provincia y las parroquias el de su cantón, de modo que todos los niveles siguen sumando entre sí, también por sexo (salvo diferencias de redondeo).</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Denominador de una cobertura de vacunación en menores de 1 año (cantón Loja)</span></span>
 <span><span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"canton"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>          escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
@@ -1721,7 +1743,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <span><span class="co">#&gt; 2         17              62.5              79.9</span></span></code></pre></div>
 <p>Con un denominador menor, la misma cantidad de dosis da una cobertura mayor. Compara siempre con el escenario <code>"oficial"</code> y reporta ambos cuando la diferencia cambie las conclusiones.</p>
 <p>Para un análisis de sensibilidad, calcula el mismo denominador con los cuatro escenarios deterministas:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Menores de 1 año del cantón Loja en 2030 según cada escenario</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">escenarios</span>, <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"canton"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
@@ -1731,7 +1753,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <span><span class="co">#&gt;              oficial fecundidad_constante   fecundidad_central      fecundidad_baja</span></span>
 <span><span class="co">#&gt;                 3389                 2631                 2447                 2275</span></span></code></pre></div>
 <p>Las trayectorias bayesianas dan una referencia central y dos límites aproximados para el mismo denominador. El intervalo del 80 % corresponde a la tasa global de fecundidad (TGF). Cada trayectoria de población se puede sumar entre territorios.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Menores de 1 año del cantón Loja en 2030 según tres trayectorias de TGF</span></span>
 <span><span class="va">bayes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>p10 <span class="op">=</span> <span class="st">"fecundidad_bayesiana_p10"</span>, mediana <span class="op">=</span> <span class="st">"fecundidad_bayesiana"</span>,</span>
 <span>           p90 <span class="op">=</span> <span class="st">"fecundidad_bayesiana_p90"</span><span class="op">)</span></span>
@@ -1743,7 +1765,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <span><span class="co">#&gt;     p10 mediana     p90</span></span>
 <span><span class="co">#&gt;    2052    2514    2828</span></span></code></pre></div>
 <p>En las parroquias, el escenario se aplica con el factor de su cantón. Los nacimientos registrados por parroquia no se usan para repartirlo, porque reflejan en parte la residencia declarada por la madre (ver el paso 6 de la hoja de ruta):</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Menores de 5 años en las parroquias más pobladas del cantón Loja, 2030</span></span>
 <span><span class="va">parr_oficial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"parroquia"</span>, anio <span class="op">=</span> <span class="fl">2030</span>, canton <span class="op">=</span> <span class="st">"1101"</span>,</span>
 <span>                          edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
@@ -1766,7 +1788,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 <h3 id="mortalidad-registrada-65-años-y-más">Mortalidad registrada (65 años y más)<a class="anchor" aria-label="anchor" href="#mortalidad-registrada-65-a%C3%B1os-y-m%C3%A1s"></a>
 </h3>
 <p>La mortalidad es la de la proyección oficial, salvo que se pida <code>mortalidad = "registrada"</code>. Desde los 65 años la migración es pequeña, así que las defunciones que supone la proyección se obtienen siguiendo a cada cohorte de un año al siguiente. En 2022–2024, las defunciones registradas de 65 y más años (con el subregistro calibrado en 2015–2019) son un 8,1 % menos que las que supone la proyección. El escenario reduce las tasas de mortalidad de esas edades en ese desvío, que se reduce a la mitad cada 5 años porque solo hay dos años sin COVID-19 para medirlo. Se combina con cualquier escenario de fecundidad:</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Población de 80 y más años: oficial y con la mortalidad registrada</span></span>
 <span><span class="va">m80</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oficial"</span>, <span class="st">"registrada"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2025</span>, <span class="fl">2030</span>, <span class="fl">2035</span>, <span class="fl">2050</span><span class="op">)</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">80</span><span class="op">)</span>,</span>
@@ -2339,7 +2361,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </tbody>
 </table>
 <p>Los datos intermedios están en el repositorio, no en el paquete. El código los lee de la copia local o, si no existe, de GitHub:</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dir_res</span> <span class="op">&lt;-</span> <span class="st">"validacion/estadisticas-vitales/resultados"</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.exists</a></span><span class="op">(</span><span class="va">dir_res</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">dir_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"https://raw.githubusercontent.com/f-slg/pobecu/main/"</span>, <span class="va">dir_res</span><span class="op">)</span></span>
@@ -2350,7 +2372,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p><strong>Pregunta.</strong> El INEC publica la población proyectada, pero no los nacimientos de cada año. ¿Cuántos supone, y cuánto se apartan de los registrados?</p>
 <p><strong>Cómo se hace.</strong> Los niños de 0 años a mitad de los años <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t+1</annotation></semantics></math> nacieron sobre todo en el año <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Su promedio, dividido para una constante <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, estima los nacimientos: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>t</mi></msub><mo>≈</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="prefix">[</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">B_t \approx \tfrac12[P_0(t)+P_0(t+1)]/k</annotation></semantics></math>. La constante se calibra en 2015–2019, antes de la pandemia.</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">registrados</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2015"</span> <span class="op">=</span> <span class="fl">290264</span>, <span class="st">"2016"</span> <span class="op">=</span> <span class="fl">281814</span>, <span class="st">"2017"</span> <span class="op">=</span> <span class="fl">292059</span>,</span>
 <span>                 <span class="st">"2018"</span> <span class="op">=</span> <span class="fl">294518</span>, <span class="st">"2019"</span> <span class="op">=</span> <span class="fl">287092</span>, <span class="st">"2022"</span> <span class="op">=</span> <span class="fl">251475</span>,</span>
 <span>                 <span class="st">"2023"</span> <span class="op">=</span> <span class="fl">240077</span>, <span class="st">"2024"</span> <span class="op">=</span> <span class="fl">216360</span>, <span class="st">"2025"</span> <span class="op">=</span> <span class="fl">208985</span><span class="op">)</span></span>
@@ -2384,7 +2406,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> En los años de calibración la diferencia cambia de signo y no pasa del 5 %: ese es el margen del método. En 2024 y 2025 es más del doble y siempre negativa. Que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> sea mayor que 1 indica que la proyección cuenta más niños que los registros, por la corrección del subregistro.</p>
 <p><strong>Para practicar.</strong> Calibra <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> solo con 2017–2019. ¿Cambia la conclusión de 2025?</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">k2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">p0_medio</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2017"</span>, <span class="st">"2018"</span>, <span class="st">"2019"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">registrados</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2017"</span>, <span class="st">"2018"</span>, <span class="st">"2019"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">registrados</span><span class="op">[[</span><span class="st">"2025"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="va">p0_medio</span><span class="op">[[</span><span class="st">"2025"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="va">k2</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] -16.9</span></span></code></pre></div>
@@ -2396,7 +2418,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p><strong>Pregunta.</strong> ¿Qué tasa global de fecundidad dan los nacimientos registrados, y en qué edades cayó más?</p>
 <p><strong>Cómo se hace.</strong> Para cada edad simple <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> de la madre, la tasa es <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>a</mi></msub><mo>=</mo><msub><mi>B</mi><mi>a</mi></msub><mi>/</mi><msub><mi>W</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">f_a = B_a / W_a</annotation></semantics></math>: nacimientos entre mujeres de esa edad. La TGF es la suma de las tasas de 12 a 49 años.</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tasas</span> <span class="op">&lt;-</span> <span class="fu">leer</span><span class="op">(</span><span class="st">"fecundidad_tef_observadas.csv"</span><span class="op">)</span>  <span class="co"># b: nacimientos; tef: tasa</span></span>
 <span></span>
 <span><span class="co"># Una tasa, a mano: madres de 25 años en 2025</span></span>
@@ -2428,7 +2450,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> La TGF bajó de 1,97 a 1,41 en seis años. Cayó en todas las edades, pero sobre todo antes de los 20 años (−43 %). Las mujeres menores de 25 años explican algo más de la mitad del descenso total.</p>
 <p><strong>Para practicar.</strong> ¿Cuál sería la TGF de 2025 si las menores de 20 años hubieran mantenido las tasas de 2019?</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">g</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span>, <span class="st">"2025"</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">g</span><span class="op">[</span><span class="st">"12-19"</span>, <span class="st">"2019"</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1.56</span></span></code></pre></div>
 <p>Seguiría por debajo del 1,65 que implica la proyección oficial para 2025: la fecundidad adolescente no explica por sí sola la brecha.</p>
@@ -2439,7 +2461,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p><strong>Pregunta.</strong> ¿Qué TGF supone cada variante en 2030, 2035 y 2050?</p>
 <p><strong>Cómo se hace.</strong> Desde la TGF de 2025, la distancia al piso se reduce a la mitad cada 5 años: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>t</mi></msub><mo>=</mo><msub><mi>F</mi><mi>∞</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>F</mi><mn>2025</mn></msub><mo>−</mo><msub><mi>F</mi><mi>∞</mi></msub><mo stretchy="false" form="postfix">)</mo><msup><mn>2</mn><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mn>2025</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">F_t = F_\infty + (F_{2025}-F_\infty) 2^{-(t-2025)/5}</annotation></semantics></math>, donde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>t</mi></msub><annotation encoding="application/x-tex">F_t</annotation></semantics></math> es la TGF.</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">variante</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">anio</span>, <span class="va">piso</span>, <span class="va">semivida</span> <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">piso</span> <span class="op">+</span> <span class="op">(</span><span class="va">tgf</span><span class="op">[[</span><span class="st">"2025"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">piso</span><span class="op">)</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">anio</span> <span class="op">-</span> <span class="fl">2025</span><span class="op">)</span> <span class="op">/</span> <span class="va">semivida</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -2459,7 +2481,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> La fórmula y el paquete coinciden. La mayor parte del descenso ocurre en los primeros diez años; después la TGF casi se estabiliza. El piso y la semivida son supuestos, no estimaciones.</p>
 <p><strong>Para practicar.</strong> ¿Qué TGF daría la variante central en 2030 con una semivida de 10 años?</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">variante</span><span class="op">(</span><span class="fl">2030</span>, piso <span class="op">=</span> <span class="fl">1.20</span>, semivida <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1.35</span></span></code></pre></div>
 <p>La diferencia con la semivida de 5 años es pequeña en 2030, porque la distancia inicial al piso es de solo 0,21 hijos por mujer.</p>
@@ -2476,7 +2498,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <li>Cociente con los nacimientos de la proyección: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><msub><mi>B</mi><mi>t</mi></msub><mi>/</mi><msubsup><mi>B</mi><mi>t</mi><mtext mathvariant="normal">INEC</mtext></msubsup></mrow><annotation encoding="application/x-tex">r_t = B_t / B_t^{\text{INEC}}</annotation></semantics></math>.</li>
 <li>Los niños de 0 años al 30 de junio de 2026 nacieron entre julio de 2025 y junio de 2026, así que su factor es el promedio de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mn>2025</mn></msub><annotation encoding="application/x-tex">r_{2025}</annotation></semantics></math> y <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mn>2026</mn></msub><annotation encoding="application/x-tex">r_{2026}</annotation></semantics></math>.</li>
 </ol>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Calendario por edad, promedio de 2023-2025</span></span>
 <span><span class="va">cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">tasas</span>, <span class="va">anio</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">2023</span><span class="op">:</span><span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="va">cal</span><span class="op">$</span><span class="va">s</span> <span class="op">&lt;-</span> <span class="va">cal</span><span class="op">$</span><span class="va">tef</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="va">cal</span><span class="op">$</span><span class="va">tef</span>, <span class="va">cal</span><span class="op">$</span><span class="va">anio</span>, FUN <span class="op">=</span> <span class="va">sum</span><span class="op">)</span></span>
@@ -2506,7 +2528,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> El factor calculado a mano coincide con el del paquete. La población de 0 años de 2026 se reduce un 14,8 %, y esa cohorte conserva el mismo factor al envejecer: en 2031 se aplicará a los niños de 5 años.</p>
 <p><strong>Para practicar.</strong> Comprueba que el factor se conserva en 2031, a los 5 años.</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cinco</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fl">2031</span>, edad <span class="op">=</span> <span class="st">"simple"</span>,</span>
 <span>                                      escenario <span class="op">=</span> <span class="va">e</span><span class="op">)</span>, <span class="va">edad</span> <span class="op">==</span> <span class="fl">5</span><span class="op">)</span><span class="op">$</span><span class="va">poblacion</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">cinco</span><span class="op">(</span><span class="st">"fecundidad_central"</span><span class="op">)</span> <span class="op">/</span> <span class="fu">cinco</span><span class="op">(</span><span class="st">"oficial"</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
@@ -2518,7 +2540,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p><strong>Pregunta.</strong> Cada provincia tiene su propio descenso de nacimientos. ¿Siguen sumando al total del país, y qué recibe un cantón?</p>
 <p><strong>Cómo se hace.</strong> Se comparan los menores de 5 años de 2030 sumados por provincia con el total nacional, y el factor de los cantones de Loja con el de su provincia.</p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">men5</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">nivel</span>, <span class="va">e</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="va">nivel</span>, anio <span class="op">=</span> <span class="fl">2030</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, escenario <span class="op">=</span> <span class="va">e</span>, <span class="va">...</span><span class="op">)</span>,</span>
 <span>         <span class="va">edad</span> <span class="op">==</span> <span class="st">"0-4"</span><span class="op">)</span></span>
@@ -2540,7 +2562,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> Los tres niveles coinciden, salvo el redondeo a personas enteras. Los cantones reciben casi el mismo factor que su provincia; las pequeñas diferencias se deben al redondeo y a la distribución por edad simple. Por eso el escenario <strong>no</strong> informa sobre diferencias de fecundidad entre cantones de una misma provincia.</p>
 <p><strong>Para practicar.</strong> ¿En qué tres provincias es mayor la reducción?</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">o</span> <span class="op">&lt;-</span> <span class="fu">men5</span><span class="op">(</span><span class="st">"provincia"</span>, <span class="st">"oficial"</span><span class="op">)</span></span>
 <span><span class="va">ce</span> <span class="op">&lt;-</span> <span class="fu">men5</span><span class="op">(</span><span class="st">"provincia"</span>, <span class="st">"fecundidad_central"</span><span class="op">)</span></span>
 <span><span class="va">o</span><span class="op">$</span><span class="va">dif_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">ce</span><span class="op">$</span><span class="va">poblacion</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">o</span><span class="op">$</span><span class="va">dpa_provin</span>, <span class="va">ce</span><span class="op">$</span><span class="va">dpa_provin</span><span class="op">)</span><span class="op">]</span> <span class="op">/</span></span>
@@ -2557,7 +2579,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p><strong>Pregunta.</strong> Un intervalo del 80 % debería dejar un 10 % de los casos por debajo. ¿Lo cumple bayesTFR en países parecidos a Ecuador?</p>
 <p><strong>Cómo se hace.</strong> Con las corridas truncadas en 2019 y 2022 se toman los países con TGF entre 1,4 y 2,3. Para cada caso se calcula <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">mediana</mtext><mo>−</mo><mtext mathvariant="normal">observada</mtext><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">mediana</mtext><mo>−</mo><mtext mathvariant="normal">p10</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s = (\text{mediana}-\text{observada})/(\text{mediana}-\text{p10})</annotation></semantics></math>; si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s&gt;1</annotation></semantics></math>, el valor cayó bajo el percentil 10. El percentil 90 de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> es el factor que deja fuera justo el 10 %.</p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">casos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu">leer</span><span class="op">(</span><span class="st">"bayestfr_calibracion_casos.csv"</span><span class="op">)</span>,</span>
 <span>                <span class="va">tgf_corte</span> <span class="op">&gt;=</span> <span class="fl">1.4</span> <span class="op">&amp;</span> <span class="va">tgf_corte</span> <span class="op">&lt;=</span> <span class="fl">2.3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>paises <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">casos</span><span class="op">$</span><span class="va">country_code</span><span class="op">)</span><span class="op">)</span>, casos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">casos</span><span class="op">)</span>,</span>
@@ -2582,7 +2604,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> Cayó por debajo el 13,5 % y no el 10 %: el modelo se quedó corto hacia abajo. Al alejar el percentil 10 de la mediana en un 24 % se obtienen los valores de <code>"fecundidad_bayesiana_p10"</code>.</p>
 <p><strong>Para practicar.</strong> ¿Empeora el problema al proyectar más lejos? Calcula el porcentaje bajo el percentil 10 según el horizonte.</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">casos</span><span class="op">$</span><span class="va">observada</span> <span class="op">&lt;</span> <span class="va">casos</span><span class="op">$</span><span class="va">p10</span>, <span class="va">casos</span><span class="op">$</span><span class="va">horizonte</span>, <span class="va">mean</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    1    2    3    4</span></span>
 <span><span class="co">#&gt; 11.5 10.6 15.4 18.3</span></span></code></pre></div>
@@ -2594,7 +2616,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p><strong>Pregunta.</strong> Con datos solo hasta 2019 o hasta 2022, ¿cuánto se equivoca cada método en los años siguientes?</p>
 <p><strong>Cómo se hace.</strong> Se calcula el error absoluto medio, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>∑</mo><mo stretchy="false" form="prefix">|</mo><mtext mathvariant="normal">proyectada</mtext><mo>−</mo><mtext mathvariant="normal">observada</mtext><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\frac1n\sum|\text{proyectada}-\text{observada}|</annotation></semantics></math>, y cuántos valores cayeron dentro de los intervalos.</p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu">leer</span><span class="op">(</span><span class="st">"bayestfr_validacion_evaluacion.csv"</span><span class="op">)</span></span>
 <span><span class="va">metodos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>bayesTFR <span class="op">=</span> <span class="st">"bayes_mediana"</span>, constante <span class="op">=</span> <span class="st">"constante"</span>,</span>
 <span>             central <span class="op">=</span> <span class="st">"central"</span>, inec <span class="op">=</span> <span class="st">"inec"</span><span class="op">)</span></span>
@@ -2612,7 +2634,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> La regla central tuvo el menor error en ambos cortes, y bayesTFR superó a la TGF constante. Son solo 7 comparaciones de un país, y el piso y la semivida de la regla central se eligieron conociendo 2025: es un indicio a su favor, no una prueba.</p>
 <p><strong>Para practicar.</strong> ¿bayesTFR se equivocó siempre en el mismo sentido? Calcula el error con signo.</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>corte <span class="op">=</span> <span class="va">ev</span><span class="op">$</span><span class="va">corte</span>, anio <span class="op">=</span> <span class="va">ev</span><span class="op">$</span><span class="va">anio</span>,</span>
 <span>           error <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ev</span><span class="op">$</span><span class="va">bayes_mediana</span> <span class="op">-</span> <span class="va">ev</span><span class="op">$</span><span class="va">observada</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   corte anio error</span></span>
@@ -2631,7 +2653,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p><strong>Pregunta.</strong> ¿Mueren tantas personas mayores como supone la proyección?</p>
 <p><strong>Cómo se hace.</strong> Las personas de 65 y más años en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> que no están entre las de 66 y más en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t+1</annotation></semantics></math> son las defunciones que supone la proyección (la migración es pequeña a esas edades). Se comparan con las registradas, multiplicadas por una constante calibrada en 2015–2019.</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mort</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu">leer</span><span class="op">(</span><span class="st">"mortalidad_cohortes.csv"</span><span class="op">)</span>, <span class="va">edad_desde</span> <span class="op">==</span> <span class="fl">65</span> <span class="op">&amp;</span> <span class="va">anio</span> <span class="op">&gt;=</span> <span class="fl">2015</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>periodo <span class="op">=</span> <span class="va">mort</span><span class="op">$</span><span class="va">periodo</span>, proyeccion <span class="op">=</span> <span class="va">mort</span><span class="op">$</span><span class="va">d_inec</span>,</span>
 <span>           registradas <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">mort</span><span class="op">$</span><span class="va">d_reg_aj</span><span class="op">)</span>, dif_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">mort</span><span class="op">$</span><span class="va">dif_pct</span>, <span class="fl">1</span><span class="op">)</span>,</span>
@@ -2661,7 +2683,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> Las defunciones registradas en 2022–2024 son un 8,07 % menos que las de la proyección. En 2017–2019 el desvío era del signo contrario y de tamaño parecido, así que dos periodos no bastan para suponerlo permanente: por eso el escenario lo desvanece.</p>
 <p><strong>Para practicar.</strong> Expresa el mismo desvío al revés: ¿cuántas defunciones más supone la proyección que las registradas?</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">post</span> <span class="op">&lt;-</span> <span class="va">mort</span><span class="op">[</span><span class="va">mort</span><span class="op">$</span><span class="va">anio</span> <span class="op">&gt;=</span> <span class="fl">2022</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">post</span><span class="op">$</span><span class="va">d_inec</span> <span class="op">/</span> <span class="va">post</span><span class="op">$</span><span class="va">d_reg_aj</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 8.8</span></span></code></pre></div>
@@ -2673,7 +2695,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p><strong>Pregunta.</strong> Un programa registra 190 000 niños menores de 1 año vacunados en 2026 (<strong>cifra ficticia</strong>). ¿Qué cobertura tiene y con cuánta incertidumbre?</p>
 <p><strong>Cómo se hace.</strong> El mismo numerador se divide para el denominador de cada escenario.</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dosis</span> <span class="op">&lt;-</span> <span class="fl">190000</span></span>
 <span><span class="va">esc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oficial"</span>, <span class="st">"fecundidad_constante"</span>, <span class="st">"fecundidad_central"</span>, <span class="st">"fecundidad_baja"</span>,</span>
 <span>         <span class="st">"fecundidad_bayesiana_p90"</span>, <span class="st">"fecundidad_bayesiana"</span>,</span>
@@ -2692,7 +2714,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p><strong>Lectura.</strong> Con el denominador oficial la cobertura queda por debajo del 75 %; con los escenarios ajustados está entre el 85 % y el 90 %. La mayor parte de la diferencia viene de corregir los nacimientos ya registrados; la variante elegida pesa mucho menos, porque en 2026 todas parten del mismo punto. Conviene reportar la cobertura oficial y la del escenario central.</p>
 <p><strong>Para practicar.</strong> ¿Cuántos niños faltan por vacunar para llegar al 95 % según la proyección oficial y según el escenario central?</p>
 <details><summary><b>Ver la respuesta</b>
-</summary><div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">0.95</span> <span class="op">*</span> <span class="va">denominador</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oficial"</span>, <span class="st">"fecundidad_central"</span><span class="op">)</span><span class="op">]</span> <span class="op">-</span> <span class="va">dosis</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            oficial fecundidad_central</span></span>
 <span><span class="co">#&gt;              54253              18082</span></span></code></pre></div>
@@ -2812,7 +2834,7 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <h2 id="id_15-scripts-listos-para-usar">15. Scripts listos para usar<a class="anchor" aria-label="anchor" href="#id_15-scripts-listos-para-usar"></a>
 </h2>
 <p>El paquete instala cinco scripts comentados que resuelven tareas frecuentes de salud pública. Cada uno funciona sin cambios con datos de ejemplo; basta con cambiar las variables del inicio y reemplazar los datos ficticios por los propios.</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Dónde están</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">dir</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"scripts"</span>, package <span class="op">=</span> <span class="st">"pobecu"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -2879,32 +2901,32 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <p>La proyección oficial frente a los escenarios de pobecu, con una banda aproximada de población y los nacimientos registrados como puntos. Para una provincia, cambia <code>territorio &lt;- "Azuay"</code> y el detalle pasa a ser por cantón.</p>
 <p><img src="reference/figures/README-script-05-serie.png"></p>
 <p><img src="reference/figures/README-script-05-por_provincia.png"></p>
-<div class="sourceCode" id="cb64"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" tabindex="-1"></a>Menores de <span class="dv">1</span> año, <span class="fu">Ecuador</span> (población al <span class="dv">30</span> de junio)</span>
-<span id="cb64-2"><a href="#cb64-2" tabindex="-1"></a> anio oficial fecundidad_constante fecundidad_central fecundidad_baja fecundidad_bayesiana    p10    p90</span>
-<span id="cb64-3"><a href="#cb64-3" tabindex="-1"></a> <span class="dv">2020</span>  <span class="dv">288175</span>               <span class="dv">288175</span>             <span class="dv">288175</span>          <span class="dv">288175</span>               <span class="dv">288175</span> <span class="dv">288175</span> <span class="dv">288175</span></span>
-<span id="cb64-4"><a href="#cb64-4" tabindex="-1"></a> <span class="dv">2021</span>  <span class="dv">279868</span>               <span class="dv">279868</span>             <span class="dv">279868</span>          <span class="dv">279868</span>               <span class="dv">279868</span> <span class="dv">279868</span> <span class="dv">279868</span></span>
-<span id="cb64-5"><a href="#cb64-5" tabindex="-1"></a> <span class="dv">2022</span>  <span class="dv">272315</span>               <span class="dv">272315</span>             <span class="dv">272315</span>          <span class="dv">272315</span>               <span class="dv">272315</span> <span class="dv">272315</span> <span class="dv">272315</span></span>
-<span id="cb64-6"><a href="#cb64-6" tabindex="-1"></a> <span class="dv">2023</span>  <span class="dv">266407</span>               <span class="dv">261147</span>             <span class="dv">261147</span>          <span class="dv">261147</span>               <span class="dv">261147</span> <span class="dv">261147</span> <span class="dv">261147</span></span>
-<span id="cb64-7"><a href="#cb64-7" tabindex="-1"></a> <span class="dv">2024</span>  <span class="dv">262185</span>               <span class="dv">240968</span>             <span class="dv">240968</span>          <span class="dv">240968</span>               <span class="dv">240968</span> <span class="dv">240968</span> <span class="dv">240968</span></span>
-<span id="cb64-8"><a href="#cb64-8" tabindex="-1"></a> <span class="dv">2025</span>  <span class="dv">259171</span>               <span class="dv">224662</span>             <span class="dv">224662</span>          <span class="dv">224662</span>               <span class="dv">224662</span> <span class="dv">224662</span> <span class="dv">224662</span></span>
-<span id="cb64-9"><a href="#cb64-9" tabindex="-1"></a> <span class="dv">2026</span>  <span class="dv">257108</span>               <span class="dv">221207</span>             <span class="dv">219034</span>          <span class="dv">216998</span>               <span class="dv">219036</span> <span class="dv">212320</span> <span class="dv">224597</span></span>
-<span id="cb64-10"><a href="#cb64-10" tabindex="-1"></a> <span class="dv">2027</span>  <span class="dv">255786</span>               <span class="dv">221994</span>             <span class="dv">215760</span>          <span class="dv">209917</span>               <span class="dv">216633</span> <span class="dv">198387</span> <span class="dv">230701</span></span>
-<span id="cb64-11"><a href="#cb64-11" tabindex="-1"></a> <span class="dv">2028</span>  <span class="dv">255023</span>               <span class="dv">222771</span>             <span class="dv">212973</span>          <span class="dv">203789</span>               <span class="dv">215639</span> <span class="dv">188823</span> <span class="dv">234757</span></span>
-<span id="cb64-12"><a href="#cb64-12" tabindex="-1"></a> <span class="dv">2029</span>  <span class="dv">254658</span>               <span class="dv">223528</span>             <span class="dv">210602</span>          <span class="dv">198487</span>               <span class="dv">214922</span> <span class="dv">181177</span> <span class="dv">237964</span></span>
-<span id="cb64-13"><a href="#cb64-13" tabindex="-1"></a> <span class="dv">2030</span>  <span class="dv">254555</span>               <span class="dv">224230</span>             <span class="dv">208561</span>          <span class="dv">193874</span>               <span class="dv">214217</span> <span class="dv">174852</span> <span class="dv">241008</span></span>
-<span id="cb64-14"><a href="#cb64-14" tabindex="-1"></a></span>
-<span id="cb64-15"><a href="#cb64-15" tabindex="-1"></a>Población de <span class="dv">0</span> años <span class="sc">/</span> nacimientos registrados del año<span class="sc">:</span></span>
-<span id="cb64-16"><a href="#cb64-16" tabindex="-1"></a> anio nacimientos oficial cociente_oficial fecundidad_central cociente_central</span>
-<span id="cb64-17"><a href="#cb64-17" tabindex="-1"></a> <span class="dv">2020</span>      <span class="dv">268120</span>  <span class="dv">288175</span>            <span class="fl">1.075</span>             <span class="dv">288175</span>            <span class="fl">1.075</span></span>
-<span id="cb64-18"><a href="#cb64-18" tabindex="-1"></a> <span class="dv">2021</span>      <span class="dv">252726</span>  <span class="dv">279868</span>            <span class="fl">1.107</span>             <span class="dv">279868</span>            <span class="fl">1.107</span></span>
-<span id="cb64-19"><a href="#cb64-19" tabindex="-1"></a> <span class="dv">2022</span>      <span class="dv">251475</span>  <span class="dv">272315</span>            <span class="fl">1.083</span>             <span class="dv">272315</span>            <span class="fl">1.083</span></span>
-<span id="cb64-20"><a href="#cb64-20" tabindex="-1"></a> <span class="dv">2023</span>      <span class="dv">240077</span>  <span class="dv">266407</span>            <span class="fl">1.110</span>             <span class="dv">261147</span>            <span class="fl">1.088</span></span>
-<span id="cb64-21"><a href="#cb64-21" tabindex="-1"></a> <span class="dv">2024</span>      <span class="dv">216360</span>  <span class="dv">262185</span>            <span class="fl">1.212</span>             <span class="dv">240968</span>            <span class="fl">1.114</span></span>
-<span id="cb64-22"><a href="#cb64-22" tabindex="-1"></a> <span class="dv">2025</span>      <span class="dv">208985</span>  <span class="dv">259171</span>            <span class="fl">1.240</span>             <span class="dv">224662</span>            <span class="fl">1.075</span></span>
-<span id="cb64-23"><a href="#cb64-23" tabindex="-1"></a></span>
-<span id="cb64-24"><a href="#cb64-24" tabindex="-1"></a><span class="co"># ... (52 líneas más)</span></span></code></pre></div>
+<div class="sourceCode" id="cb65"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" tabindex="-1"></a>Menores de <span class="dv">1</span> año, <span class="fu">Ecuador</span> (población al <span class="dv">30</span> de junio)</span>
+<span id="cb65-2"><a href="#cb65-2" tabindex="-1"></a> anio oficial fecundidad_constante fecundidad_central fecundidad_baja fecundidad_bayesiana    p10    p90</span>
+<span id="cb65-3"><a href="#cb65-3" tabindex="-1"></a> <span class="dv">2020</span>  <span class="dv">288175</span>               <span class="dv">288175</span>             <span class="dv">288175</span>          <span class="dv">288175</span>               <span class="dv">288175</span> <span class="dv">288175</span> <span class="dv">288175</span></span>
+<span id="cb65-4"><a href="#cb65-4" tabindex="-1"></a> <span class="dv">2021</span>  <span class="dv">279868</span>               <span class="dv">279868</span>             <span class="dv">279868</span>          <span class="dv">279868</span>               <span class="dv">279868</span> <span class="dv">279868</span> <span class="dv">279868</span></span>
+<span id="cb65-5"><a href="#cb65-5" tabindex="-1"></a> <span class="dv">2022</span>  <span class="dv">272315</span>               <span class="dv">272315</span>             <span class="dv">272315</span>          <span class="dv">272315</span>               <span class="dv">272315</span> <span class="dv">272315</span> <span class="dv">272315</span></span>
+<span id="cb65-6"><a href="#cb65-6" tabindex="-1"></a> <span class="dv">2023</span>  <span class="dv">266407</span>               <span class="dv">261147</span>             <span class="dv">261147</span>          <span class="dv">261147</span>               <span class="dv">261147</span> <span class="dv">261147</span> <span class="dv">261147</span></span>
+<span id="cb65-7"><a href="#cb65-7" tabindex="-1"></a> <span class="dv">2024</span>  <span class="dv">262185</span>               <span class="dv">240968</span>             <span class="dv">240968</span>          <span class="dv">240968</span>               <span class="dv">240968</span> <span class="dv">240968</span> <span class="dv">240968</span></span>
+<span id="cb65-8"><a href="#cb65-8" tabindex="-1"></a> <span class="dv">2025</span>  <span class="dv">259171</span>               <span class="dv">224662</span>             <span class="dv">224662</span>          <span class="dv">224662</span>               <span class="dv">224662</span> <span class="dv">224662</span> <span class="dv">224662</span></span>
+<span id="cb65-9"><a href="#cb65-9" tabindex="-1"></a> <span class="dv">2026</span>  <span class="dv">257108</span>               <span class="dv">221207</span>             <span class="dv">219034</span>          <span class="dv">216998</span>               <span class="dv">219036</span> <span class="dv">212320</span> <span class="dv">224597</span></span>
+<span id="cb65-10"><a href="#cb65-10" tabindex="-1"></a> <span class="dv">2027</span>  <span class="dv">255786</span>               <span class="dv">221994</span>             <span class="dv">215760</span>          <span class="dv">209917</span>               <span class="dv">216633</span> <span class="dv">198387</span> <span class="dv">230701</span></span>
+<span id="cb65-11"><a href="#cb65-11" tabindex="-1"></a> <span class="dv">2028</span>  <span class="dv">255023</span>               <span class="dv">222771</span>             <span class="dv">212973</span>          <span class="dv">203789</span>               <span class="dv">215639</span> <span class="dv">188823</span> <span class="dv">234757</span></span>
+<span id="cb65-12"><a href="#cb65-12" tabindex="-1"></a> <span class="dv">2029</span>  <span class="dv">254658</span>               <span class="dv">223528</span>             <span class="dv">210602</span>          <span class="dv">198487</span>               <span class="dv">214922</span> <span class="dv">181177</span> <span class="dv">237964</span></span>
+<span id="cb65-13"><a href="#cb65-13" tabindex="-1"></a> <span class="dv">2030</span>  <span class="dv">254555</span>               <span class="dv">224230</span>             <span class="dv">208561</span>          <span class="dv">193874</span>               <span class="dv">214217</span> <span class="dv">174852</span> <span class="dv">241008</span></span>
+<span id="cb65-14"><a href="#cb65-14" tabindex="-1"></a></span>
+<span id="cb65-15"><a href="#cb65-15" tabindex="-1"></a>Población de <span class="dv">0</span> años <span class="sc">/</span> nacimientos registrados del año<span class="sc">:</span></span>
+<span id="cb65-16"><a href="#cb65-16" tabindex="-1"></a> anio nacimientos oficial cociente_oficial fecundidad_central cociente_central</span>
+<span id="cb65-17"><a href="#cb65-17" tabindex="-1"></a> <span class="dv">2020</span>      <span class="dv">268120</span>  <span class="dv">288175</span>            <span class="fl">1.075</span>             <span class="dv">288175</span>            <span class="fl">1.075</span></span>
+<span id="cb65-18"><a href="#cb65-18" tabindex="-1"></a> <span class="dv">2021</span>      <span class="dv">252726</span>  <span class="dv">279868</span>            <span class="fl">1.107</span>             <span class="dv">279868</span>            <span class="fl">1.107</span></span>
+<span id="cb65-19"><a href="#cb65-19" tabindex="-1"></a> <span class="dv">2022</span>      <span class="dv">251475</span>  <span class="dv">272315</span>            <span class="fl">1.083</span>             <span class="dv">272315</span>            <span class="fl">1.083</span></span>
+<span id="cb65-20"><a href="#cb65-20" tabindex="-1"></a> <span class="dv">2023</span>      <span class="dv">240077</span>  <span class="dv">266407</span>            <span class="fl">1.110</span>             <span class="dv">261147</span>            <span class="fl">1.088</span></span>
+<span id="cb65-21"><a href="#cb65-21" tabindex="-1"></a> <span class="dv">2024</span>      <span class="dv">216360</span>  <span class="dv">262185</span>            <span class="fl">1.212</span>             <span class="dv">240968</span>            <span class="fl">1.114</span></span>
+<span id="cb65-22"><a href="#cb65-22" tabindex="-1"></a> <span class="dv">2025</span>      <span class="dv">208985</span>  <span class="dv">259171</span>            <span class="fl">1.240</span>             <span class="dv">224662</span>            <span class="fl">1.075</span></span>
+<span id="cb65-23"><a href="#cb65-23" tabindex="-1"></a></span>
+<span id="cb65-24"><a href="#cb65-24" tabindex="-1"></a><span class="co"># ... (52 líneas más)</span></span></code></pre></div>
 <details><summary><b>Ver el script</b> <code>05_menores_un_anio.R</code>
-</summary><div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ==============================================================================</span></span>
 <span><span class="co"># pobecu · Menores de 1 año: proyección oficial del INEC frente a pobecu</span></span>
 <span><span class="co"># ==============================================================================</span></span>
@@ -3063,13 +3085,13 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p>El mismo numerador dividido por la población oficial y por la del escenario central (los vacunados son de ejemplo).</p>
 <p><img src="reference/figures/README-script-01.png"></p>
-<div class="sourceCode" id="cb66"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a> dpa_provin provincia anio vacunados pob_oficial pob_central cobertura_oficial cobertura_central diferencia_pp</span>
-<span id="cb66-2"><a href="#cb66-2" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span>      <span class="dv">7900</span>       <span class="dv">12589</span>        <span class="dv">8672</span>              <span class="fl">62.8</span>              <span class="fl">91.1</span>          <span class="fl">28.3</span></span>
-<span id="cb66-3"><a href="#cb66-3" tabindex="-1"></a>         <span class="dv">09</span>    Guayas <span class="dv">2025</span>     <span class="dv">54000</span>       <span class="dv">70249</span>       <span class="dv">61720</span>              <span class="fl">76.9</span>              <span class="fl">87.5</span>          <span class="fl">10.6</span></span>
-<span id="cb66-4"><a href="#cb66-4" tabindex="-1"></a>         <span class="dv">11</span>      Loja <span class="dv">2025</span>      <span class="dv">4900</span>        <span class="dv">7316</span>        <span class="dv">5597</span>              <span class="fl">67.0</span>              <span class="fl">87.5</span>          <span class="fl">20.5</span></span>
-<span id="cb66-5"><a href="#cb66-5" tabindex="-1"></a>         <span class="dv">17</span> Pichincha <span class="dv">2025</span>     <span class="dv">26800</span>       <span class="dv">35773</span>       <span class="dv">29653</span>              <span class="fl">74.9</span>              <span class="fl">90.4</span>          <span class="fl">15.5</span></span></code></pre></div>
+<div class="sourceCode" id="cb67"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" tabindex="-1"></a> dpa_provin provincia anio vacunados pob_oficial pob_central cobertura_oficial cobertura_central diferencia_pp</span>
+<span id="cb67-2"><a href="#cb67-2" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span>      <span class="dv">7900</span>       <span class="dv">12589</span>        <span class="dv">8672</span>              <span class="fl">62.8</span>              <span class="fl">91.1</span>          <span class="fl">28.3</span></span>
+<span id="cb67-3"><a href="#cb67-3" tabindex="-1"></a>         <span class="dv">09</span>    Guayas <span class="dv">2025</span>     <span class="dv">54000</span>       <span class="dv">70249</span>       <span class="dv">61720</span>              <span class="fl">76.9</span>              <span class="fl">87.5</span>          <span class="fl">10.6</span></span>
+<span id="cb67-4"><a href="#cb67-4" tabindex="-1"></a>         <span class="dv">11</span>      Loja <span class="dv">2025</span>      <span class="dv">4900</span>        <span class="dv">7316</span>        <span class="dv">5597</span>              <span class="fl">67.0</span>              <span class="fl">87.5</span>          <span class="fl">20.5</span></span>
+<span id="cb67-5"><a href="#cb67-5" tabindex="-1"></a>         <span class="dv">17</span> Pichincha <span class="dv">2025</span>     <span class="dv">26800</span>       <span class="dv">35773</span>       <span class="dv">29653</span>              <span class="fl">74.9</span>              <span class="fl">90.4</span>          <span class="fl">15.5</span></span></code></pre></div>
 <details><summary><b>Ver el script</b> <code>01_coberturas_vacunacion.R</code>
-</summary><div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ==============================================================================</span></span>
 <span><span class="co"># pobecu · Coberturas de vacunación con denominador oficial y escenario central</span></span>
 <span><span class="co"># ==============================================================================</span></span>
@@ -3160,15 +3182,15 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 </h4>
 <p>Población total y menores de 5 años de Azuay en todos los escenarios, con una banda aproximada derivada de los percentiles de fecundidad.</p>
 <p><img src="reference/figures/README-script-03.png"></p>
-<div class="sourceCode" id="cb68"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" tabindex="-1"></a>             grupo anio oficial fecundidad_constante fecundidad_central fecundidad_baja fecundidad_bayesiana</span>
-<span id="cb68-2"><a href="#cb68-2" tabindex="-1"></a>   Población total <span class="dv">2025</span>  <span class="dv">834958</span>               <span class="dv">826312</span>             <span class="dv">826312</span>          <span class="dv">826312</span>               <span class="dv">826312</span></span>
-<span id="cb68-3"><a href="#cb68-3" tabindex="-1"></a>   Población total <span class="dv">2030</span>  <span class="dv">858961</span>               <span class="dv">831558</span>             <span class="dv">829789</span>          <span class="dv">828131</span>               <span class="dv">830299</span></span>
-<span id="cb68-4"><a href="#cb68-4" tabindex="-1"></a>   Población total <span class="dv">2035</span>  <span class="dv">883986</span>               <span class="dv">839085</span>             <span class="dv">833311</span>          <span class="dv">827898</span>               <span class="dv">835522</span></span>
-<span id="cb68-5"><a href="#cb68-5" tabindex="-1"></a> Menores de <span class="dv">5</span> años <span class="dv">2025</span>   <span class="dv">64724</span>                <span class="dv">56078</span>              <span class="dv">56078</span>           <span class="dv">56078</span>                <span class="dv">56078</span></span>
-<span id="cb68-6"><a href="#cb68-6" tabindex="-1"></a> Menores de <span class="dv">5</span> años <span class="dv">2030</span>   <span class="dv">60963</span>                <span class="dv">42138</span>              <span class="dv">40370</span>           <span class="dv">38712</span>                <span class="dv">40880</span></span>
-<span id="cb68-7"><a href="#cb68-7" tabindex="-1"></a> Menores de <span class="dv">5</span> años <span class="dv">2035</span>   <span class="dv">59330</span>                <span class="dv">41667</span>              <span class="dv">37650</span>           <span class="dv">33885</span>                <span class="dv">39354</span></span></code></pre></div>
+<div class="sourceCode" id="cb69"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" tabindex="-1"></a>             grupo anio oficial fecundidad_constante fecundidad_central fecundidad_baja fecundidad_bayesiana</span>
+<span id="cb69-2"><a href="#cb69-2" tabindex="-1"></a>   Población total <span class="dv">2025</span>  <span class="dv">834958</span>               <span class="dv">826312</span>             <span class="dv">826312</span>          <span class="dv">826312</span>               <span class="dv">826312</span></span>
+<span id="cb69-3"><a href="#cb69-3" tabindex="-1"></a>   Población total <span class="dv">2030</span>  <span class="dv">858961</span>               <span class="dv">831558</span>             <span class="dv">829789</span>          <span class="dv">828131</span>               <span class="dv">830299</span></span>
+<span id="cb69-4"><a href="#cb69-4" tabindex="-1"></a>   Población total <span class="dv">2035</span>  <span class="dv">883986</span>               <span class="dv">839085</span>             <span class="dv">833311</span>          <span class="dv">827898</span>               <span class="dv">835522</span></span>
+<span id="cb69-5"><a href="#cb69-5" tabindex="-1"></a> Menores de <span class="dv">5</span> años <span class="dv">2025</span>   <span class="dv">64724</span>                <span class="dv">56078</span>              <span class="dv">56078</span>           <span class="dv">56078</span>                <span class="dv">56078</span></span>
+<span id="cb69-6"><a href="#cb69-6" tabindex="-1"></a> Menores de <span class="dv">5</span> años <span class="dv">2030</span>   <span class="dv">60963</span>                <span class="dv">42138</span>              <span class="dv">40370</span>           <span class="dv">38712</span>                <span class="dv">40880</span></span>
+<span id="cb69-7"><a href="#cb69-7" tabindex="-1"></a> Menores de <span class="dv">5</span> años <span class="dv">2035</span>   <span class="dv">59330</span>                <span class="dv">41667</span>              <span class="dv">37650</span>           <span class="dv">33885</span>                <span class="dv">39354</span></span></code></pre></div>
 <details><summary><b>Ver el script</b> <code>03_escenarios_territorio.R</code>
-</summary><div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ==============================================================================</span></span>
 <span><span class="co"># pobecu · Comparar los escenarios de fecundidad en un territorio</span></span>
 <span><span class="co"># ==============================================================================</span></span>
@@ -3255,17 +3277,17 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <h4 id="tasas-por-parroquia-con-intervalos-de-confianza-02_tasas_parroquialesr">Tasas por parroquia con intervalos de confianza (<code>02_tasas_parroquiales.R</code>)<a class="anchor" aria-label="anchor" href="#tasas-por-parroquia-con-intervalos-de-confianza-02_tasas_parroquialesr"></a>
 </h4>
 <p>Tasas por 100 000 habitantes de las parroquias de un cantón y la tasa cantonal, calculada con la suma de casos y de población (casos de ejemplo).</p>
-<div class="sourceCode" id="cb70"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" tabindex="-1"></a> dpa_parroq  parroquia  canton anio casos poblacion  tasa</span>
-<span id="cb70-2"><a href="#cb70-2" tabindex="-1"></a>     <span class="dv">111053</span>    El Limo Puyango <span class="dv">2025</span>     <span class="dv">6</span>      <span class="dv">2457</span> <span class="fl">244.2</span></span>
-<span id="cb70-3"><a href="#cb70-3" tabindex="-1"></a>     <span class="dv">111051</span>      Ciano Puyango <span class="dv">2025</span>     <span class="dv">3</span>      <span class="dv">1327</span> <span class="fl">226.1</span></span>
-<span id="cb70-4"><a href="#cb70-4" tabindex="-1"></a>     <span class="dv">111050</span>     Alamor Puyango <span class="dv">2025</span>    <span class="dv">14</span>      <span class="dv">9205</span> <span class="fl">152.1</span></span>
-<span id="cb70-5"><a href="#cb70-5" tabindex="-1"></a>     <span class="dv">111054</span> Mercadillo Puyango <span class="dv">2025</span>     <span class="dv">2</span>      <span class="dv">1344</span> <span class="fl">148.8</span></span>
-<span id="cb70-6"><a href="#cb70-6" tabindex="-1"></a>     <span class="dv">111052</span>  El Arenal Puyango <span class="dv">2025</span>     <span class="dv">1</span>      <span class="dv">1213</span>  <span class="fl">82.4</span></span>
-<span id="cb70-7"><a href="#cb70-7" tabindex="-1"></a>     <span class="dv">111055</span>  Vicentino Puyango <span class="dv">2025</span>     <span class="dv">0</span>      <span class="dv">1013</span>   <span class="fl">0.0</span></span>
-<span id="cb70-8"><a href="#cb70-8" tabindex="-1"></a> dpa_canton  canton anio casos poblacion tasa</span>
-<span id="cb70-9"><a href="#cb70-9" tabindex="-1"></a>       <span class="dv">1110</span> Puyango <span class="dv">2025</span>    <span class="dv">26</span>     <span class="dv">16559</span>  <span class="dv">157</span></span></code></pre></div>
+<div class="sourceCode" id="cb71"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" tabindex="-1"></a> dpa_parroq  parroquia  canton anio casos poblacion  tasa</span>
+<span id="cb71-2"><a href="#cb71-2" tabindex="-1"></a>     <span class="dv">111053</span>    El Limo Puyango <span class="dv">2025</span>     <span class="dv">6</span>      <span class="dv">2457</span> <span class="fl">244.2</span></span>
+<span id="cb71-3"><a href="#cb71-3" tabindex="-1"></a>     <span class="dv">111051</span>      Ciano Puyango <span class="dv">2025</span>     <span class="dv">3</span>      <span class="dv">1327</span> <span class="fl">226.1</span></span>
+<span id="cb71-4"><a href="#cb71-4" tabindex="-1"></a>     <span class="dv">111050</span>     Alamor Puyango <span class="dv">2025</span>    <span class="dv">14</span>      <span class="dv">9205</span> <span class="fl">152.1</span></span>
+<span id="cb71-5"><a href="#cb71-5" tabindex="-1"></a>     <span class="dv">111054</span> Mercadillo Puyango <span class="dv">2025</span>     <span class="dv">2</span>      <span class="dv">1344</span> <span class="fl">148.8</span></span>
+<span id="cb71-6"><a href="#cb71-6" tabindex="-1"></a>     <span class="dv">111052</span>  El Arenal Puyango <span class="dv">2025</span>     <span class="dv">1</span>      <span class="dv">1213</span>  <span class="fl">82.4</span></span>
+<span id="cb71-7"><a href="#cb71-7" tabindex="-1"></a>     <span class="dv">111055</span>  Vicentino Puyango <span class="dv">2025</span>     <span class="dv">0</span>      <span class="dv">1013</span>   <span class="fl">0.0</span></span>
+<span id="cb71-8"><a href="#cb71-8" tabindex="-1"></a> dpa_canton  canton anio casos poblacion tasa</span>
+<span id="cb71-9"><a href="#cb71-9" tabindex="-1"></a>       <span class="dv">1110</span> Puyango <span class="dv">2025</span>    <span class="dv">26</span>     <span class="dv">16559</span>  <span class="dv">157</span></span></code></pre></div>
 <details><summary><b>Ver el script</b> <code>02_tasas_parroquiales.R</code>
-</summary><div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ==============================================================================</span></span>
 <span><span class="co"># pobecu · Tasas por parroquia a partir de una tabla de casos</span></span>
 <span><span class="co"># ==============================================================================</span></span>
@@ -3327,35 +3349,35 @@ Validación fuera de muestra: proyecciones de bayesTFR, INEC, central y constant
 <h4 id="exportar-la-población-a-excel-power-bi-o-qgis-04_exportar_poblacionr">Exportar la población a Excel, Power BI o QGIS (<code>04_exportar_poblacion.R</code>)<a class="anchor" aria-label="anchor" href="#exportar-la-poblaci%C3%B3n-a-excel-power-bi-o-qgis-04_exportar_poblacionr"></a>
 </h4>
 <p>Los cuatro niveles territoriales por sexo y grupos de edad, en CSV y .xlsx.</p>
-<div class="sourceCode" id="cb72"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" tabindex="-1"></a>nacional       <span class="dv">120</span> filas</span>
-<span id="cb72-2"><a href="#cb72-2" tabindex="-1"></a>provincia     <span class="dv">2880</span> filas</span>
-<span id="cb72-3"><a href="#cb72-3" tabindex="-1"></a>canton       <span class="dv">26520</span> filas</span>
-<span id="cb72-4"><a href="#cb72-4" tabindex="-1"></a>parroquia   <span class="dv">112536</span> filas</span>
-<span id="cb72-5"><a href="#cb72-5" tabindex="-1"></a></span>
-<span id="cb72-6"><a href="#cb72-6" tabindex="-1"></a>Primeras filas de la tabla provincial<span class="sc">:</span></span>
-<span id="cb72-7"><a href="#cb72-7" tabindex="-1"></a> dpa_provin provincia anio   sexo  edad poblacion origen_poblacion</span>
-<span id="cb72-8"><a href="#cb72-8" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre     <span class="dv">0</span>      <span class="dv">6441</span>  proyeccion_inec</span>
-<span id="cb72-9"><a href="#cb72-9" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre   <span class="dv">1-4</span>     <span class="dv">26784</span>  proyeccion_inec</span>
-<span id="cb72-10"><a href="#cb72-10" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre   <span class="dv">5-9</span>     <span class="dv">35794</span>  proyeccion_inec</span>
-<span id="cb72-11"><a href="#cb72-11" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre <span class="dv">10-14</span>     <span class="dv">37268</span>  proyeccion_inec</span>
-<span id="cb72-12"><a href="#cb72-12" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre <span class="dv">15-19</span>     <span class="dv">35733</span>  proyeccion_inec</span>
-<span id="cb72-13"><a href="#cb72-13" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre <span class="dv">20-29</span>     <span class="dv">66913</span>  proyeccion_inec</span>
-<span id="cb72-14"><a href="#cb72-14" tabindex="-1"></a>                                 revision_inec escenario mortalidad</span>
-<span id="cb72-15"><a href="#cb72-15" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
-<span id="cb72-16"><a href="#cb72-16" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
-<span id="cb72-17"><a href="#cb72-17" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
-<span id="cb72-18"><a href="#cb72-18" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
-<span id="cb72-19"><a href="#cb72-19" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
-<span id="cb72-20"><a href="#cb72-20" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
-<span id="cb72-21"><a href="#cb72-21" tabindex="-1"></a> version_pobecu</span>
-<span id="cb72-22"><a href="#cb72-22" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
-<span id="cb72-23"><a href="#cb72-23" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
-<span id="cb72-24"><a href="#cb72-24" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
-<span id="cb72-25"><a href="#cb72-25" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
-<span id="cb72-26"><a href="#cb72-26" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
-<span id="cb72-27"><a href="#cb72-27" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span></code></pre></div>
+<div class="sourceCode" id="cb73"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" tabindex="-1"></a>nacional       <span class="dv">120</span> filas</span>
+<span id="cb73-2"><a href="#cb73-2" tabindex="-1"></a>provincia     <span class="dv">2880</span> filas</span>
+<span id="cb73-3"><a href="#cb73-3" tabindex="-1"></a>canton       <span class="dv">26520</span> filas</span>
+<span id="cb73-4"><a href="#cb73-4" tabindex="-1"></a>parroquia   <span class="dv">112536</span> filas</span>
+<span id="cb73-5"><a href="#cb73-5" tabindex="-1"></a></span>
+<span id="cb73-6"><a href="#cb73-6" tabindex="-1"></a>Primeras filas de la tabla provincial<span class="sc">:</span></span>
+<span id="cb73-7"><a href="#cb73-7" tabindex="-1"></a> dpa_provin provincia anio   sexo  edad poblacion origen_poblacion</span>
+<span id="cb73-8"><a href="#cb73-8" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre     <span class="dv">0</span>      <span class="dv">6441</span>  proyeccion_inec</span>
+<span id="cb73-9"><a href="#cb73-9" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre   <span class="dv">1-4</span>     <span class="dv">26784</span>  proyeccion_inec</span>
+<span id="cb73-10"><a href="#cb73-10" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre   <span class="dv">5-9</span>     <span class="dv">35794</span>  proyeccion_inec</span>
+<span id="cb73-11"><a href="#cb73-11" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre <span class="dv">10-14</span>     <span class="dv">37268</span>  proyeccion_inec</span>
+<span id="cb73-12"><a href="#cb73-12" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre <span class="dv">15-19</span>     <span class="dv">35733</span>  proyeccion_inec</span>
+<span id="cb73-13"><a href="#cb73-13" tabindex="-1"></a>         <span class="dv">01</span>     Azuay <span class="dv">2025</span> hombre <span class="dv">20-29</span>     <span class="dv">66913</span>  proyeccion_inec</span>
+<span id="cb73-14"><a href="#cb73-14" tabindex="-1"></a>                                 revision_inec escenario mortalidad</span>
+<span id="cb73-15"><a href="#cb73-15" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
+<span id="cb73-16"><a href="#cb73-16" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
+<span id="cb73-17"><a href="#cb73-17" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
+<span id="cb73-18"><a href="#cb73-18" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
+<span id="cb73-19"><a href="#cb73-19" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
+<span id="cb73-20"><a href="#cb73-20" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
+<span id="cb73-21"><a href="#cb73-21" tabindex="-1"></a> version_pobecu</span>
+<span id="cb73-22"><a href="#cb73-22" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
+<span id="cb73-23"><a href="#cb73-23" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
+<span id="cb73-24"><a href="#cb73-24" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
+<span id="cb73-25"><a href="#cb73-25" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
+<span id="cb73-26"><a href="#cb73-26" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span>
+<span id="cb73-27"><a href="#cb73-27" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">0.9000</span></span></code></pre></div>
 <details><summary><b>Ver el script</b> <code>04_exportar_poblacion.R</code>
-</summary><div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ==============================================================================</span></span>
 <span><span class="co"># pobecu · Exportar tablas de población para usar fuera de R</span></span>
 <span><span class="co"># ==============================================================================</span></span>
