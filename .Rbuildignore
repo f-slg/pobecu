@@ -2,6 +2,8 @@
 ^\.Rproj\.user$
 ^LICENSE\.md$
 ^README\.Rmd$
+^GUIA\.(Rmd|md)$
+^GUIDE\.en\.md$
 ^data-raw$
 ^\.github$
 ^_pkgdown\.yml$

@@ -1,6 +1,6 @@
 # Desde la raíz del repositorio: Rscript data-raw/12_ejemplos_scripts.R
 # Ejecuta los scripts de inst/scripts con su configuración por defecto y guarda
-# lo que muestra el README en la sección "Ejemplos de los scripts":
+# lo que muestra GUIA.md en la sección "Ejemplos de los scripts":
 #   - figuras en man/figures/README-script-*.png
 #   - salidas de consola en data-raw/ejemplos-scripts/*.txt
 # Volver a ejecutarlo cuando cambie un script o los datos; luego 08_generar_guia.R.

@@ -101,7 +101,7 @@
 #'
 #' </details>
 #'
-#' Este README se genera ejecutando [README.Rmd](https://github.com/f-slg/pobecu/blob/main/README.Rmd): las salidas `#>` son
+#' Este README se genera ejecutando [GUIA.Rmd](https://github.com/f-slg/pobecu/blob/main/GUIA.Rmd): las salidas `#>` son
 #' resultados reales de R y las figuras se producen con el código que las precede.
 #' Puedes abrir el Rmd en RStudio y elegir **Knit → Knit to HTML** para ver código,
 #' resultados y gráficos en un documento navegable. También tienes el
@@ -567,7 +567,7 @@ serie[c("anio", "edad", "poblacion", "origen_poblacion")]
 # source("data-raw/08_generar_guia.R")
 
 #'
-#' El script genera `README.md`, las figuras, `guia-pobecu.html` y el guion
+#' El script genera `GUIA.md`, las figuras, `guia-pobecu.html` y el guion
 #' `inst/examples/guia-pobecu.R`. La versión HTML conserva los gráficos dentro del
 #' archivo y se puede abrir sin conexión. La guía usa años fijos para reproducir
 #' los mismos ejemplos; no cambia sus resultados al cambiar el año del sistema.
@@ -2237,9 +2237,9 @@ ver_salida <- function(archivo) {
 #' una provincia, cambia
 #' `territorio <- "Azuay"` y el detalle pasa a ser por cantón.
 #'
-#' ![](man/figures/README-script-05-serie.png)
+#' ![Serie nacional de menores de un año con proyección oficial, escenarios de pobecu y nacimientos registrados.](man/figures/README-script-05-serie.png)
 #'
-#' ![](man/figures/README-script-05-por_provincia.png)
+#' ![Diferencia porcentual entre el escenario central y la proyección oficial de menores de un año, por provincia.](man/figures/README-script-05-por_provincia.png)
 #'
 ## ----ejemplo-05, echo = FALSE, results = "asis"-------------------------------------------
 ver_salida("05_menores_un_anio.R")
@@ -2251,7 +2251,7 @@ ver_script("05_menores_un_anio.R")
 #' El mismo numerador dividido por la población oficial y por la del escenario
 #' central (los vacunados son de ejemplo).
 #'
-#' ![](man/figures/README-script-01.png)
+#' ![Coberturas de vacunación de ejemplo con el mismo numerador y dos denominadores, oficial y central.](man/figures/README-script-01.png)
 #'
 ## ----ejemplo-01, echo = FALSE, results = "asis"-------------------------------------------
 ver_salida("01_coberturas_vacunacion.R")
@@ -2263,7 +2263,7 @@ ver_script("01_coberturas_vacunacion.R")
 #' Población total y menores de 5 años de Azuay en todos los escenarios, con
 #' una banda aproximada derivada de los percentiles de fecundidad.
 #'
-#' ![](man/figures/README-script-03.png)
+#' ![Trayectorias de población total y de menores de cinco años para Azuay según los escenarios de pobecu.](man/figures/README-script-03.png)
 #'
 ## ----ejemplo-03, echo = FALSE, results = "asis"-------------------------------------------
 ver_salida("03_escenarios_territorio.R")
