@@ -2237,9 +2237,9 @@ ver_salida <- function(archivo) {
 #' una provincia, cambia
 #' `territorio <- "Azuay"` y el detalle pasa a ser por cantón.
 #'
-#' ![](man/figures/README-script-05-serie.png)
+#' ![Serie nacional de menores de un año con proyección oficial, escenarios de pobecu y nacimientos registrados.](man/figures/README-script-05-serie.png)
 #'
-#' ![](man/figures/README-script-05-por_provincia.png)
+#' ![Diferencia porcentual entre el escenario central y la proyección oficial de menores de un año, por provincia.](man/figures/README-script-05-por_provincia.png)
 #'
 ## ----ejemplo-05, echo = FALSE, results = "asis"-------------------------------------------
 ver_salida("05_menores_un_anio.R")
@@ -2251,7 +2251,7 @@ ver_script("05_menores_un_anio.R")
 #' El mismo numerador dividido por la población oficial y por la del escenario
 #' central (los vacunados son de ejemplo).
 #'
-#' ![](man/figures/README-script-01.png)
+#' ![Coberturas de vacunación de ejemplo con el mismo numerador y dos denominadores, oficial y central.](man/figures/README-script-01.png)
 #'
 ## ----ejemplo-01, echo = FALSE, results = "asis"-------------------------------------------
 ver_salida("01_coberturas_vacunacion.R")
@@ -2263,7 +2263,7 @@ ver_script("01_coberturas_vacunacion.R")
 #' Población total y menores de 5 años de Azuay en todos los escenarios, con
 #' una banda aproximada derivada de los percentiles de fecundidad.
 #'
-#' ![](man/figures/README-script-03.png)
+#' ![Trayectorias de población total y de menores de cinco años para Azuay según los escenarios de pobecu.](man/figures/README-script-03.png)
 #'
 ## ----ejemplo-03, echo = FALSE, results = "asis"-------------------------------------------
 ver_salida("03_escenarios_territorio.R")

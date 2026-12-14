@@ -2885,9 +2885,9 @@ aproximada de población y los nacimientos registrados como puntos. Para
 una provincia, cambia `territorio <- "Azuay"` y el detalle pasa a ser
 por cantón.
 
-![](man/figures/README-script-05-serie.png)
+![Serie nacional de menores de un año con proyección oficial, escenarios de pobecu y nacimientos registrados.](man/figures/README-script-05-serie.png)
 
-![](man/figures/README-script-05-por_provincia.png)
+![Diferencia porcentual entre el escenario central y la proyección oficial de menores de un año, por provincia.](man/figures/README-script-05-por_provincia.png)
 
 
     Menores de 1 año, Ecuador (población al 30 de junio)
@@ -3083,7 +3083,7 @@ cat("\nArchivos en", normalizePath(salida), "\n")
 El mismo numerador dividido por la población oficial y por la del
 escenario central (los vacunados son de ejemplo).
 
-![](man/figures/README-script-01.png)
+![Coberturas de vacunación de ejemplo con el mismo numerador y dos denominadores, oficial y central.](man/figures/README-script-01.png)
 
      dpa_provin provincia anio vacunados pob_oficial pob_central cobertura_oficial cobertura_central diferencia_pp
              01     Azuay 2025      7900       12589        8672              62.8              91.1          28.3
@@ -3191,7 +3191,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 Población total y menores de 5 años de Azuay en todos los escenarios,
 con una banda aproximada derivada de los percentiles de fecundidad.
 
-![](man/figures/README-script-03.png)
+![Trayectorias de población total y de menores de cinco años para Azuay según los escenarios de pobecu.](man/figures/README-script-03.png)
 
                  grupo anio oficial fecundidad_constante fecundidad_central fecundidad_baja fecundidad_bayesiana
        Población total 2025  834958               826312             826312          826312               826312
