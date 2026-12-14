@@ -3,7 +3,7 @@
 # README.en.md se escribe a mano, pero sus ejercicios se ejecutan: este script
 # genera data-raw/ejercicios_en.Rmd y coloca el resultado en README.en.md, entre
 # las marcas <!-- exercises:start --> y <!-- exercises:end -->. La versión en
-# español está en README.Rmd (data-raw/08_generar_guia.R); si cambia una, hay
+# español está en GUIA.Rmd (data-raw/08_generar_guia.R); si cambia una, hay
 # que cambiar la otra.
 #
 # Se ejecuta desde la raíz del repositorio: Rscript data-raw/14_ejercicios_en.R

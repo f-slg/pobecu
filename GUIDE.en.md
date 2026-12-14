@@ -2,7 +2,7 @@
 
 **Population of Ecuador by province, canton and parish, ready to analyse in R.**
 
-[Español](README.md) · **English**
+[Quick start](README.en.md) · [Guía en español](GUIA.md) · **English guide**
 
 [![CRAN status](https://www.r-pkg.org/badges/version/pobecu)](https://CRAN.R-project.org/package=pobecu)
 [![DOI](https://img.shields.io/badge/DOI-10.32614%2FCRAN.package.pobecu-0F2233.svg)](https://doi.org/10.32614/CRAN.package.pobecu)
@@ -12,10 +12,10 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/f-slg/pobecu/blob/main/LICENSE.md)
 [![Data: INEC](https://img.shields.io/badge/data-INEC%20%C2%B7%20Revision%202024-F2B705.svg)](https://www.ecuadorencifras.gob.ec/proyecciones-poblacionales/)
 
-> **About the language.** This is a translation of the Spanish README: shortened
+> **About the language.** This is the companion to the Spanish guide: shortened
 > for the basic functions and detailed for the fertility scenarios, with worked
 > exercises. The Spanish version is generated from
-> [README.Rmd](https://github.com/f-slg/pobecu/blob/main/README.Rmd) and shows
+> [GUIA.Rmd](https://github.com/f-slg/pobecu/blob/main/GUIA.Rmd) and shows
 > the real R output of every example. The package is aimed at users in Ecuador
 > and Latin America: function names, arguments, column names, messages and the
 > vignettes are in Spanish. See the [glossary](#glossary) below.
@@ -46,7 +46,7 @@ official INEC projections.
 - **Scenarios for planning.** The development version includes an adjustment
   for registered deaths. The guide shows how to compare scenarios for a
   single indicator and how to interpret population bands derived from
-  fertility percentiles. [Methods and examples](#fertility-adjusted-scenarios-pobecu-040).
+  fertility percentiles. [Methods and examples](#fertility-adjusted-scenarios).
 
 **Stable version 0.4.0 · CRAN.** It includes three scenarios adjusted for
 registered births in `poblacion()`, `pob_unir()`, `pob_tasa()` and
@@ -303,9 +303,9 @@ escenarios <- pob_estimar(nivel = "todos", anio = 1900:2100, modelo = modelo,
 > conditional on assumptions, not an official projection or a validated
 > forecast. Bands exclude parameter, source and territorial-change uncertainty.
 > The full model description, sensitivity analysis and temporal validation are
-> in the [Spanish README](README.md#13-reconstrucción-y-escenarios-de-población-19002100).
+> in the [Spanish guide](GUIA.md#13-reconstrucción-y-escenarios-de-población-19002100).
 
-## Fertility-adjusted scenarios (pobecu 0.4.0)
+## Fertility-adjusted scenarios
 
 INEC's official projection (Revision 2024) assumes a total fertility rate
 (TFR) close to 1.6 children per woman after the 2022 Census. INEC's own birth
@@ -1288,7 +1288,7 @@ submitted before June 2027.
 > **Article in English:** [Scenarios adjusted to registered fertility: method
 > and validation](https://f-slg.github.io/pobecu/articles/registered-fertility.html).
 > The full equations of the bayesTFR model and the list of validation scripts are in
-> the [Spanish README](README.md#14-escenarios-ajustados-por-la-fecundidad-registrada)
+> the [Spanish README](GUIA.md#14-escenarios-ajustados-por-la-fecundidad-registrada)
 > and in `validacion/estadisticas-vitales/`.
 
 **References.**
@@ -1340,7 +1340,7 @@ file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"),
 
 The Spanish README has an **examples section** with each script's chart and
 output, and the full code in a collapsible block below each one
-([Ejemplos de los scripts](README.md#ejemplos-de-los-scripts)).
+([Ejemplos de los scripts](GUIA.md#ejemplos-de-los-scripts)).
 
 ## Glossary
 

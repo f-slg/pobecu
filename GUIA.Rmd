@@ -24,7 +24,7 @@ options(width = 92)
 
 <img src="man/figures/logo.png" align="right" height="139" alt="Logo de pobecu" />
 
-**Español** · [English](https://github.com/f-slg/pobecu/blob/main/README.en.md)
+[Inicio rápido](README.md) · **Guía en español** · [English](https://github.com/f-slg/pobecu/blob/main/README.en.md)
 
 <!-- badges: start -->
 [![CRAN](https://www.r-pkg.org/badges/version/pobecu)](https://cran.r-project.org/package=pobecu)
@@ -110,7 +110,7 @@ GitHub cubren [Linux, macOS y Windows](https://github.com/f-slg/pobecu/actions/w
 
 </details>
 
-Este README se genera ejecutando [README.Rmd](https://github.com/f-slg/pobecu/blob/main/README.Rmd): las salidas `#>` son
+Esta guía se genera ejecutando [GUIA.Rmd](https://github.com/f-slg/pobecu/blob/main/GUIA.Rmd): las salidas `#>` son
 resultados reales de R y las figuras se producen con el código que las precede.
 Puedes abrir el Rmd en RStudio y elegir **Knit → Knit to HTML** para ver código,
 resultados y gráficos en un documento navegable. También tienes el
@@ -579,7 +579,7 @@ install.packages(c("pkgload", "readxl", "rmarkdown", "knitr", "roxygen2", "testt
 source("data-raw/08_generar_guia.R")
 ```
 
-El script genera `README.md`, las figuras, `guia-pobecu.html` y el guion
+El script genera `GUIA.md`, las figuras, `guia-pobecu.html` y el guion
 `inst/examples/guia-pobecu.R`. La versión HTML conserva los gráficos dentro del
 archivo y se puede abrir sin conexión. La guía usa años fijos para reproducir
 los mismos ejemplos; no cambia sus resultados al cambiar el año del sistema.

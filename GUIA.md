@@ -3,7 +3,7 @@
 
 <img src="man/figures/logo.png" align="right" height="139" alt="Logo de pobecu" />
 
-**Español** ·
+[Inicio rápido](README.md) · **Guía en español** ·
 [English](https://github.com/f-slg/pobecu/blob/main/README.en.md)
 
 <!-- badges: start -->
@@ -115,8 +115,8 @@ R](https://github.com/f-slg/pobecu/blob/main/inst/scripts/05_menores_un_anio.R)
 
 </details>
 
-Este README se genera ejecutando
-[README.Rmd](https://github.com/f-slg/pobecu/blob/main/README.Rmd): las
+Esta guía se genera ejecutando
+[GUIA.Rmd](https://github.com/f-slg/pobecu/blob/main/GUIA.Rmd): las
 salidas `#>` son resultados reales de R y las figuras se producen con el
 código que las precede. Puedes abrir el Rmd en RStudio y elegir **Knit →
 Knit to HTML** para ver código, resultados y gráficos en un documento
@@ -839,7 +839,7 @@ install.packages(c("pkgload", "readxl", "rmarkdown", "knitr", "roxygen2", "testt
 source("data-raw/08_generar_guia.R")
 ```
 
-El script genera `README.md`, las figuras, `guia-pobecu.html` y el guion
+El script genera `GUIA.md`, las figuras, `guia-pobecu.html` y el guion
 `inst/examples/guia-pobecu.R`. La versión HTML conserva los gráficos
 dentro del archivo y se puede abrir sin conexión. La guía usa años fijos
 para reproducir los mismos ejemplos; no cambia sus resultados al cambiar
