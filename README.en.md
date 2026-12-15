@@ -16,16 +16,20 @@ based on the 2010 and 2022 censuses and the official canton projection.
 [Install](#installation-and-first-query) · [Coverage](#coverage) ·
 [Rates](#joining-denominators-and-computing-rates) ·
 [Maps](#territorial-codes-and-maps-with-geoecu) ·
-[Scenarios](#fertility-adjusted-scenarios) · [Scripts](#ready-to-use-scripts)
+[Scenarios](#fertility-adjusted-scenarios) · [Gallery](#population-gallery) · [Scripts](#ready-to-use-scripts)
 
 ![Age distribution by sex in Ecuador in 2025 and 2050. Older age groups account for a larger share of the projected population in 2050.](man/figures/README-piramide-portada-en.png)
 
 ## What's new
 
+**Release candidate 0.5.0-rc1** is available on GitHub for testing.
+R displays `0.4.99.1` so the final `0.5.0` will sort above this build.
+The stable release on CRAN is `0.4.0`.
+
 | Version | Features |
 |---|---|
 | **CRAN 0.4.0** | Official population, parish estimates, rates, DPA code harmonisation, maps, 1900–2100 territorial scenarios and three deterministic fertility scenarios. |
-| **GitHub 0.4.0.9001** | Rates by urban/rural residence, strict checks, provenance in tables and maps, bayesTFR-based scenarios, optional registered mortality and fertility weights by age, sex and area. |
+| **GitHub 0.5.0-rc1** | Rates by urban/rural residence, strict checks, provenance in tables and maps, bayesTFR-based scenarios, optional registered mortality and fertility weights by age, sex and area. |
 
 The default `escenario = "oficial"` uses the INEC baseline. For parish queries,
 it uses pobecu's estimate based on the official canton projection.
@@ -77,7 +81,7 @@ and zero denominators produce `NA` and a warning.
 
 ### A rural rate in Loja
 
-**GitHub 0.4.0.9001**. In a fresh session, [install the development version](#test-the-github-version-before-cran).
+**GitHub 0.5.0-rc1**. In a fresh session, [install the development version](#test-the-github-version-before-cran).
 These three cases are synthetic.
 
 ```r
@@ -153,8 +157,8 @@ into geoecu's separate cache. [Maps with geoecu](https://f-slg.github.io/pobecu/
 |---|---|---|
 | `"oficial"` | INEC baseline for official comparisons. | CRAN and GitHub |
 | `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"` | Three planning assumptions for cohorts born since 2023, adjusted using registered births. | CRAN 0.4.0 and GitHub |
-| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Median and two percentile paths for total fertility, with approximate population bounds. | GitHub 0.4.0.9001 |
-| `mortalidad = "registrada"` | Optional adjustment for ages 65 and older, combinable with fertility scenarios. | GitHub 0.4.0.9001 |
+| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Median and two percentile paths for total fertility, with approximate population bounds. | GitHub 0.5.0-rc1 |
+| `mortalidad = "registrada"` | Optional adjustment for ages 65 and older, combinable with fertility scenarios. | GitHub 0.5.0-rc1 |
 
 ![Percentage difference in the 2030 population aged 0–4 relative to the official projection for six provinces. The central scenario is lower in all six.](man/figures/README-menores-2030-en.png)
 
@@ -199,7 +203,7 @@ Start a fresh R session to try the development version in a temporary library.
 install.packages("remotes")
 test_library <- tempfile("pobecu-github-")
 dir.create(test_library)
-remotes::install_github("f-slg/pobecu", lib = test_library, upgrade = "never")
+remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = test_library, upgrade = "never")
 library(pobecu, lib.loc = test_library)
 result <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5),
                     escenario = "fecundidad_central", procedencia = TRUE)
@@ -217,6 +221,67 @@ units. Figures outside the reference years are conditional scenarios or
 reconstructions. Their bands describe simulated innovations and exclude
 parameter uncertainty, changes to boundaries and future assumptions.
 [Model and validation](https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md#reconstruction-and-scenarios-19002100)
+
+## Population gallery
+
+Open a group to view the figures with Spanish labels. INEC provides the national, provincial and canton series. Parish estimates, reconstructions and alternative scenarios come from pobecu.
+
+<details>
+<summary><strong>National population and provincial comparisons</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-principal.png" width="100%" alt="Ecuador from 1950 to 2050, age pyramids in 2025 and 2050 and density in 221 census cantons" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-serie-1.png" width="100%" alt="INEC national estimates through 2022 and projections from 2023" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-provincias-1.png" width="100%" alt="The ten most populous provinces in 2025" />
+
+</details>
+
+<details>
+<summary><strong>Population pyramids, ageing and urban or rural residence</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-piramides.png" width="100%" alt="Age and sex distribution over time as a share of the population" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-piramide-1.png" width="100%" alt="Population by age and sex in 2025 and 2050" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-estructura.png" width="100%" alt="Ageing in Ecuador and urban and rural population structure in Chimborazo" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-areas-1.png" width="100%" alt="Urban and rural shares in three provinces in 2025" />
+
+</details>
+
+<details>
+<summary><strong>Canton density and parish estimates</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-mapa-1.png" width="100%" alt="Population density in Loja’s cantons in 2025 using census boundaries" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-parroquias.png" width="100%" alt="Estimated parish growth from 2025 to 2035 and parish population shares in Salinas" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-parroquias-1.png" width="100%" alt="Parish estimates for Puyango from pobecu" />
+
+</details>
+
+<details>
+<summary><strong>Historical reconstruction and scenarios to 2100</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-nacional-1.png" width="100%" alt="National series and simulation bands from the pobecu model" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-territorios-1.png" width="100%" alt="Reconstruction and scenarios for Ecuador and its territories" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-sensibilidad-1.png" width="100%" alt="Sensitivity of national totals to four model assumptions" />
+
+</details>
+
+<details>
+<summary><strong>Fertility and children under five</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-bayestfr.png" width="100%" alt="Fertility trajectories from bayesTFR and pobecu compared with INEC and United Nations series" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-nacional-1.png" width="100%" alt="National INEC projection compared with fertility-adjusted scenarios" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-provincias-1.png" width="100%" alt="Provincial differences in the number of children under five in 2030 between the central scenario and official projection" />
+
+</details>
 
 ## Ready-to-use scripts
 

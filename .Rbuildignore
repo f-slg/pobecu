@@ -22,3 +22,8 @@
 ^man/figures/README-script-.*\.png$
 ^vignettes/articles$
 ^difusion$
+^man/figures/README-(areas|mapa|parroquias|piramide|provincias|serie)-1\.png$
+^man/figures/README-(estructura|parroquias|piramides|principal)\.png$
+^man/figures/README-escenarios-(bayestfr|nacional-1|provincias-1)\.png$
+^man/figures/README-modelo-(nacional|sensibilidad|territorios)-1\.png$
+^man/figures/README-(menores-2030(-provincias)?|piramide-portada)-en\.png$

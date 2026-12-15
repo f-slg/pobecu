@@ -1,69 +1,41 @@
-## Submission
+# Preparation for pobecu 0.5.0
 
-This is a minor release of 'pobecu' (0.3.1 -> 0.4.0). It adds optional,
-non-official population scenarios adjusted to the births registered by
-INEC: a new argument `escenario` in poblacion(), pob_unir(), pob_tasa() and
-pob_mapa(), and a new function pob_escenarios() that documents the method
-and its fertility assumptions. The default (`escenario = "oficial"`)
-returns the official INEC figures, which are unchanged, as are the data
-release ('datos-v0.1.0') and the existing statistical methods. See NEWS.md.
+This is a working draft. GitHub v0.5.0-rc1 uses the numeric R version
+0.4.99.1. Do not upload that tarball as 0.5.0.
 
-The scenario factors are stored in R/sysdata.rda (about 220 kB). They are
-built from INEC vital statistics by scripts kept in the GitHub repository
-(data-raw/ and validacion/, both excluded from the package tarball). No
-new dependencies are added.
+## Timing
 
-## Reason for requesting an exception to the update frequency
+The 0.4.0 submission on 2026-12-08 committed to a pause of at least six
+months except for fixes requested by CRAN. Review a regular 0.5.0 submission
+on or after 2027-06-08. Check for new correspondence before submitting.
+[Previous comments](https://github.com/f-slg/pobecu/blob/29d5f0862298d83995506fc4b7f5fda33e966029/cran-comments.md)
 
-We apologise for submitting another update 24 days after 0.3.1 (published
-2026-11-14), which was itself an exception to the recommended update
-frequency. We understand that this is a new feature rather than a bug fix,
-and we will fully respect CRAN's decision if it should wait.
+## Changes from 0.4.0
 
-We ask now because the package is used to obtain denominators for public
-health indicators in Ecuador, and the vital statistics recently published
-by INEC show that the official projection overstates the number of young
-children. INEC registered 216,360 live births in 2024 and 208,985 in 2025
-(provisional), 12-14% fewer than the births implied by the official
-projection: the total fertility rate computed from registered births fell
-to 1.41 in 2025, while the projection implies about 1.65 for that year.
-Indicators that use the official projection as denominator, such as
-vaccination coverage of children under one year, are therefore
-underestimated. The new scenarios let users quantify that effect; they
-are opt-in and do not change any existing result.
+This release adds urban and rural denominators for rates and joins, optional
+validation of matching keys, and row-level provenance. It also extends the
+optional fertility scenarios, adds registered mortality adjustments at ages
+65 and above, and provides a worked example of direct age standardisation.
+The default scenario retains the INEC reference series. Parish estimates and
+alternative scenarios are identified separately.
 
-We will not submit further updates for at least six months, except for
-fixes requested by CRAN.
+Single-year age data remain in the GitHub data release datos-v0.1.0.
+Tests that need externally cached files run conditionally. Mapping is
+optional and uses geoecu from Suggests. The cross-package FHIR example
+under data-raw is a separate developer check and adds no runtime dependency.
+The source distribution omits figures used only on GitHub and the website.
 
-Official source for the births:
-* https://www.ecuadorencifras.gob.ec/nacidos-vivos-y-defunciones-fetales/
+## Final checks for the maintainer
 
-## Test environments
-
-* Local Ubuntu 26.04.1 LTS, R 4.5.2: R CMD check --as-cran on the built
-  source tarball, including --run-donttest examples and the PDF manual.
-* GitHub Actions: Windows, macOS and Ubuntu (R release), Ubuntu (R-devel).
-* Local tests with geoecu 0.4.2 and the published data available:
-  274 expectations, 0 failures, 0 errors, 0 skips.
-
-## R CMD check results
-
-0 errors | 0 warnings | 0 notes
-
-## Notes for the reviewers
-
-* 'geoecu' (Suggests, >= 0.4.1) is the companion package for geographic
-  boundaries. Version 0.4.2 is available on CRAN. All uses are conditional
-  on it being installed; map examples and tests also require the layers
-  to be available locally.
-* Single-year-of-age data are downloaded on first use from the package's
-  GitHub data release and cached with tools::R_user_dir("pobecu", "cache").
-  Examples needing those data use @examplesIf pobecu_datos_disponibles(),
-  and corresponding tests skip when the data are unavailable.
-* The cache unit tests use temporary directories and local file://
-  sources. A separate end-to-end repair test accesses the published data
-  and is skipped on CRAN. Checks do not require downloading the data.
-* The examples of pob_ajustar() and pob_estimar() use \donttest{} because
-  fitting the model is comparatively expensive.
-* Documentation is in Spanish (Language: es); Title and Description are
-  in English.
+- Review NEWS, DESCRIPTION, CITATION.cff, README and the guides for the final
+  version, date, source revisions and installation instructions.
+- Rebuild from a clean checkout with R CMD build and verify the source archive.
+  Run R CMD check --as-cran on the final tarball, including the manual, on
+  current R-devel. Include Windows, macOS, Linux and any relevant reverse
+  dependencies. Review the current CRAN check page and explain any notes.
+- Exercise the released geoecu version as well as its development branch.
+  With the layers cached, run Rscript data-raw/16_integracion_fhir_geoecu.R
+  with fhirviews installed separately. Check the six scenario trajectories,
+  the cohort adjustments, and the INEC totals against the source release.
+- Replace this draft with results for the exact final archive before upload.
+  Keep CRAN-SUBMISSION as the record of the last actual submission.

@@ -54,6 +54,7 @@ test_that("80+ crece alrededor de un 2 % en 2030 y el total menos de 0,2 %", {
 })
 
 test_that("edad simple y quinquenal dan el mismo total de 65+", {
+  skip_if_not(pobecu_datos_disponibles())
   suppressMessages({
     s <- poblacion("nacional", anio = 2035, edad = "simple", mortalidad = "registrada")
     q <- poblacion("nacional", anio = 2035, edad = "quinquenal", mortalidad = "registrada")
@@ -61,6 +62,25 @@ test_that("edad simple y quinquenal dan el mismo total de 65+", {
   x <- as.integer(sub("\\+", "", as.character(s$edad)))
   iq <- as.integer(sub("[-+].*", "", q$edad))
   expect_equal(sum(s$poblacion[x >= 65]), sum(q$poblacion[iq >= 65]), tolerance = 1e-6)
+})
+
+test_that("los factores de supervivencia conservan cada grupo de edad por sexo", {
+  skip_if_not(pobecu_datos_disponibles())
+  anios <- c(2023, 2030, 2035, 2050)
+  consultar <- function(edad) suppressMessages(poblacion(
+    "nacional", anio = anios, sexo = TRUE, edad = edad, mortalidad = "registrada"
+  ))
+  s <- consultar("simple")
+  q <- consultar("quinquenal")
+  s$inicio <- as.integer(s$edad) %/% 5L * 5L
+  q$inicio <- as.integer(sub("[-+].*", "", q$edad))
+  suma <- aggregate(poblacion ~ anio + sexo + inicio, s, sum)
+  x <- merge(q, suma, by = c("anio", "sexo", "inicio"), all = TRUE)
+  expect_equal(nrow(x), length(anios) * 2L * 21L)
+  # Cinco edades redondeadas y el total quinquenal aportan hasta tres personas.
+  # Bajo 65 no se ajusta y en 100+ solo hay un término.
+  limite <- ifelse(x$inicio >= 65 & x$inicio < 100, 3, 0)
+  expect_true(all(abs(x$poblacion.x - x$poblacion.y) <= limite))
 })
 
 test_that("las provincias suman al país con la mortalidad registrada", {

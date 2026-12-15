@@ -43,7 +43,7 @@
 #'
 #' ## Novedades
 #'
-#' **Versión de desarrollo 0.4.0.9001 · GitHub.**
+#' **Candidata 0.5.0-rc1 · GitHub.**
 #'
 #' - **Coherencia por edad, sexo y área.** Los escenarios de fecundidad ponderan
 #'   los grupos quinquenales usando las edades simples de cada sexo y área. En
@@ -80,7 +80,7 @@
 # if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 # biblioteca <- tempfile("pobecu-github-")
 # dir.create(biblioteca)
-# remotes::install_github("f-slg/pobecu", lib = biblioteca, upgrade = "never")
+# remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = biblioteca, upgrade = "never")
 # library(pobecu, lib.loc = biblioteca)
 # packageVersion("pobecu", lib.loc = biblioteca)
 #
@@ -124,7 +124,7 @@
 #
 # # Versión de desarrollo, desde GitHub
 # # install.packages("remotes")
-# # remotes::install_github("f-slg/pobecu")
+# # remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")
 #
 # # Para reproducir los gráficos de esta guía
 # install.packages(c("ggplot2", "scales"))
@@ -341,7 +341,7 @@ stopifnot(all.equal(tasas$tasa, tasas$casos / tasas$poblacion * 100000))
 #' Una fila sin correspondencia deja `NA` y genera una advertencia que indica
 #' cuántas fallan por el código, por el año o por el sexo o la edad.
 #'
-#' En **GitHub 0.4.0.9001**, para calcular tasas de residencia urbana o rural
+#' En **GitHub 0.5.0-rc1**, para calcular tasas de residencia urbana o rural
 #' en provincias y cantones entre 2010 y 2035, usa `area = TRUE`. El modo
 #' estricto comprueba la unicidad del denominador por clave. Si la población
 #' se reutiliza para eventos distintos, separa los análisis por evento.
