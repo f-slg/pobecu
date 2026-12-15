@@ -5,5 +5,5 @@
      111054 Mercadillo Puyango 2025     2      1344 148.8
      111052  El Arenal Puyango 2025     1      1213  82.4
      111055  Vicentino Puyango 2025     0      1013   0.0
- dpa_canton  canton anio casos poblacion tasa
-       1110 Puyango 2025    26     16559  157
+ dpa_canton  canton anio casos reportadas esperadas poblacion tasa
+       1110 Puyango 2025    26          6         6     16559  157

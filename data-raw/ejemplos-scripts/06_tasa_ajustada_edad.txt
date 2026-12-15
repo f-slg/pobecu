@@ -1,0 +1,4 @@
+Casos ficticios. Tasas por 100 000 habitantes. Estándar nacional de 2025.
+ dpa_canton canton anio casos poblacion tasa_cruda tasa_ajustada
+       0101 Cuenca 2025   535    624053      85.73         84.76
+       1101   Loja 2025   252    258514      97.48         98.87

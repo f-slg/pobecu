@@ -265,6 +265,27 @@ enlaces, volver a ejecutar los scripts y publicar una nueva versión del
 paquete con un nuevo *release* de datos. `pob_fuentes()` indica siempre qué
 revisión se está usando.
 
+## 7. Comparar tasas con ajuste directo por edad
+
+Para comparar Cuenca y Loja manteniendo una estructura de edad común,
+usamos **casos ficticios** en 21 grupos quinquenales, incluido el grupo
+abierto de 100 años o más. Elegimos como estándar la población nacional
+proyectada por el INEC al 30 de junio de 2025.
+
+La tasa cruda divide el total de casos por la población del cantón.
+La ajustada pondera cada tasa específica por la proporción del mismo
+grupo en el estándar nacional. Los pesos suman uno. Una tasa ajustada
+sirve para comparar poblaciones con la misma referencia. Para estimar el
+número de eventos observados utiliza los recuentos originales.
+
+```{r ajuste-directo, code=readLines(system.file("scripts", "06_tasa_ajustada_edad.R", package="pobecu", mustWork=TRUE), encoding="UTF-8")}
+```
+
+El ejemplo comprueba la presencia de todos los grupos y conserva la
+precisión hasta la presentación final. Al comparar otros años o
+cantones, conserva los mismos grupos y pesos del estándar elegido.
+[Descripción del método de ajuste directo por edad](https://www.cdc.gov/nchs/hus/sources-definitions/age-adjustment.htm).
+
 ## Referencias
 
 * Arriaga, E. (1994). *Population Analysis with Microcomputers*. U.S.

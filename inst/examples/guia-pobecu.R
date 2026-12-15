@@ -19,7 +19,7 @@
 #'
 #' <img src="man/figures/logo.png" align="right" height="139" alt="Logo de pobecu" />
 #'
-#' **Español** · [English](https://github.com/f-slg/pobecu/blob/main/README.en.md)
+#' [Inicio rápido](README.md) · **Guía en español** · [English](https://github.com/f-slg/pobecu/blob/main/README.en.md)
 #'
 #' <!-- badges: start -->
 #' [![CRAN](https://www.r-pkg.org/badges/version/pobecu)](https://cran.r-project.org/package=pobecu)
@@ -43,7 +43,7 @@
 #'
 #' ## Novedades
 #'
-#' **Versión de desarrollo 0.4.0.9000 · GitHub.**
+#' **Versión de desarrollo 0.4.0.9001 · GitHub.**
 #'
 #' - **Coherencia por edad, sexo y área.** Los escenarios de fecundidad ponderan
 #'   los grupos quinquenales usando las edades simples de cada sexo y área. En
@@ -63,10 +63,14 @@
 #' `pob_mapa()`. La proyección oficial del INEC es la opción por defecto.
 #'
 #' [Prueba GitHub](#prueba-la-versión-de-github-antes-de-cran) ·
-#' [Instalación en R](https://github.com/f-slg/pobecu#1-instalaci%C3%B3n-y-primera-consulta) ·
+#' [Instalación en R](https://github.com/f-slg/pobecu#instalaci%C3%B3n-y-primera-consulta) ·
 #' [Historial de cambios](https://github.com/f-slg/pobecu/blob/main/NEWS.md)
 #'
 #' ### Prueba la versión de GitHub antes de CRAN
+#'
+#' <img src="man/figures/README-prueba-github.jpg" width="100%" alt="Provincia de Loja en 2030, de 0 a 4 años. Proyección oficial del INEC, 35.513. Escenario central de pobecu, 26.067." />
+#'
+#' [Leer la nota técnica de siete láminas (PDF)](https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf)
 #'
 #' La versión de desarrollo está abierta a pruebas. Usa una sesión nueva de R
 #' para instalarla en una biblioteca temporal y verificar una consulta. Así
@@ -101,7 +105,7 @@
 #'
 #' </details>
 #'
-#' Este README se genera ejecutando [GUIA.Rmd](https://github.com/f-slg/pobecu/blob/main/GUIA.Rmd): las salidas `#>` son
+#' Esta guía se genera ejecutando [GUIA.Rmd](https://github.com/f-slg/pobecu/blob/main/GUIA.Rmd): las salidas `#>` son
 #' resultados reales de R y las figuras se producen con el código que las precede.
 #' Puedes abrir el Rmd en RStudio y elegir **Knit → Knit to HTML** para ver código,
 #' resultados y gráficos en un documento navegable. También tienes el
@@ -337,6 +341,18 @@ stopifnot(all.equal(tasas$tasa, tasas$casos / tasas$poblacion * 100000))
 #' Una fila sin correspondencia deja `NA` y genera una advertencia que indica
 #' cuántas fallan por el código, por el año o por el sexo o la edad.
 #'
+#' En **GitHub 0.4.0.9001**, para calcular tasas de residencia urbana o rural
+#' en provincias y cantones entre 2010 y 2035, usa `area = TRUE`. El modo
+#' estricto comprueba la unicidad del denominador por clave. Si la población
+#' se reutiliza para eventos distintos, separa los análisis por evento.
+#'
+## ----tasa-rural---------------------------------------------------------------------------
+rural <- data.frame(dpa_provin = "11", anio = 2025, area = "rural", casos = 3)
+resultado <- pob_tasa(rural, "casos", nivel = "provincia", area = TRUE,
+                      procedencia = TRUE, estricto = TRUE)
+resultado[c("area", "anio_denominador", "poblacion", "tasa", "origen_poblacion")]
+
+#'
 #' Para tasas específicas, pide explícitamente las desagregaciones: tener una
 #' columna `sexo` o `edad` no activa automáticamente su uso.
 #'
@@ -407,10 +423,11 @@ control
 stopifnot(all(control$diferencia == 0))
 
 #'
-#' Que la suma sea exacta verifica coherencia contable, **no demuestra que la
-#' estimación de cada parroquia sea exacta**. El modelo prolonga tendencias censales
+#' La suma exacta de la serie base comprueba la coherencia contable. La precisión
+#' de cada estimación requiere evidencia independiente. En los escenarios ajustados
+#' pueden quedar pequeñas diferencias al redondear las filas. El modelo prolonga tendencias censales
 #' 2010–2022, no ofrece intervalos de incertidumbre y puede no captar cambios locales
-#' recientes. El redondeo preserva el total cantonal de cada sexo y grupo de edad;
+#' recientes. En la serie base el redondeo preserva el total cantonal de cada sexo y grupo de edad;
 #' los totales parroquiales pueden diferir ligeramente del objetivo previo al redondeo.
 #'
 #' ## 9. Códigos territoriales y mapas con geoecu
@@ -426,7 +443,8 @@ homologar_canton(c("0809", "1413"))
 casos_nuevos <- data.frame(dpa_canton = c("0802", "0809"), anio = 2025,
                            casos = c(7, 5))
 casos_nuevos$dpa_canton <- homologar_canton(casos_nuevos$dpa_canton)
-casos_censo <- aggregate(casos ~ dpa_canton + anio, casos_nuevos, sum)
+stopifnot(!anyNA(casos_nuevos[c("dpa_canton", "anio")]))
+casos_censo <- aggregate(casos ~ dpa_canton + anio, casos_nuevos, sum, na.action = na.pass)
 pob_tasa(casos_censo, "casos")
 
 #'
@@ -793,7 +811,7 @@ head(seleccion[c("nombre", "anio", "poblacion", "origen", "horizonte")], 12)
 #'
 #' ### Gráfico nacional: referencias y extensión del modelo
 #'
-## ----modelo-nacional, fig.height=5.4------------------------------------------------------
+## ----modelo-nacional, fig.alt="Evolución de la población nacional y bandas del modelo para los años reconstruidos y proyectados.", fig.height=5.4----
 nacional_ext <- subset(escenarios, nivel == "nacional")
 ggplot(nacional_ext, aes(anio, poblacion / 1e6)) +
   geom_ribbon(data = subset(nacional_ext, origen == "modelo_pobecu"),
@@ -817,7 +835,7 @@ ggplot(nacional_ext, aes(anio, poblacion / 1e6)) +
 #'
 #' ### Provincias, cantones y parroquias: escalas y procedencia
 #'
-## ----modelo-territorios, fig.height=8.5---------------------------------------------------
+## ----modelo-territorios, fig.alt="Población nacional y territorial con escenarios de reconstrucción y proyección.", fig.height=8.5----
 # Dos ejemplos por nivel; escalas libres para no ocultar territorios pequeños.
 ejemplos <- subset(escenarios, codigo %in% c("11", "17", "1101", "1701", "110150", "110154"))
 ejemplos$territorio <- paste(ejemplos$nivel, ejemplos$nombre, paste0("[", ejemplos$codigo, "]"))
@@ -854,7 +872,7 @@ ggplot(ejemplos, aes(anio, poblacion)) +
 #' El siguiente cálculo mantiene el ajuste nacional y cambia únicamente el supuesto
 #' sobre cuánto persiste su pendiente. No es una comparación de modelos reestimados.
 #'
-## ----modelo-sensibilidad, fig.height=5----------------------------------------------------
+## ----modelo-sensibilidad, fig.alt="Sensibilidad de las estimaciones nacionales a cuatro supuestos de amortiguación.", fig.height=5----
 # Reproduce analíticamente la trayectoria central nacional, sin simulaciones.
 sensibilidad <- do.call(rbind, lapply(c(0.90, 0.95, 0.98, 1), function(phi) {
   n <- nacional_ext
@@ -2180,7 +2198,7 @@ round(0.95 * denominador[c("oficial", "fecundidad_central")] - dosis)
 #'
 #' ## 15. Scripts listos para usar
 #'
-#' El paquete instala cinco scripts comentados que resuelven tareas frecuentes de
+#' La versión de GitHub instala seis scripts comentados que resuelven tareas frecuentes de
 #' salud pública. Cada uno funciona sin cambios con datos de ejemplo; basta con
 #' cambiar las variables del inicio y reemplazar los datos ficticios por los propios.
 #'
@@ -2199,16 +2217,16 @@ round(0.95 * denominador[c("oficial", "fecundidad_central")] - dosis)
 #' | Script | Para qué sirve | Entradas | Salidas |
 #' |---|---|---|---|
 #' | `01_coberturas_vacunacion.R` | Cobertura de vacunación en menores de 1 año por provincia, con el denominador oficial y con el escenario central | Dosis aplicadas por provincia | CSV con ambas coberturas, aviso de coberturas mayores al 100 % y gráfico de pesas |
-#' | `02_tasas_parroquiales.R` | Tasas por parroquia con intervalos de confianza exactos de Poisson y tasa cantonal correcta (suma de casos y de población, no promedio de tasas) | CSV de casos con código parroquial de 6 dígitos (acepta códigos urbanos y del CONALI) | CSV de tasas y resumen cantonal |
+#' | `02_tasas_parroquiales.R` | Agrupa los casos por código homologado y año, calcula intervalos de Poisson y comprueba la cobertura antes de usar el denominador cantonal | CSV de casos con código parroquial de 6 dígitos (acepta códigos urbanos y del CONALI) | CSV de tasas y resumen cantonal |
 #' | `03_escenarios_territorio.R` | Escenarios de una provincia o cantón, con una banda aproximada para población total y menores de 5 años | Nombre del territorio y años | Tabla, gráfico y PNG |
 #' | `04_exportar_poblacion.R` | Exporta los cuatro niveles territoriales por sexo y grupos de edad, con procedencia por fila y control de coherencia parroquia–cantón | Años, escenario y mortalidad | CSV en UTF-8 legible en Excel y, si está `writexl`, un .xlsx; listos para Power BI, Looker Studio o QGIS |
 #' | `05_menores_un_anio.R` | Menores de 1 año: proyección oficial frente a los escenarios, con una banda aproximada, los nacimientos registrados y la diferencia por provincia o cantón | País o provincia, años (2020–2030) y años de corte | CSV de la serie y del detalle territorial, y dos gráficos PNG |
+#' | `06_tasa_ajustada_edad.R` | Ajuste directo por edad en Cuenca y Loja | Casos ficticios por grupo quinquenal y población estándar de Ecuador en 2025 | Tabla con tasas crudas y ajustadas por 100.000 |
 #'
-#' Un ejemplo de por qué conviene el script 01: en Azuay, el escenario central
-#' tiene un 31 % menos de menores de 1 año en 2025 que la proyección oficial, así
-#' que una cobertura del 63 % con el denominador oficial sube al 91 % con el
-#' central. Reportar ambas cifras evita declarar como bajas coberturas que no lo
-#' son.
+#' En el ejemplo ficticio de Azuay, la cobertura pasa del 63 % al 91 % con el
+#' mismo numerador. El escenario central estima un 31 % menos de menores de un
+#' año en 2025. La comparación mide la sensibilidad al denominador elegido.
+#' La cobertura real requiere verificar tanto los registros como la población objetivo.
 #'
 #' ### Ejemplos de los scripts
 #'
@@ -2273,11 +2291,24 @@ ver_script("03_escenarios_territorio.R")
 #' #### Tasas por parroquia con intervalos de confianza (`02_tasas_parroquiales.R`)
 #'
 #' Tasas por 100 000 habitantes de las parroquias de un cantón y la tasa
-#' cantonal, calculada con la suma de casos y de población (casos de ejemplo).
+#' cantonal con la población oficial del cantón. Si faltan reportes, la tasa
+#' cantonal queda en `NA`. El control verifica unidades censales. Comprueba
+#' que los códigos de origen cubran la cabecera y no se solapen.
 #'
 ## ----ejemplo-02, echo = FALSE, results = "asis"-------------------------------------------
 ver_salida("02_tasas_parroquiales.R")
 ver_script("02_tasas_parroquiales.R")
+
+#'
+#' #### Ajuste directo por edad en dos cantones (`06_tasa_ajustada_edad.R`)
+#'
+#' Con casos ficticios de Cuenca y Loja, el script multiplica cada tasa
+#' específica por la proporción del mismo grupo en la población nacional de
+#' 2025. La suma de los aportes es la tasa ajustada por 100.000.
+#'
+## ----ejemplo-06, echo = FALSE, results = "asis"-------------------------------------------
+ver_salida("06_tasa_ajustada_edad.R")
+ver_script("06_tasa_ajustada_edad.R")
 
 #'
 #' #### Exportar la población a Excel, Power BI o QGIS (`04_exportar_poblacion.R`)

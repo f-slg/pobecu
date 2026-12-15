@@ -9,7 +9,10 @@ pob_tasa(
   casos,
   nivel = c("canton", "provincia", "parroquia"),
   por = 1e+05,
-  ...
+  ...,
+  area = FALSE,
+  procedencia = FALSE,
+  estricto = FALSE
 )
 }
 \arguments{
@@ -25,6 +28,18 @@ Por defecto 100 000 habitantes.}
 
 \item{...}{Otros argumentos para \code{\link[=pob_unir]{pob_unir()}} (\code{codigo}, \code{anio}, \code{sexo},
 \code{edad}, \code{escenario}, \code{mortalidad}).}
+
+\item{area}{Con \code{TRUE} une por la columna \code{area} de residencia (\code{"urbana"}
+o \code{"rural"}). Disponible para provincias y cantones de 2010 a 2035.}
+
+\item{procedencia}{Con \code{TRUE} añade \code{anio_denominador} y la procedencia
+por fila de \code{\link[=poblacion]{poblacion()}}. Estas columnas quedan en \code{NA} cuando falta
+una coincidencia. Sus nombres deben estar libres en \code{datos}.}
+
+\item{estricto}{Con \code{TRUE} exige una sola fila por combinación de código,
+año y estratos solicitados. También convierte en errores las advertencias
+por columnas de estrato ignoradas (\code{sexo}, \code{edad}, \code{area}), por año fijo
+discordante o por filas sin correspondencia.}
 }
 \value{
 \code{datos} con las columnas \code{poblacion} y \code{tasa}. Si la población
@@ -40,4 +55,8 @@ habitantes (por defecto, por 100 000).
 casos <- data.frame(dpa_provin = c("01", "11", "17"), anio = 2024,
                     casos = c(35, 52, 210))
 pob_tasa(casos, "casos", nivel = "provincia")
+
+rural <- data.frame(dpa_provin = "11", anio = 2025, area = "rural", casos = 3)
+pob_tasa(rural, "casos", nivel = "provincia", area = TRUE,
+         procedencia = TRUE, estricto = TRUE)
 }
