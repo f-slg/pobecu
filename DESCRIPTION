@@ -2,7 +2,7 @@ Package: pobecu
 Type: Package
 Title: Population of Ecuador by Province, Canton and Parish (Población del
     Ecuador por Provincia, Cantón y Parroquia)
-Version: 0.4.0.9001
+Version: 0.4.99.1
 Authors@R:
     person("Ronald Fabricio", "Salas Guerrero",
            email = "fabriciosalasguerrero@gmail.com",
@@ -19,8 +19,8 @@ Description: Provides the official population estimates and projections of
     offers a parish-level estimate for 2010-2035 that distributes the official
     cantonal projection among parishes using their shares in the 2010 and 2022
     censuses (logistic extrapolation) and their age and sex structure in the
-    2022 census (iterative proportional fitting); parish figures always add up
-    to the official cantonal ones. Includes helpers to aggregate ages, join
+    2022 census (iterative proportional fitting); in the baseline scenario parish
+    estimates sum to the official cantonal totals. Includes helpers to aggregate ages, join
     population denominators to case tables and compute rates, convert codes
     of urban parishes and of the 2026 political-administrative division
     (CONALI, "Comité Nacional de Límites Internos") to census units, and
@@ -30,7 +30,10 @@ Description: Provides the official population estimates and projections of
     1900-2100 using structural time series, damped extrapolation and
     hierarchical compositional allocation with Monte Carlo bands, and
     non-official scenarios that adjust the cohorts born since 2023 to the
-    births registered by INEC under three fertility assumptions.
+    births registered by INEC under deterministic assumptions or using
+    precomputed Bayesian fertility trajectories. Optional adjustments for
+    registered mortality at ages 65 and older, denominator provenance and
+    validation of joins by territory, year and population stratum are provided.
 License: MIT + file LICENSE
 URL: https://f-slg.github.io/pobecu/, https://github.com/f-slg/pobecu
 BugReports: https://github.com/f-slg/pobecu/issues

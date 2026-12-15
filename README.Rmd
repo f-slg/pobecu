@@ -35,16 +35,20 @@ de pobecu a partir de los censos de 2010 y 2022 y de la proyección cantonal.
 [Tasas](#unir-denominadores-y-calcular-tasas) ·
 [Mapas y códigos DPA](#códigos-territoriales-y-mapas-con-geoecu) ·
 [Escenarios](#escenarios-ajustados-por-la-fecundidad-registrada) ·
-[Scripts](#scripts-listos-para-usar)
+[Galería](#galería-demográfica) · [Scripts](#scripts-listos-para-usar)
 
 ![Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporción de población en los grupos de mayor edad.](man/figures/README-piramide-portada.png)
 
 ## Novedades
 
+**La candidata 0.5.0-rc1** está disponible para pruebas en GitHub.
+R muestra `0.4.99.1` para que la versión final `0.5.0` se reconozca como
+una actualización. La versión estable en CRAN es `0.4.0`.
+
 | Versión | Qué incluye |
 |---|---|
 | **CRAN 0.4.0** | Estimaciones y proyecciones oficiales, estimación parroquial, tasas, homologación DPA, mapas, escenarios territoriales 1900–2100 y tres ajustes deterministas por fecundidad registrada. |
-| **GitHub 0.4.0.9001** | Añade tasas por área de residencia, validación estricta, procedencia en tablas y mapas, escenarios basados en bayesTFR, ajuste opcional de mortalidad registrada y ponderaciones de fecundidad por edad, sexo y área. |
+| **GitHub 0.5.0-rc1** | Añade tasas por área de residencia, validación estricta, procedencia en tablas y mapas, escenarios basados en bayesTFR, ajuste opcional de mortalidad registrada y ponderaciones de fecundidad por edad, sexo y área. |
 
 `escenario = "oficial"` es la opción predeterminada. Al consultar parroquias,
 usa la estimación parroquial de pobecu con base en la proyección oficial cantonal.
@@ -107,7 +111,7 @@ advertencia. [Tasas específicas y coberturas](https://github.com/f-slg/pobecu/b
 
 ### Una tasa rural en Loja
 
-**GitHub 0.4.0.9001**. En una sesión nueva, [instala la versión de desarrollo](#prueba-la-versión-de-github-antes-de-cran).
+**GitHub 0.5.0-rc1**. En una sesión nueva, [instala la versión de desarrollo](#prueba-la-versión-de-github-antes-de-cran).
 Los tres casos son ficticios.
 
 ```{r rural}
@@ -197,7 +201,7 @@ paquete. Para consultar edades simples sin conexión, prepara
 
 ### Procedencia de cada cifra
 
-**GitHub 0.4.0.9001.** Usa `procedencia = TRUE` en `poblacion()`, `pob_unir()`,
+**GitHub 0.5.0-rc1.** Usa `procedencia = TRUE` en `poblacion()`, `pob_unir()`,
 `pob_tasa()` y `pob_mapa()` para conservar el origen
 de cada cifra, la revisión del INEC, los escenarios solicitados y la versión
 del paquete al exportar. La opción solicitada puede ser la misma para
@@ -209,7 +213,7 @@ todas las filas y el origen puede cambiar según el año y la cohorte.
 install.packages("remotes")
 biblioteca <- tempfile("pobecu-github-")
 dir.create(biblioteca)
-remotes::install_github("f-slg/pobecu", lib = biblioteca, upgrade = "never")
+remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = biblioteca, upgrade = "never")
 library(pobecu, lib.loc = biblioteca)
 prueba <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5),
                     escenario = "fecundidad_central", procedencia = TRUE)
@@ -242,8 +246,8 @@ cuando quieras medir cuánto cambia una decisión con otro denominador.
 |---|---|---|
 | `"oficial"` | Base del INEC. | CRAN y GitHub |
 | `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"` | Tres supuestos para las cohortes nacidas desde 2023, ajustados con los nacimientos registrados. | CRAN 0.4.0 y GitHub |
-| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Mediana y dos trayectorias de los percentiles de la tasa global de fecundidad. Los límites derivados para población son aproximados. | GitHub 0.4.0.9001 |
-| `mortalidad = "registrada"` | Ajuste opcional para personas de 65 años o más, combinable con el escenario de fecundidad. | GitHub 0.4.0.9001 |
+| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Mediana y dos trayectorias de los percentiles de la tasa global de fecundidad. Los límites derivados para población son aproximados. | GitHub 0.5.0-rc1 |
+| `mortalidad = "registrada"` | Ajuste opcional para personas de 65 años o más, combinable con el escenario de fecundidad. | GitHub 0.5.0-rc1 |
 
 ![Diferencia porcentual de la población de 0 a 4 años en 2030 respecto de la proyección oficial, para seis provincias. El escenario central da una población menor en las seis.](man/figures/README-menores-2030.png)
 
@@ -281,6 +285,67 @@ sus trayectorias como sensibilidad del resultado.
 [Método y validación](https://f-slg.github.io/pobecu/articles/fecundidad-registrada.html) ·
 [Nota técnica](https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf) ·
 [Código de la figura](https://github.com/f-slg/pobecu/blob/main/data-raw/15_figura_escenarios_readme.R)
+
+## Galería demográfica
+
+Abre un grupo para ver las figuras. Las series nacionales, provinciales y cantonales proceden del INEC. Las estimaciones parroquiales, las reconstrucciones y los escenarios alternativos son de pobecu.
+
+<details>
+<summary><strong>Población nacional y comparación provincial</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-principal.png" width="100%" alt="Ecuador entre 1950 y 2050, pirámides de 2025 y 2050 y densidad en 221 cantones censales" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-serie-1.png" width="100%" alt="Serie nacional del INEC con estimaciones hasta 2022 y proyecciones a partir de 2023" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-provincias-1.png" width="100%" alt="Las diez provincias más pobladas en 2025" />
+
+</details>
+
+<details>
+<summary><strong>Pirámides, envejecimiento y residencia urbana o rural</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-piramides.png" width="100%" alt="Distribución porcentual por edad y sexo a lo largo del tiempo" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-piramide-1.png" width="100%" alt="Población nacional por sexo y edad en 2025 y 2050" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-estructura.png" width="100%" alt="Envejecimiento en Ecuador y estructura urbana y rural en Chimborazo" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-areas-1.png" width="100%" alt="Composición urbana y rural de tres provincias en 2025" />
+
+</details>
+
+<details>
+<summary><strong>Densidad cantonal y estimaciones parroquiales</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-mapa-1.png" width="100%" alt="Densidad de los cantones de Loja en 2025 con límites agrupados a unidades censales" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-parroquias.png" width="100%" alt="Crecimiento parroquial estimado entre 2025 y 2035 y participación de las parroquias de Salinas" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-parroquias-1.png" width="100%" alt="Estimaciones de pobecu para las parroquias de Puyango" />
+
+</details>
+
+<details>
+<summary><strong>Reconstrucción histórica y escenarios hasta 2100</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-nacional-1.png" width="100%" alt="Serie nacional y bandas de simulación del modelo de pobecu" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-territorios-1.png" width="100%" alt="Reconstrucción y escenarios para Ecuador y sus territorios" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-sensibilidad-1.png" width="100%" alt="Sensibilidad de las cifras nacionales a cuatro supuestos del modelo" />
+
+</details>
+
+<details>
+<summary><strong>Fecundidad y población menor de cinco años</strong></summary>
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-bayestfr.png" width="100%" alt="Tasa global de fecundidad de bayesTFR, variantes de pobecu y referencias del INEC y de Naciones Unidas" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-nacional-1.png" width="100%" alt="Proyección nacional del INEC comparada con escenarios ajustados por fecundidad" />
+
+<img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-provincias-1.png" width="100%" alt="Diferencia provincial en la población de 0 a 4 años en 2030 entre el escenario central y la proyección oficial" />
+
+</details>
 
 <a id="15-scripts-listos-para-usar"></a>
 
