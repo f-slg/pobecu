@@ -2,6 +2,27 @@
 
 ## pobecu (development version)
 
+- [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md) y
+  [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md)
+  admiten `area = TRUE` para denominadores urbanos y rurales de
+  provincias y cantones de 2010 a 2035. Advierten cuando la tabla
+  contiene estratos sin usar o el año fijo difiere de la columna `anio`.
+  Con `estricto = TRUE` se rechazan también las claves duplicadas y las
+  filas sin correspondencia.
+
+- `procedencia = TRUE` permite rastrear el origen de cada denominador en
+  [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),
+  [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) y
+  [`pob_mapa()`](https://f-slg.github.io/pobecu/reference/pob_mapa.md).
+  Las uniones y tasas incluyen `anio_denominador`. Las filas sin
+  población asignada conservan `NA` en los campos de procedencia.
+
+- El ejemplo de tasas parroquiales agrupa casos tras homologar códigos y
+  verifica las unidades censales reportadas antes de calcular la tasa
+  cantonal. Un sexto script y la viñeta de metodología ilustran el
+  ajuste directo por edad con casos ficticios y el estándar nacional de
+  2025.
+
 - Los escenarios de fecundidad ponderan cada factor quinquenal por sexo
   y área. Las edades simples y los grupos quinquenales coinciden salvo
   por el redondeo. Entre 2023 y 2035, el total nacional por sexo, área y

@@ -40,7 +40,7 @@ are **pobecu’s own estimates**, not official INEC projections.
 
 ## What’s new
 
-**Development version 0.4.0.9000 · GitHub.**
+**Development version 0.4.0.9001 · GitHub.**
 
 - **Consistency by age, sex and area.** Fertility scenarios now weight
   each five-year age group using the single-age population within each
@@ -264,6 +264,18 @@ code, the year, or the sex or age, and a zero denominator gives `NA`
 (not `Inf` or `NaN`). Do not add or average rates: add the cases and
 compatible denominators first.
 
+With **GitHub 0.4.0.9001**, use `area = TRUE` for urban or rural rates
+at the province or canton level in 2010–2035. Use a separate analysis
+for each event type when checking the uniqueness of denominator keys.
+
+``` r
+
+rural <- data.frame(dpa_provin = "11", anio = 2025, area = "rural", casos = 3)
+resultado <- pob_tasa(rural, "casos", nivel = "provincia", area = TRUE,
+                      procedencia = TRUE, estricto = TRUE)
+resultado[c("area", "anio_denominador", "poblacion", "tasa", "origen_poblacion")]
+```
+
 ## Parishes: estimate and consistency
 
 The package covers **1,042 units of the 2022 Census**: 221 cantonal
@@ -271,9 +283,10 @@ seats and 821 rural parishes (urban parishes are grouped into the
 cantonal seat, code suffix `50`). The official cantonal projection is
 distributed among parishes using their shares in the 2010 and 2022
 censuses (logit extrapolation), and sex and age are adjusted by
-iterative proportional fitting (IPF) from the 2022 census structure.
-Parish figures always add up exactly to the official canton total; that
-proves accounting consistency, **not** the accuracy of each parish.
+iterative proportional fitting (IPF) from the 2022 census structure. The
+baseline adds up to the official canton total. Adjusted scenarios may
+differ slightly after rounding. Accounting consistency alone cannot
+establish local accuracy.
 
 ``` r
 
@@ -385,6 +398,7 @@ cohorts born since 2023:
 
 pob_escenarios()   # assumptions and method (?pob_escenarios)
 poblacion("nacional", anio = c(2030, 2035, 2050), escenario = "fecundidad_central")
+datos <- data.frame(dpa_provin = "11", anio = 2030, casos = 20)  # Synthetic count
 pob_tasa(datos, "casos", nivel = "provincia", escenario = "fecundidad_central")
 ```
 
@@ -1363,9 +1377,10 @@ June 2027.
 
 ## Ready-to-use scripts
 
-The package installs five commented scripts for common public health
-tasks (comments in Spanish). Each runs as is with example data; change
-the variables at the top and replace the fictitious data with your own.
+The GitHub version installs six commented scripts for common public
+health tasks (comments in Spanish). Each runs as is with example data;
+change the variables at the top and replace the fictitious data with
+your own.
 
 ``` r
 
@@ -1377,12 +1392,13 @@ file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"),
 | Script | Purpose |
 |----|----|
 | `01_coberturas_vacunacion.R` | Vaccination coverage among children under one, by province, with the official and the central-scenario denominators; flags coverage above 100% and draws a dumbbell chart |
-| `02_tasas_parroquiales.R` | Parish rates with exact Poisson confidence intervals and a correct canton rate (sum of cases and population, not an average of rates); accepts urban and CONALI parish codes |
+| `02_tasas_parroquiales.R` | Groups counts after code harmonisation, computes Poisson intervals and checks census reporting completeness before computing a canton rate |
 | `03_escenarios_territorio.R` | The four scenarios for a province or canton, total population and under-5s, as a table, chart and PNG |
 | `04_exportar_poblacion.R` | Exports the four territorial levels by sex and age group to Excel-friendly UTF-8 CSV and, with `writexl`, to .xlsx (Power BI, Looker Studio, QGIS), with row-level provenance and a parish–canton consistency check |
 | `05_menores_un_anio.R` | Under-1 population, 2020–2030: official projection versus the scenarios, with approximate population bounds, registered births and the difference by province or canton |
+| `06_tasa_ajustada_edad.R` | Crude and directly age-standardised rates for Cuenca and Loja using synthetic counts and national weights for 2025 |
 
-The Spanish README has an **examples section** with each script’s chart
+The Spanish guide has an **examples section** with each script’s chart
 and output, and the full code in a collapsible block below each one
 ([Ejemplos de los
 scripts](https://f-slg.github.io/pobecu/GUIA.html#ejemplos-de-los-scripts)).

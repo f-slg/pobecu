@@ -12,7 +12,10 @@ pob_tasa(
   casos,
   nivel = c("canton", "provincia", "parroquia"),
   por = 1e+05,
-  ...
+  ...,
+  area = FALSE,
+  procedencia = FALSE,
+  estricto = FALSE
 )
 ```
 
@@ -42,6 +45,25 @@ pob_tasa(
   [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md)
   (`codigo`, `anio`, `sexo`, `edad`, `escenario`, `mortalidad`).
 
+- area:
+
+  Con `TRUE` une por la columna `area` de residencia (`"urbana"` o
+  `"rural"`). Disponible para provincias y cantones de 2010 a 2035.
+
+- procedencia:
+
+  Con `TRUE` añade `anio_denominador` y la procedencia por fila de
+  [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md).
+  Estas columnas quedan en `NA` cuando falta una coincidencia. Sus
+  nombres deben estar libres en `datos`.
+
+- estricto:
+
+  Con `TRUE` exige una sola fila por combinación de código, año y
+  estratos solicitados. También convierte en errores las advertencias
+  por columnas de estrato ignoradas (`sexo`, `edad`, `area`), por año
+  fijo discordante o por filas sin correspondencia.
+
 ## Value
 
 `datos` con las columnas `poblacion` y `tasa`. Si la población es cero,
@@ -59,4 +81,14 @@ pob_tasa(casos, "casos", nivel = "provincia")
 #> 1         01 2024    35    831220  4.210678
 #> 2         11 2024    52    497438 10.453564
 #> 3         17 2024   210   3272265  6.417573
+
+rural <- data.frame(dpa_provin = "11", anio = 2025, area = "rural", casos = 3)
+pob_tasa(rural, "casos", nivel = "provincia", area = TRUE,
+         procedencia = TRUE, estricto = TRUE)
+#>   dpa_provin anio  area casos poblacion anio_denominador origen_poblacion
+#> 1         11 2025 rural     3    194948             2025  proyeccion_inec
+#>                                   revision_inec escenario mortalidad
+#> 1 Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
+#>   version_pobecu     tasa
+#> 1     0.4.0.9001 1.538872
 ```

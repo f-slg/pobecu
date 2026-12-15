@@ -9,7 +9,7 @@ habitantes (por defecto, por 100 000)."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,10 @@ habitantes (por defecto, por 100 000).</p>
 <span>  <span class="va">casos</span>,</span>
 <span>  nivel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"canton"</span>, <span class="st">"provincia"</span>, <span class="st">"parroquia"</span><span class="op">)</span>,</span>
 <span>  por <span class="op">=</span> <span class="fl">1e+05</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  area <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  procedencia <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  estricto <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -84,6 +87,24 @@ Por defecto 100 000 habitantes.</p></dd>
 <dd><p>Otros argumentos para <code><a href="pob_unir.html">pob_unir()</a></code> (<code>codigo</code>, <code>anio</code>, <code>sexo</code>,
 <code>edad</code>, <code>escenario</code>, <code>mortalidad</code>).</p></dd>
 
+
+<dt id="arg-area">area<a class="anchor" aria-label="anchor" href="#arg-area"></a></dt>
+<dd><p>Con <code>TRUE</code> une por la columna <code>area</code> de residencia (<code>"urbana"</code>
+o <code>"rural"</code>). Disponible para provincias y cantones de 2010 a 2035.</p></dd>
+
+
+<dt id="arg-procedencia">procedencia<a class="anchor" aria-label="anchor" href="#arg-procedencia"></a></dt>
+<dd><p>Con <code>TRUE</code> añade <code>anio_denominador</code> y la procedencia
+por fila de <code><a href="poblacion.html">poblacion()</a></code>. Estas columnas quedan en <code>NA</code> cuando falta
+una coincidencia. Sus nombres deben estar libres en <code>datos</code>.</p></dd>
+
+
+<dt id="arg-estricto">estricto<a class="anchor" aria-label="anchor" href="#arg-estricto"></a></dt>
+<dd><p>Con <code>TRUE</code> exige una sola fila por combinación de código,
+año y estratos solicitados. También convierte en errores las advertencias
+por columnas de estrato ignoradas (<code>sexo</code>, <code>edad</code>, <code>area</code>), por año fijo
+discordante o por filas sin correspondencia.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -102,6 +123,16 @@ y numeradores fraccionarios (por ejemplo, ponderados).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1         01 2024    35    831220  4.210678</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2         11 2024    52    497438 10.453564</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3         17 2024   210   3272265  6.417573</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, area <span class="op">=</span> <span class="st">"rural"</span>, casos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">pob_tasa</span><span class="op">(</span><span class="va">rural</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>         procedencia <span class="op">=</span> <span class="cn">TRUE</span>, estricto <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   dpa_provin anio  area casos poblacion anio_denominador origen_poblacion</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         11 2025 rural     3    194948             2025  proyeccion_inec</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                   revision_inec escenario mortalidad</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Revisión 2024 (actualización con áreas, 2025)   oficial    oficial</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   version_pobecu     tasa</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     0.4.0.9001 1.538872</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

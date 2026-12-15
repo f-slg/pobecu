@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -138,7 +138,7 @@ formato largo, agrupa edades y agrega códigos y nombres.</li>
 </ul>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pob_fuentes.html">pob_fuentes</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; pobecu 0.4.0.9000 · datos datos-v0.1.0</span></span>
+<span><span class="co">#&gt; pobecu 0.4.0.9001 · datos datos-v0.1.0</span></span>
 <span><span class="co">#&gt; Estimaciones hasta 2022 y proyecciones desde 2023, al 30 de junio de cada año.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;      nivel   periodo      area        edad              tipo</span></span>
@@ -422,6 +422,84 @@ enlaces, volver a ejecutar los scripts y publicar una nueva versión del
 paquete con un nuevo <em>release</em> de datos.
 <code><a href="../reference/pob_fuentes.html">pob_fuentes()</a></code> indica siempre qué revisión se está
 usando.</p>
+</div>
+<div class="section level2">
+<h2 id="comparar-tasas-con-ajuste-directo-por-edad">7. Comparar tasas con ajuste directo por edad<a class="anchor" aria-label="anchor" href="#comparar-tasas-con-ajuste-directo-por-edad"></a>
+</h2>
+<p>Para comparar Cuenca y Loja manteniendo una estructura de edad común,
+usamos <strong>casos ficticios</strong> en 21 grupos quinquenales,
+incluido el grupo abierto de 100 años o más. Elegimos como estándar la
+población nacional proyectada por el INEC al 30 de junio de 2025.</p>
+<p>La tasa cruda divide el total de casos por la población del cantón.
+La ajustada pondera cada tasa específica por la proporción del mismo
+grupo en el estándar nacional. Los pesos suman uno. Una tasa ajustada
+sirve para comparar poblaciones con la misma referencia. Para estimar el
+número de eventos observados utiliza los recuentos originales.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># pobecu · Ajuste directo por edad para comparar dos cantones</span></span>
+<span><span class="co">#</span></span>
+<span><span class="co"># Los casos de Cuenca y Loja son ficticios. La población estándar elegida es</span></span>
+<span><span class="co"># la proyección del INEC para Ecuador al 30 de junio de 2025, ambos sexos.</span></span>
+<span><span class="co"># La tasa ajustada compara los cantones con una distribución de edad común.</span></span>
+<span><span class="co"># Para describir la frecuencia en cada población se utiliza la tasa cruda.</span></span>
+<span><span class="co"># Método: https://www.cdc.gov/nchs/hus/sources-definitions/age-adjustment.htm</span></span>
+<span><span class="co">#</span></span>
+<span><span class="co"># Para abrir una copia editable en RStudio:</span></span>
+<span><span class="co"># file.copy(system.file("scripts", "06_tasa_ajustada_edad.R", package = "pobecu"), ".")</span></span>
+<span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 1. Cada peso es la fracción de la población nacional en el grupo de edad.</span></span>
+<span><span class="va">estandar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, edad <span class="op">=</span> <span class="st">"quinquenal"</span><span class="op">)</span></span>
+<span><span class="va">estandar</span><span class="op">$</span><span class="va">peso</span> <span class="op">&lt;-</span> <span class="va">estandar</span><span class="op">$</span><span class="va">poblacion</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">estandar</span><span class="op">$</span><span class="va">poblacion</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 2. Una fila por cantón, año y edad. Los 21 grupos van de 0-4 a 100+.</span></span>
+<span><span class="co"># Al usar datos reales, indica los ceros registrados y conserva los faltantes.</span></span>
+<span><span class="va">casos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  dpa_canton <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0101"</span>, <span class="st">"1101"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">estandar</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  anio <span class="op">=</span> <span class="fl">2025</span>,</span>
+<span>  edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">estandar</span><span class="op">$</span><span class="va">edad</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  casos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fl">12</span>, <span class="fl">8</span>, <span class="fl">9</span>, <span class="fl">10</span>, <span class="fl">15</span>, <span class="fl">19</span>, <span class="fl">21</span>, <span class="fl">25</span>, <span class="fl">31</span>, <span class="fl">36</span>, <span class="fl">40</span>, <span class="fl">43</span>, <span class="fl">47</span>, <span class="fl">51</span>, <span class="fl">49</span>, <span class="fl">43</span>, <span class="fl">36</span>, <span class="fl">21</span>, <span class="fl">12</span>, <span class="fl">5</span>, <span class="fl">2</span>,</span>
+<span>     <span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">3</span>,  <span class="fl">5</span>,  <span class="fl">6</span>,  <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">16</span>, <span class="fl">18</span>, <span class="fl">20</span>, <span class="fl">21</span>, <span class="fl">22</span>, <span class="fl">24</span>, <span class="fl">23</span>, <span class="fl">20</span>, <span class="fl">16</span>, <span class="fl">10</span>,  <span class="fl">6</span>, <span class="fl">2</span>, <span class="fl">1</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 3. Calcular tasas específicas y multiplicarlas por los pesos de la misma edad.</span></span>
+<span><span class="co"># Evitar un ajuste parcial si falta un grupo o un denominador es cero.</span></span>
+<span><span class="va">por</span> <span class="op">&lt;-</span> <span class="fl">100000</span></span>
+<span><span class="va">casos</span><span class="op">$</span><span class="va">dpa_canton</span> <span class="op">&lt;-</span> <span class="fu">pobecu</span><span class="fu">::</span><span class="fu"><a href="../reference/formatear_codigo.html">formatear_codigo</a></span><span class="op">(</span><span class="va">casos</span><span class="op">$</span><span class="va">dpa_canton</span>, <span class="st">"canton"</span><span class="op">)</span></span>
+<span><span class="va">grupo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/interaction.html" class="external-link">interaction</a></span><span class="op">(</span><span class="va">casos</span><span class="op">$</span><span class="va">dpa_canton</span>, <span class="va">casos</span><span class="op">$</span><span class="va">anio</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">casos</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">casos</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dpa_canton"</span>, <span class="st">"anio"</span>, <span class="st">"edad"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">||</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="op">!</span><span class="va">casos</span><span class="op">$</span><span class="va">edad</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">estandar</span><span class="op">$</span><span class="va">edad</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">grupo</span><span class="op">)</span> <span class="op">!=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">estandar</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"Cada cantón y año requiere un recuento por cada grupo de edad del estándar."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">tasas_edad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">casos</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"canton"</span>, edad <span class="op">=</span> <span class="st">"quinquenal"</span>, por <span class="op">=</span> <span class="va">por</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">tasas_edad</span><span class="op">$</span><span class="va">tasa</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"Revisa las tasas específicas y sus denominadores."</span><span class="op">)</span></span>
+<span><span class="va">tasas_edad</span><span class="op">$</span><span class="va">peso</span> <span class="op">&lt;-</span> <span class="va">estandar</span><span class="op">$</span><span class="va">peso</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">tasas_edad</span><span class="op">$</span><span class="va">edad</span>, <span class="va">estandar</span><span class="op">$</span><span class="va">edad</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">tasas_edad</span><span class="op">$</span><span class="va">aporte</span> <span class="op">&lt;-</span> <span class="va">tasas_edad</span><span class="op">$</span><span class="va">tasa</span> <span class="op">*</span> <span class="va">tasas_edad</span><span class="op">$</span><span class="va">peso</span></span>
+<span></span>
+<span><span class="co"># 4. Sumar los aportes sin redondear. La tasa cruda usa los totales locales.</span></span>
+<span><span class="va">resumen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">casos</span>, <span class="va">poblacion</span>, <span class="va">peso</span>, <span class="va">aporte</span><span class="op">)</span> <span class="op">~</span> <span class="va">dpa_canton</span> <span class="op">+</span> <span class="va">anio</span>,</span>
+<span>                     data <span class="op">=</span> <span class="va">tasas_edad</span>, FUN <span class="op">=</span> <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">resumen</span><span class="op">$</span><span class="va">peso</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">resumen</span><span class="op">$</span><span class="va">canton</span> <span class="op">&lt;-</span> <span class="va">dpa_pob</span><span class="op">$</span><span class="va">canton</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">resumen</span><span class="op">$</span><span class="va">dpa_canton</span>, <span class="va">dpa_pob</span><span class="op">$</span><span class="va">dpa_canton</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">resumen</span><span class="op">$</span><span class="va">tasa_cruda</span> <span class="op">&lt;-</span> <span class="va">resumen</span><span class="op">$</span><span class="va">casos</span> <span class="op">/</span> <span class="va">resumen</span><span class="op">$</span><span class="va">poblacion</span> <span class="op">*</span> <span class="va">por</span></span>
+<span><span class="va">resumen</span><span class="op">$</span><span class="va">tasa_ajustada</span> <span class="op">&lt;-</span> <span class="va">resumen</span><span class="op">$</span><span class="va">aporte</span></span>
+<span><span class="va">resumen</span> <span class="op">&lt;-</span> <span class="va">resumen</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dpa_canton"</span>, <span class="st">"canton"</span>, <span class="st">"anio"</span>, <span class="st">"casos"</span>, <span class="st">"poblacion"</span>,</span>
+<span>                     <span class="st">"tasa_cruda"</span>, <span class="st">"tasa_ajustada"</span><span class="op">)</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Casos ficticios. Tasas por 100 000 habitantes. Estándar nacional de 2025.\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Casos ficticios. Tasas por 100 000 habitantes. Estándar nacional de 2025.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">resumen</span>, tasa_cruda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">tasa_cruda</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                tasa_ajustada <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">tasa_ajustada</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  dpa_canton canton anio casos poblacion tasa_cruda tasa_ajustada</span></span>
+<span><span class="co">#&gt;        0101 Cuenca 2025   535    624053      85.73         84.76</span></span>
+<span><span class="co">#&gt;        1101   Loja 2025   252    258514      97.48         98.87</span></span></code></pre></div>
+<p>El ejemplo comprueba la presencia de todos los grupos y conserva la
+precisión hasta la presentación final. Al comparar otros años o
+cantones, conserva los mismos grupos y pesos del estándar elegido. <a href="https://www.cdc.gov/nchs/hus/sources-definitions/age-adjustment.htm" class="external-link">Descripción
+del método de ajuste directo por edad</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="referencias">Referencias<a class="anchor" aria-label="anchor" href="#referencias"></a>

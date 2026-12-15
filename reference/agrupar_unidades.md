@@ -51,6 +51,12 @@ Las unidades que no existen en pobecu, como las zonas en estudio, se
 conservan con sus datos originales. `agrupar_cabeceras()` es el nombre
 anterior de esta función y se mantiene por compatibilidad.
 
+Agrupa antes de filtrar por código. Por ejemplo, para reconstruir el
+cantón censal Eloy Alfaro se necesitan tanto `0802` como `0809`. Si la
+capa incluye solo una parte, el área resultante también será parcial.
+[`pob_mapa()`](https://f-slg.github.io/pobecu/reference/pob_mapa.md)
+resuelve estos filtros al leer las geometrías.
+
 ## Examples
 
 ``` r

@@ -13,7 +13,7 @@ hace falta preparar nada."><meta property="og:image" content="https://f-slg.gith
 
     <a class="navbar-brand me-2" href="../index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,8 @@ hace falta preparar nada.</p>
 <span>  resolucion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"baja"</span>, <span class="st">"alta"</span><span class="op">)</span>,</span>
 <span>  crs <span class="op">=</span> <span class="fl">4326</span>,</span>
 <span>  escenario <span class="op">=</span> <span class="st">"oficial"</span>,</span>
-<span>  mortalidad <span class="op">=</span> <span class="st">"oficial"</span></span>
+<span>  mortalidad <span class="op">=</span> <span class="st">"oficial"</span>,</span>
+<span>  procedencia <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -142,13 +143,22 @@ proyección del INEC, o <code>"registrada"</code> para corregir la mortalidad de
 más años con las defunciones registradas (desde 2023). Se combina con
 cualquier <code>escenario</code>. No son cifras oficiales; ver <code><a href="pob_mortalidad.html">pob_mortalidad()</a></code>.</p></dd>
 
+
+<dt id="arg-procedencia">procedencia<a class="anchor" aria-label="anchor" href="#arg-procedencia"></a></dt>
+<dd><p>Si es <code>TRUE</code>, agrega a cada fila la procedencia de la
+cifra y los parámetros de la consulta, como columnas que se conservan
+al exportar a CSV o Excel.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Un objeto <code>sf</code> con las columnas de <code><a href="agrupar_unidades.html">agrupar_unidades()</a></code>, las de
 <code><a href="poblacion.html">poblacion()</a></code> (<code>anio</code>, <code>poblacion</code> y las desagregaciones pedidas) y
 <code>densidad</code> (habitantes por km²). Con varios años o desagregaciones, cada
-polígono se repite una vez por combinación (útil para <code><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap()</a></code>).</p>
+polígono se repite una vez por combinación (útil para <code><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap()</a></code>).
+Con <code>procedencia = TRUE</code> se incluyen las columnas de procedencia de
+<code><a href="poblacion.html">poblacion()</a></code>. En zonas sin población asignada quedan en <code>NA</code>.
+Para cualquier estrato, la densidad usa el área total de la unidad censal.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

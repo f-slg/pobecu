@@ -13,7 +13,7 @@ vengan de Excel sin ceros a la izquierda."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,10 @@ vengan de Excel sin ceros a la izquierda.</p>
 <span>  sexo <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  edad <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  escenario <span class="op">=</span> <span class="st">"oficial"</span>,</span>
-<span>  mortalidad <span class="op">=</span> <span class="st">"oficial"</span></span>
+<span>  mortalidad <span class="op">=</span> <span class="st">"oficial"</span>,</span>
+<span>  area <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  procedencia <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  estricto <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -87,7 +90,8 @@ defecto se usa <code>dpa_provin</code>, <code>dpa_canton</code> o <code>dpa_parr
 <dt id="arg-anio">anio<a class="anchor" aria-label="anchor" href="#arg-anio"></a></dt>
 <dd><p>Nombre de la columna de <code>datos</code> con el año, o un año fijo
 (número) para toda la tabla. Por defecto se usa la columna <code>anio</code> si
-existe. Acepta columnas numéricas, de texto o factor con años enteros.</p></dd>
+existe. Acepta columnas numéricas, de texto o factor con años enteros.
+Un año fijo que difiera de la columna <code>anio</code> genera una advertencia.</p></dd>
 
 
 <dt id="arg-sexo-edad">sexo, edad<a class="anchor" aria-label="anchor" href="#arg-sexo-edad"></a></dt>
@@ -105,12 +109,38 @@ la usas, <code>datos</code> debe tener columnas <code>sexo</code> (<code>"hombre
 <dd><p>Mortalidad, como en <code><a href="poblacion.html">poblacion()</a></code>: <code>"oficial"</code> (por
 defecto) o <code>"registrada"</code> (<code><a href="pob_mortalidad.html">pob_mortalidad()</a></code>).</p></dd>
 
+
+<dt id="arg-area">area<a class="anchor" aria-label="anchor" href="#arg-area"></a></dt>
+<dd><p>Con <code>TRUE</code> une por la columna <code>area</code> de residencia (<code>"urbana"</code>
+o <code>"rural"</code>). Disponible para provincias y cantones de 2010 a 2035.</p></dd>
+
+
+<dt id="arg-procedencia">procedencia<a class="anchor" aria-label="anchor" href="#arg-procedencia"></a></dt>
+<dd><p>Con <code>TRUE</code> añade <code>anio_denominador</code> y la procedencia
+por fila de <code><a href="poblacion.html">poblacion()</a></code>. Estas columnas quedan en <code>NA</code> cuando falta
+una coincidencia. Sus nombres deben estar libres en <code>datos</code>.</p></dd>
+
+
+<dt id="arg-estricto">estricto<a class="anchor" aria-label="anchor" href="#arg-estricto"></a></dt>
+<dd><p>Con <code>TRUE</code> exige una sola fila por combinación de código,
+año y estratos solicitados. También convierte en errores las advertencias
+por columnas de estrato ignoradas (<code>sexo</code>, <code>edad</code>, <code>area</code>), por año fijo
+discordante o por filas sin correspondencia.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>datos</code> con una columna adicional <code>poblacion</code>. Las filas sin
 coincidencia quedan con <code>NA</code> y se avisa con una advertencia que indica
 cuántas fallan por el código, por el año o por la desagregación.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Para evitar repetir denominadores al calcular tasas, agrupa primero los casos
+por código censal, año y estratos. Si corresponde, usa <code><a href="homologar_canton.html">homologar_canton()</a></code>
+o <code><a href="homologar_parroquia.html">homologar_parroquia()</a></code> antes de agrupar. Usa <code>estricto = TRUE</code> para
+comprobar la unicidad de esas claves. Por defecto se admiten varias filas
+por clave, por ejemplo para distintos eventos de una misma población.</p>
     </div>
 
     <div class="section level2">
@@ -130,6 +160,21 @@ cuántas fallan por el código, por el año o por la desagregación.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   dpa_provin anio   sexo casos poblacion</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1         11 2025 hombre    10    243527</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2         11 2025  mujer    14    254930</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Dos denominadores distintos para una provincia y un año</span></span></span>
+<span class="r-in"><span><span class="va">residencia</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>,</span></span>
+<span class="r-in"><span>                         area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rural"</span>, <span class="st">"urbana"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">pob_unir</span><span class="op">(</span><span class="va">residencia</span>, <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>, procedencia <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>         estricto <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   dpa_provin anio   area poblacion anio_denominador origen_poblacion</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         11 2025  rural    194948             2025  proyeccion_inec</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         11 2025 urbana    303509             2025  proyeccion_inec</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                   revision_inec escenario mortalidad</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Revisión 2024 (actualización con áreas, 2025)   oficial    oficial</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Revisión 2024 (actualización con áreas, 2025)   oficial    oficial</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   version_pobecu</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     0.4.0.9001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     0.4.0.9001</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

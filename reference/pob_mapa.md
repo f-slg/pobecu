@@ -19,7 +19,8 @@ pob_mapa(
   resolucion = c("baja", "alta"),
   crs = 4326,
   escenario = "oficial",
-  mortalidad = "oficial"
+  mortalidad = "oficial",
+  procedencia = FALSE
 )
 ```
 
@@ -104,6 +105,12 @@ pob_mapa(
   `escenario`. No son cifras oficiales; ver
   [`pob_mortalidad()`](https://f-slg.github.io/pobecu/reference/pob_mortalidad.md).
 
+- procedencia:
+
+  Si es `TRUE`, agrega a cada fila la procedencia de la cifra y los
+  parámetros de la consulta, como columnas que se conservan al exportar
+  a CSV o Excel.
+
 ## Value
 
 Un objeto `sf` con las columnas de
@@ -114,6 +121,10 @@ las de
 (habitantes por km²). Con varios años o desagregaciones, cada polígono
 se repite una vez por combinación (útil para
 [`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)).
+Con `procedencia = TRUE` se incluyen las columnas de procedencia de
+[`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md).
+En zonas sin población asignada quedan en `NA`. Para cualquier estrato,
+la densidad usa el área total de la unidad censal.
 
 ## Details
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="pobecu-development-version">pobecu (development version)<a class="anchor" aria-label="anchor" href="#pobecu-development-version"></a></h2>
-<ul><li><p>Los escenarios de fecundidad ponderan cada factor quinquenal por sexo y área. Las edades simples y los grupos quinquenales coinciden salvo por el redondeo. Entre 2023 y 2035, el total nacional por sexo, área y edad se obtiene sumando las provincias. Las parroquias usan el factor de su cantón ponderado sobre ambas áreas.</p></li>
+<ul><li><p><code><a href="../reference/pob_unir.html">pob_unir()</a></code> y <code><a href="../reference/pob_tasa.html">pob_tasa()</a></code> admiten <code>area = TRUE</code> para denominadores urbanos y rurales de provincias y cantones de 2010 a 2035. Advierten cuando la tabla contiene estratos sin usar o el año fijo difiere de la columna <code>anio</code>. Con <code>estricto = TRUE</code> se rechazan también las claves duplicadas y las filas sin correspondencia.</p></li>
+<li><p><code>procedencia = TRUE</code> permite rastrear el origen de cada denominador en <code><a href="../reference/pob_unir.html">pob_unir()</a></code>, <code><a href="../reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="../reference/pob_mapa.html">pob_mapa()</a></code>. Las uniones y tasas incluyen <code>anio_denominador</code>. Las filas sin población asignada conservan <code>NA</code> en los campos de procedencia.</p></li>
+<li><p>El ejemplo de tasas parroquiales agrupa casos tras homologar códigos y verifica las unidades censales reportadas antes de calcular la tasa cantonal. Un sexto script y la viñeta de metodología ilustran el ajuste directo por edad con casos ficticios y el estándar nacional de 2025.</p></li>
+<li><p>Los escenarios de fecundidad ponderan cada factor quinquenal por sexo y área. Las edades simples y los grupos quinquenales coinciden salvo por el redondeo. Entre 2023 y 2035, el total nacional por sexo, área y edad se obtiene sumando las provincias. Las parroquias usan el factor de su cantón ponderado sobre ambas áreas.</p></li>
 <li><p><code>poblacion(procedencia = TRUE)</code> incluye el origen de cada cifra, la revisión del INEC, las opciones de fecundidad y mortalidad y la versión de pobecu. El script de exportación incluye esas columnas en CSV y Excel.</p></li>
 <li><p>La documentación presenta <code>"fecundidad_central"</code> como un supuesto de planificación. Las trayectorias <code>p10</code> y <code>p90</code> siguen los percentiles de la TGF y dan límites aproximados para la población.</p></li>
 <li><p>README en español y en inglés: nueva sección de ejercicios resueltos que rehacen paso a paso las cifras de los escenarios (nacimientos implícitos, TGF, variantes, factor de una cohorte, coherencia territorial, calibración, validación, mortalidad y una cobertura), con un resumen de qué se hizo, cómo y con qué resultado, y la sensibilidad. El README en inglés incluye ahora el método completo de los escenarios (<code>data-raw/14_ejercicios_en.R</code> ejecuta sus ejercicios).</p></li>

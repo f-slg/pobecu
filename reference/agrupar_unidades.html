@@ -15,7 +15,7 @@ homologar_parroquia() y los polígonos con el mismo código se unen:"><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,6 +93,10 @@ unen en su cabecera cantonal (por ejemplo, las 15 de Cuenca).</p></li>
 </ul><p>Las unidades que no existen en pobecu, como las zonas en estudio, se
 conservan con sus datos originales. <code>agrupar_cabeceras()</code> es el nombre
 anterior de esta función y se mantiene por compatibilidad.</p>
+<p>Agrupa antes de filtrar por código. Por ejemplo, para reconstruir el
+cantón censal Eloy Alfaro se necesitan tanto <code>0802</code> como <code>0809</code>. Si la
+capa incluye solo una parte, el área resultante también será parcial.
+<code><a href="pob_mapa.html">pob_mapa()</a></code> resuelve estos filtros al leer las geometrías.</p>
     </div>
 
     <div class="section level2">

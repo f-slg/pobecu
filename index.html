@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,8 +73,10 @@
 <p><img src="reference/figures/logo.png" align="right" height="120" alt="Logotipo de pobecu"></p>
 <p><strong>Población del Ecuador para calcular tasas, coberturas y mapas en R.</strong> Consulta denominadores por año, territorio, sexo, edad y área de residencia. Las cifras nacionales, provinciales y cantonales proceden del <strong>INEC, Revisión 2024 con áreas de 2025</strong>. Las cifras parroquiales son estimaciones de pobecu a partir de los censos de 2010 y 2022 y de la proyección cantonal.</p>
 <p><a href="https://cran.r-project.org/package=pobecu" class="external-link"><img src="https://www.r-pkg.org/badges/version/pobecu" alt="CRAN"></a> <a href="https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://doi.org/10.32614/CRAN.package.pobecu" class="external-link">DOI</a> · <a href="https://f-slg.github.io/pobecu/">Documentación</a> · <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md" class="external-link">Guía completa</a> · <a href="https://github.com/f-slg/pobecu/blob/main/README.en.md" class="external-link">English</a></p>
-<p><a href="#id_1-instalaci%C3%B3n-y-primera-consulta">Instalación</a> · <a href="#id_2-consultar-territorios-y-a%C3%B1os">Cobertura</a> · <a href="#id_7-unir-denominadores-y-calcular-tasas">Tasas</a> · <a href="#id_9-c%C3%B3digos-territoriales-y-mapas-con-geoecu">Mapas y códigos DPA</a> · <a href="#id_14-escenarios-ajustados-por-la-fecundidad-registrada">Escenarios</a> · <a href="#id_15-scripts-listos-para-usar">Scripts</a></p>
-<div class="section level2">
+<p><a href="#instalaci%C3%B3n-y-primera-consulta">Instalación</a> · <a href="#consultar-territorios-y-a%C3%B1os">Cobertura</a> · <a href="#unir-denominadores-y-calcular-tasas">Tasas</a> · <a href="#c%C3%B3digos-territoriales-y-mapas-con-geoecu">Mapas y códigos DPA</a> · <a href="#escenarios-ajustados-por-la-fecundidad-registrada">Escenarios</a> · <a href="#scripts-listos-para-usar">Scripts</a></p>
+<figure><img src="reference/figures/README-piramide-portada.png" alt="Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporción de población en los grupos de mayor edad."><figcaption aria-hidden="true">
+Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporción de población en los grupos de mayor edad.
+</figcaption></figure><div class="section level2">
 <h2 id="novedades">Novedades<a class="anchor" aria-label="anchor" href="#novedades"></a>
 </h2>
 <table class="table">
@@ -92,15 +94,16 @@
 <td>Estimaciones y proyecciones oficiales, estimación parroquial, tasas, homologación DPA, mapas, escenarios territoriales 1900–2100 y tres ajustes deterministas por fecundidad registrada.</td>
 </tr>
 <tr>
-<td><strong>GitHub 0.4.0.9000</strong></td>
-<td>Añade procedencia por fila, escenarios basados en bayesTFR, ajuste opcional de mortalidad registrada y ponderaciones de fecundidad por edad, sexo y área.</td>
+<td><strong>GitHub 0.4.0.9001</strong></td>
+<td>Añade tasas por área de residencia, validación estricta, procedencia en tablas y mapas, escenarios basados en bayesTFR, ajuste opcional de mortalidad registrada y ponderaciones de fecundidad por edad, sexo y área.</td>
 </tr>
 </tbody>
 </table>
 <p><code>escenario = "oficial"</code> es la opción predeterminada. Al consultar parroquias, usa la estimación parroquial de pobecu con base en la proyección oficial cantonal. <a href="https://github.com/f-slg/pobecu/blob/main/NEWS.md" class="external-link">Historial de cambios</a></p>
+<p><a id="1-instalación-y-primera-consulta"></a></p>
 </div>
 <div class="section level2">
-<h2 id="id_1-instalación-y-primera-consulta">1. Instalación y primera consulta<a class="anchor" aria-label="anchor" href="#id_1-instalaci%C3%B3n-y-primera-consulta"></a>
+<h2 id="instalación-y-primera-consulta">Instalación y primera consulta<a class="anchor" aria-label="anchor" href="#instalaci%C3%B3n-y-primera-consulta"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pobecu"</span><span class="op">)</span></span>
@@ -112,9 +115,10 @@
 <span><span class="co">#&gt; 2 2025  18103660</span></span>
 <span><span class="co">#&gt; 3 2030  18815497</span></span></code></pre></div>
 <p>El año se refiere al <strong>30 de junio</strong>. Hasta 2022 son estimaciones demográficas del INEC y desde 2023 son proyecciones. El conteo censal de 2022 corresponde a otra medición.</p>
+<p><a id="2-consultar-territorios-y-años"></a></p>
 </div>
 <div class="section level2">
-<h2 id="id_2-consultar-territorios-y-años">2. Consultar territorios y años<a class="anchor" aria-label="anchor" href="#id_2-consultar-territorios-y-a%C3%B1os"></a>
+<h2 id="consultar-territorios-y-años">Consultar territorios y años<a class="anchor" aria-label="anchor" href="#consultar-territorios-y-a%C3%B1os"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -173,9 +177,10 @@
 <span><span class="co">#&gt; 5       1101   Loja         11      Loja 2025  mujer 5-64    111985</span></span>
 <span><span class="co">#&gt; 6       1101   Loja         11      Loja 2025  mujer  65+     12877</span></span></code></pre></div>
 <p>Los nombres pueden repetirse entre provincias. Usa el DPA como texto para conservar los ceros iniciales. Los cortes de edad indican el inicio del grupo. <code>c(0, 5, 65)</code> devuelve 0–4, 5–64 y 65 o más. Los grupos quinquenales vienen incluidos. La edad simple y cortes como <code>c(0, 1, 5)</code> requieren una descarga inicial. <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md#5-edades-simples-grupos-y-pir%C3%A1mides" class="external-link">Edades, pirámides y áreas</a></p>
+<p><a id="7-unir-denominadores-y-calcular-tasas"></a></p>
 </div>
 <div class="section level2">
-<h2 id="id_7-unir-denominadores-y-calcular-tasas">7. Unir denominadores y calcular tasas<a class="anchor" aria-label="anchor" href="#id_7-unir-denominadores-y-calcular-tasas"></a>
+<h2 id="unir-denominadores-y-calcular-tasas">Unir denominadores y calcular tasas<a class="anchor" aria-label="anchor" href="#unir-denominadores-y-calcular-tasas"></a>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">casos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_canton <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1101"</span>, <span class="st">"1102"</span><span class="op">)</span>, anio <span class="op">=</span> <span class="fl">2025</span>,</span>
@@ -185,44 +190,68 @@
 <span><span class="co">#&gt; 1       1101 2025   120    258514 46.41915</span></span>
 <span><span class="co">#&gt; 2       1102 2025     8     26374 30.33290</span></span></code></pre></div>
 <p>Alinea territorio, año y población de referencia antes de dividir. Si la tasa es por sexo o edad, pide esa desagregación explícitamente. Para una tasa conjunta, suma casos y habitantes y calcula el cociente sobre esos totales. Una fila sin correspondencia o con denominador cero devuelve <code>NA</code> y una advertencia. <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md#7-unir-denominadores-y-calcular-tasas" class="external-link">Tasas específicas y coberturas</a></p>
+<div class="section level3">
+<h3 id="una-tasa-rural-en-loja">Una tasa rural en Loja<a class="anchor" aria-label="anchor" href="#una-tasa-rural-en-loja"></a>
+</h3>
+<p><strong>GitHub 0.4.0.9001</strong>. En una sesión nueva, <a href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran">instala la versión de desarrollo</a>. Los tres casos son ficticios.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, area <span class="op">=</span> <span class="st">"rural"</span>, casos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">resultado</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">rural</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                      procedencia <span class="op">=</span> <span class="cn">TRUE</span>, estricto <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">resultado</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"area"</span>, <span class="st">"anio_denominador"</span>, <span class="st">"poblacion"</span>, <span class="st">"tasa"</span>, <span class="st">"origen_poblacion"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    area anio_denominador poblacion     tasa origen_poblacion</span></span>
+<span><span class="co">#&gt; 1 rural             2025    194948 1.538872  proyeccion_inec</span></span></code></pre></div>
+<p>La población rural de Loja en 2025 es <strong>194.948</strong> y la tasa es <strong>1,54 por 100.000</strong>. En CRAN 0.4.0 consulta <code>poblacion("provincia", anio = 2025, area = TRUE)</code> y une por DPA, año y área. En esa versión <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> usa el total provincial aunque la tabla contenga una columna <code>area</code>.</p>
+<p>La versión de desarrollo avisa si hay estratos sin usar o si el año fijo difiere del año registrado. <code>estricto = TRUE</code> detiene el cálculo en esos casos y ante claves duplicadas o sin correspondencia. Para tasas por sexo o edad solicita también los estratos que correspondan.</p>
+<p><a id="8-parroquias-estimación-y-coherencia"></a></p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="id_8-parroquias-estimación-y-coherencia">8. Parroquias: estimación y coherencia<a class="anchor" aria-label="anchor" href="#id_8-parroquias-estimaci%C3%B3n-y-coherencia"></a>
+<h2 id="estimación-parroquial-y-coherencia">Estimación parroquial y coherencia<a class="anchor" aria-label="anchor" href="#estimaci%C3%B3n-parroquial-y-coherencia"></a>
 </h2>
-<p>Las 1.042 unidades del Censo 2022 consisten en 221 cabeceras cantonales y 821 parroquias rurales. El método reparte la proyección oficial del cantón usando participaciones censales y ajusta la estructura por edad y sexo. Las sumas coinciden con el cantón de referencia. La precisión parroquial requiere evidencia adicional y el paquete no ofrece intervalos de incertidumbre para esta estimación. <a href="https://f-slg.github.io/pobecu/articles/metodologia.html">Método y comprobación</a></p>
+<p>Las 1.042 unidades del Censo 2022 consisten en 221 cabeceras cantonales y 821 parroquias rurales. El método reparte la proyección oficial del cantón usando participaciones censales y ajusta la estructura por edad y sexo. En la serie base, la suma coincide con el cantón de referencia. En los escenarios ajustados puede haber diferencias de redondeo. En 2030, con <code>fecundidad_central</code>, 80 de los 221 cantones difieren en una o dos personas. La precisión parroquial requiere evidencia adicional y el paquete no ofrece intervalos de incertidumbre para esta estimación. <a href="https://f-slg.github.io/pobecu/articles/metodologia.html">Método y comprobación</a></p>
+<p><a id="9-códigos-territoriales-y-mapas-con-geoecu"></a></p>
 </div>
 <div class="section level2">
-<h2 id="id_9-códigos-territoriales-y-mapas-con-geoecu">9. Códigos territoriales y mapas con geoecu<a class="anchor" aria-label="anchor" href="#id_9-c%C3%B3digos-territoriales-y-mapas-con-geoecu"></a>
+<h2 id="códigos-territoriales-y-mapas-con-geoecu">Códigos territoriales y mapas con geoecu<a class="anchor" aria-label="anchor" href="#c%C3%B3digos-territoriales-y-mapas-con-geoecu"></a>
 </h2>
 <p>La cartografía de <code>geoecu</code> usa <strong>CONALI 2026</strong> y los denominadores usan <strong>unidades del Censo 2022</strong>. Si tus registros vienen en la DPA 2026, homologa antes de agregar. Por ejemplo, Borbón (<code>0809</code>) se agrega a Eloy Alfaro (<code>0802</code>) para usar el denominador censal correspondiente.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">eventos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_canton <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0809"</span>, <span class="st">"0802"</span><span class="op">)</span>,</span>
-<span>                      anio <span class="op">=</span> <span class="fl">2025</span>, casos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">17</span><span class="op">)</span><span class="op">)</span>  <span class="co"># Datos ficticios</span></span>
-<span><span class="va">eventos</span><span class="op">$</span><span class="va">dpa_canton</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/homologar_canton.html">homologar_canton</a></span><span class="op">(</span><span class="va">eventos</span><span class="op">$</span><span class="va">dpa_canton</span><span class="op">)</span></span>
-<span><span class="va">eventos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">casos</span> <span class="op">~</span> <span class="va">dpa_canton</span> <span class="op">+</span> <span class="va">anio</span>, <span class="va">eventos</span>, <span class="va">sum</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">eventos</span>, <span class="st">"casos"</span>, por <span class="op">=</span> <span class="fl">100000</span><span class="op">)</span></span>
+<p>El ejemplo usa un conteo ficticio por cantón de origen y año.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">eventos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_canton <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0809"</span>, <span class="st">"0802"</span><span class="op">)</span>, anio <span class="op">=</span> <span class="fl">2025</span>,</span>
+<span>                      casos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">17</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">eventos</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dpa_canton"</span>, <span class="st">"anio"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>          <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">eventos</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dpa_canton"</span>, <span class="st">"anio"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">eventos</span><span class="op">$</span><span class="va">dpa_canton</span> <span class="op">&lt;-</span> <span class="fu">pobecu</span><span class="fu">::</span><span class="fu"><a href="reference/homologar_canton.html">homologar_canton</a></span><span class="op">(</span><span class="va">eventos</span><span class="op">$</span><span class="va">dpa_canton</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">eventos</span><span class="op">$</span><span class="va">dpa_canton</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">agrupados</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">casos</span> <span class="op">~</span> <span class="va">dpa_canton</span> <span class="op">+</span> <span class="va">anio</span>, <span class="va">eventos</span>,</span>
+<span>                       FUN <span class="op">=</span> <span class="va">sum</span>, na.action <span class="op">=</span> <span class="va">na.pass</span><span class="op">)</span></span>
+<span><span class="va">tasas</span> <span class="op">&lt;-</span> <span class="fu">pobecu</span><span class="fu">::</span><span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">agrupados</span>, <span class="st">"casos"</span>, por <span class="op">=</span> <span class="fl">100000</span><span class="op">)</span></span>
+<span><span class="va">tasas</span></span>
 <span><span class="co">#&gt;   dpa_canton anio casos poblacion     tasa</span></span>
 <span><span class="co">#&gt; 1       0802 2025    25     52040 48.03997</span></span></code></pre></div>
-<p>Instala <code>geoecu</code> y <code>sf</code> para trabajar con polígonos. En <code><a href="reference/pob_mapa.html">pob_mapa()</a></code>, la población y la superficie corresponden a la misma unidad censal.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>Los 25 casos corresponden a 52.040 habitantes, <strong>48,04 por 100.000</strong>. Comprueba que todas las unidades hayan reportado. <code>na.pass</code> mantiene un conteo desconocido como <code>NA</code>. Para detectar una fila ausente compara con el listado de unidades esperadas. Reserva el cero para un reporte sin casos.</p>
+<p>Para mapas de población instala <code>geoecu</code> y <code>sf</code>. <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> agrupa primero los polígonos. En 2026, los 52.520 habitantes de Eloy Alfaro con Borbón se distribuyen sobre 4.477,30 km², con 11,73 hab./km². La unión directa al polígono actual de Eloy Alfaro daría 112,94. Sevilla Don Bosco (<code>1413</code>) se agrupa con Morona (<code>1401</code>) por el mismo motivo.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"geoecu"</span>, <span class="st">"sf"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">loja</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_mapa.html">pob_mapa</a></span><span class="op">(</span><span class="st">"canton"</span>, provincia <span class="op">=</span> <span class="st">"Loja"</span>, anio <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">loja</span><span class="op">[</span><span class="st">"densidad"</span><span class="op">]</span>, main <span class="op">=</span> <span class="st">"Loja | Habitantes por km², 2025"</span><span class="op">)</span></span></code></pre></div>
 <p>La densidad divide la población por la superficie total del territorio. <a href="https://f-slg.github.io/pobecu/articles/pobecu-geoecu.html">Mapas con geoecu</a> · <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md#9-c%C3%B3digos-territoriales-y-mapas-con-geoecu" class="external-link">Equivalencias y aproximaciones parroquiales</a></p>
+<p><a id="10-guardar-resultados-y-trabajar-sin-conexión"></a></p>
 </div>
 <div class="section level2">
-<h2 id="id_10-guardar-resultados-y-trabajar-sin-conexión">10. Guardar resultados y trabajar sin conexión<a class="anchor" aria-label="anchor" href="#id_10-guardar-resultados-y-trabajar-sin-conexi%C3%B3n"></a>
+<h2 id="guardar-resultados-y-trabajar-sin-conexión">Guardar resultados y trabajar sin conexión<a class="anchor" aria-label="anchor" href="#guardar-resultados-y-trabajar-sin-conexi%C3%B3n"></a>
 </h2>
 <p>Las edades quinquenales y los factores de los escenarios se incluyen en el paquete. Para consultar edades simples sin conexión, prepara <code>pobecu_edad_simple.rds</code> antes del trabajo de campo y configura su carpeta con <code><a href="reference/pobecu_usar_carpeta.html">pobecu_usar_carpeta()</a></code>. Los mapas usan una caché separada de <code>geoecu</code>. <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md#10-guardar-resultados-y-trabajar-sin-conexi%C3%B3n" class="external-link">Preparar archivos locales</a></p>
 <div class="section level3">
 <h3 id="procedencia-de-cada-cifra">Procedencia de cada cifra<a class="anchor" aria-label="anchor" href="#procedencia-de-cada-cifra"></a>
 </h3>
-<p><strong>GitHub 0.4.0.9000.</strong> Añade <code>procedencia = TRUE</code> para conservar el origen de cada cifra, la revisión del INEC, los escenarios solicitados y la versión del paquete al exportar. La opción solicitada puede ser la misma para todas las filas y el origen puede cambiar según el año y la cohorte.</p>
+<p><strong>GitHub 0.4.0.9001.</strong> Usa <code>procedencia = TRUE</code> en <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> para conservar el origen de cada cifra, la revisión del INEC, los escenarios solicitados y la versión del paquete al exportar. La opción solicitada puede ser la misma para todas las filas y el origen puede cambiar según el año y la cohorte.</p>
 </div>
 <div class="section level3">
 <h3 id="prueba-la-versión-de-github-antes-de-cran">Prueba la versión de GitHub antes de CRAN<a class="anchor" aria-label="anchor" href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="va">biblioteca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"pobecu-github-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">biblioteca</span><span class="op">)</span></span>
@@ -232,15 +261,17 @@
 <span>                    escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span>, procedencia <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">prueba</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"anio"</span>, <span class="st">"edad"</span>, <span class="st">"poblacion"</span>, <span class="st">"origen_poblacion"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <p>Ejecuta el bloque en una sesión nueva. En 2022 el origen es <code>estimacion_inec</code>; en 2025, el grupo de 0 a 4 años muestra <code>escenario_pobecu</code> y el de 5 años o más, <code>proyeccion_inec</code>. <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md#procedencia-de-cada-cifra" class="external-link">Pruebas y exportación con procedencia</a></p>
+<p><a id="13-reconstrucción-y-escenarios-de-población-19002100"></a></p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="id_13-reconstrucción-y-escenarios-de-población-19002100">13. Reconstrucción y escenarios de población 1900–2100<a class="anchor" aria-label="anchor" href="#id_13-reconstrucci%C3%B3n-y-escenarios-de-poblaci%C3%B3n-19002100"></a>
+<h2 id="reconstrucción-y-escenarios-de-población-19002100">Reconstrucción y escenarios de población 1900–2100<a class="anchor" aria-label="anchor" href="#reconstrucci%C3%B3n-y-escenarios-de-poblaci%C3%B3n-19002100"></a>
 </h2>
 <p><code><a href="reference/pob_ajustar.html">pob_ajustar()</a></code> y <code><a href="reference/pob_estimar.html">pob_estimar()</a></code> extienden <strong>totales territoriales</strong> sobre las unidades del Censo 2022. Los años fuera de los datos de referencia son reconstrucciones o escenarios condicionados a supuestos. Las bandas describen las innovaciones simuladas y dejan fuera incertidumbre de parámetros, cambios de límites y supuestos futuros. <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md#13-reconstrucci%C3%B3n-y-escenarios-de-poblaci%C3%B3n-19002100" class="external-link">Modelo, sensibilidad y validación</a></p>
+<p><a id="14-escenarios-ajustados-por-la-fecundidad-registrada"></a></p>
 </div>
 <div class="section level2">
-<h2 id="id_14-escenarios-ajustados-por-la-fecundidad-registrada">14. Escenarios ajustados por la fecundidad registrada<a class="anchor" aria-label="anchor" href="#id_14-escenarios-ajustados-por-la-fecundidad-registrada"></a>
+<h2 id="escenarios-ajustados-por-la-fecundidad-registrada">Escenarios ajustados por la fecundidad registrada<a class="anchor" aria-label="anchor" href="#escenarios-ajustados-por-la-fecundidad-registrada"></a>
 </h2>
 <p>Usa la proyección del INEC para comparabilidad oficial y añade un escenario cuando quieras medir cuánto cambia una decisión con otro denominador.</p>
 <table class="table">
@@ -272,19 +303,24 @@
 <code>"fecundidad_bayesiana"</code>, <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana_p90"</code>
 </td>
 <td>Mediana y dos trayectorias de los percentiles de la tasa global de fecundidad. Los límites derivados para población son aproximados.</td>
-<td>GitHub 0.4.0.9000</td>
+<td>GitHub 0.4.0.9001</td>
 </tr>
 <tr>
 <td><code>mortalidad = "registrada"</code></td>
 <td>Ajuste opcional para personas de 65 años o más, combinable con el escenario de fecundidad.</td>
-<td>GitHub 0.4.0.9000</td>
+<td>GitHub 0.4.0.9001</td>
 </tr>
 </tbody>
 </table>
 <figure><img src="reference/figures/README-menores-2030.png" alt="Diferencia porcentual de la población de 0 a 4 años en 2030 respecto de la proyección oficial, para seis provincias. El escenario central da una población menor en las seis."><figcaption aria-hidden="true">
 Diferencia porcentual de la población de 0 a 4 años en 2030 respecto de la proyección oficial, para seis provincias. El escenario central da una población menor en las seis.
-</figcaption></figure><p>Este ejemplo funciona en <strong>CRAN 0.4.0</strong>. El corte <code>c(0, 5)</code> permite consultar los dos grupos con las tablas incluidas.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+</figcaption></figure><p>En Ecuador, la proyección oficial da <strong>1.273.862</strong> menores de cinco años y el escenario central <strong>1.064.178</strong>. La línea discontinua representa la diferencia nacional de <strong>−16,5 %</strong>, calculada con los dos totales.</p>
+<details><summary>
+Comparar las 24 provincias
+</summary><figure><img src="reference/figures/README-menores-2030-provincias.png" alt="Diferencias en 24 provincias, desde −33,8 % en Azuay hasta −3,8 % en Zamora Chinchipe."><figcaption aria-hidden="true">
+Diferencias en 24 provincias, desde −33,8 % en Azuay hasta −3,8 % en Zamora Chinchipe.
+</figcaption></figure></details><p>Este ejemplo funciona en <strong>CRAN 0.4.0</strong>. El corte <code>c(0, 5)</code> permite consultar los dos grupos con las tablas incluidas.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">menores</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">escenario</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"provincia"</span>, provincia <span class="op">=</span> <span class="st">"Loja"</span>, anio <span class="op">=</span> <span class="fl">2030</span>,</span>
 <span>                 edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>, escenario <span class="op">=</span> <span class="va">escenario</span><span class="op">)</span></span>
@@ -292,15 +328,17 @@ Diferencia porcentual de la población de 0 a 4 años en 2030 respecto de la pro
 <span><span class="op">}</span></span>
 <span><span class="va">oficial</span> <span class="op">&lt;-</span> <span class="fu">menores</span><span class="op">(</span><span class="st">"oficial"</span><span class="op">)</span></span>
 <span><span class="va">central</span> <span class="op">&lt;-</span> <span class="fu">menores</span><span class="op">(</span><span class="st">"fecundidad_central"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">oficial</span>, <span class="va">central</span>, diferencia_pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">central</span> <span class="op">/</span> <span class="va">oficial</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   oficial central diferencia_pc</span></span>
+<span><span class="va">diferencia_pct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">central</span> <span class="op">/</span> <span class="va">oficial</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">oficial</span>, <span class="va">central</span>, <span class="va">diferencia_pct</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   oficial central diferencia_pct</span></span>
 <span><span class="co">#&gt; 1   35513   26067          -26.6</span></span></code></pre></div>
-<p>El escenario central es un supuesto de planificación cuyo desempeño prospectivo queda por evaluar. Las cifras de nacimientos de 2025 usadas para el ajuste son provisionales. El intervalo calibrado de fecundidad de bayesTFR cubrió 3 de 7 observaciones evaluadas de Ecuador; conviene leer sus trayectorias como sensibilidad del resultado. <a href="https://f-slg.github.io/pobecu/articles/fecundidad-registrada.html">Método y validación</a> · <a href="https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf" class="external-link">Nota técnica</a> · <a href="https://github.com/f-slg/pobecu/blob/main/data-raw/15_figura_escenarios_readme.R" class="external-link">Código de la figura</a></p>
+<p>El escenario central es un supuesto de planificación cuyo desempeño prospectivo queda por evaluar. Las cifras de nacimientos de 2025 usadas para el ajuste son provisionales. El intervalo calibrado de fecundidad de bayesTFR cubrió 3 de 7 observaciones evaluadas de Ecuador. Conviene leer sus trayectorias como sensibilidad del resultado. <a href="https://f-slg.github.io/pobecu/articles/fecundidad-registrada.html">Método y validación</a> · <a href="https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf" class="external-link">Nota técnica</a> · <a href="https://github.com/f-slg/pobecu/blob/main/data-raw/15_figura_escenarios_readme.R" class="external-link">Código de la figura</a></p>
+<p><a id="15-scripts-listos-para-usar"></a></p>
 </div>
 <div class="section level2">
-<h2 id="id_15-scripts-listos-para-usar">15. Scripts listos para usar<a class="anchor" aria-label="anchor" href="#id_15-scripts-listos-para-usar"></a>
+<h2 id="scripts-listos-para-usar">Scripts listos para usar<a class="anchor" aria-label="anchor" href="#scripts-listos-para-usar"></a>
 </h2>
-<p>En la <strong>versión de GitHub</strong> puedes abrir <code>system.file("scripts", package = "pobecu")</code> para localizar los ejemplos de coberturas de vacunación, tasas parroquiales, escenarios por territorio, exportación y menores de un año. <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md#15-scripts-listos-para-usar" class="external-link">Ejemplos y salidas</a></p>
+<p>En la <strong>versión de GitHub</strong> puedes abrir <code>system.file("scripts", package = "pobecu")</code> para localizar los ejemplos de coberturas de vacunación, tasas parroquiales, escenarios por territorio, exportación, menores de un año y <a href="https://github.com/f-slg/pobecu/blob/main/inst/scripts/06_tasa_ajustada_edad.R" class="external-link">ajuste directo por edad</a>. Este último compara Cuenca y Loja con casos ficticios, 21 grupos de edad y la población nacional de 2025 como estándar. <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md#15-scripts-listos-para-usar" class="external-link">Ejemplos y salidas</a></p>
 </div>
 <div class="section level2">
 <h2 id="método-código-y-cita">Método, código y cita<a class="anchor" aria-label="anchor" href="#m%C3%A9todo-c%C3%B3digo-y-cita"></a>

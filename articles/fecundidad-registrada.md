@@ -14,7 +14,7 @@ citarlos o revisarlos. Los detalles de cada cálculo y los scripts están
 en
 [`validacion/estadisticas-vitales/`](https://github.com/f-slg/pobecu/tree/main/validacion/estadisticas-vitales)
 del repositorio; el uso práctico, en la sección 14 del
-[README](https://github.com/f-slg/pobecu#14-escenarios-ajustados-por-la-fecundidad-registrada).
+[README](https://github.com/f-slg/pobecu#escenarios-ajustados-por-la-fecundidad-registrada).
 
 **Los escenarios no son cifras oficiales.** La proyección del INEC
 (`escenario = "oficial"`) sigue siendo el valor por defecto.

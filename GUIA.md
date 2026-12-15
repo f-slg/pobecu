@@ -31,7 +31,7 @@ oficiales del INEC.
 
 ## Novedades
 
-**Versión de desarrollo 0.4.0.9000 · GitHub.**
+**Versión de desarrollo 0.4.0.9001 · GitHub.**
 
 - **Coherencia por edad, sexo y área.** Los escenarios de fecundidad
   ponderan los grupos quinquenales usando las edades simples de cada
@@ -59,7 +59,7 @@ proyección oficial del INEC es la opción por defecto.
 
 [Prueba GitHub](#prueba-la-versi%C3%B3n-de-github-antes-de-cran) ·
 [Instalación en
-R](https://github.com/f-slg/pobecu#1-instalaci%C3%B3n-y-primera-consulta)
+R](https://github.com/f-slg/pobecu#instalaci%C3%B3n-y-primera-consulta)
 · [Historial de
 cambios](https://github.com/f-slg/pobecu/blob/main/NEWS.md)
 
@@ -173,7 +173,7 @@ Para ver la cobertura disponible:
 ``` r
 
 pob_fuentes()
-#> pobecu 0.4.0.9000 · datos datos-v0.1.0
+#> pobecu 0.4.0.9001 · datos datos-v0.1.0
 #> Estimaciones hasta 2022 y proyecciones desde 2023, al 30 de junio de cada año.
 #>
 #>      nivel   periodo      area        edad              tipo
@@ -475,6 +475,22 @@ originales de la tabla. Una fila sin correspondencia deja `NA` y genera
 una advertencia que indica cuántas fallan por el código, por el año o
 por el sexo o la edad.
 
+En **GitHub 0.4.0.9001**, para calcular tasas de residencia urbana o
+rural en provincias y cantones entre 2010 y 2035, usa `area = TRUE`. El
+modo estricto comprueba la unicidad del denominador por clave. Si la
+población se reutiliza para eventos distintos, separa los análisis por
+evento.
+
+``` r
+
+rural <- data.frame(dpa_provin = "11", anio = 2025, area = "rural", casos = 3)
+resultado <- pob_tasa(rural, "casos", nivel = "provincia", area = TRUE,
+                      procedencia = TRUE, estricto = TRUE)
+resultado[c("area", "anio_denominador", "poblacion", "tasa", "origen_poblacion")]
+#>    area anio_denominador poblacion     tasa origen_poblacion
+#> 1 rural             2025    194948 1.538872  proyeccion_inec
+```
+
 Para tasas específicas, pide explícitamente las desagregaciones: tener
 una columna `sexo` o `edad` no activa automáticamente su uso.
 
@@ -587,12 +603,14 @@ control
 stopifnot(all(control$diferencia == 0))
 ```
 
-Que la suma sea exacta verifica coherencia contable, **no demuestra que
-la estimación de cada parroquia sea exacta**. El modelo prolonga
-tendencias censales 2010–2022, no ofrece intervalos de incertidumbre y
-puede no captar cambios locales recientes. El redondeo preserva el total
-cantonal de cada sexo y grupo de edad; los totales parroquiales pueden
-diferir ligeramente del objetivo previo al redondeo.
+La suma exacta de la serie base comprueba la coherencia contable. La
+precisión de cada estimación requiere evidencia independiente. En los
+escenarios ajustados pueden quedar pequeñas diferencias al redondear las
+filas. El modelo prolonga tendencias censales 2010–2022, no ofrece
+intervalos de incertidumbre y puede no captar cambios locales recientes.
+En la serie base el redondeo preserva el total cantonal de cada sexo y
+grupo de edad; los totales parroquiales pueden diferir ligeramente del
+objetivo previo al redondeo.
 
 ## 9. Códigos territoriales y mapas con geoecu
 
@@ -611,7 +629,8 @@ homologar_canton(c("0809", "1413"))
 casos_nuevos <- data.frame(dpa_canton = c("0802", "0809"), anio = 2025,
                            casos = c(7, 5))
 casos_nuevos$dpa_canton <- homologar_canton(casos_nuevos$dpa_canton)
-casos_censo <- aggregate(casos ~ dpa_canton + anio, casos_nuevos, sum)
+stopifnot(!anyNA(casos_nuevos[c("dpa_canton", "anio")]))
+casos_censo <- aggregate(casos ~ dpa_canton + anio, casos_nuevos, sum, na.action = na.pass)
 pob_tasa(casos_censo, "casos")
 #>   dpa_canton anio casos poblacion     tasa
 #> 1       0802 2025    12     52040 23.05919
@@ -726,7 +745,6 @@ incorporan un ajuste.
 serie <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5, 65),
                    escenario = "fecundidad_central", mortalidad = "registrada",
                    procedencia = TRUE)
-#> Nota: los escenarios de fecundidad y mortalidad son una estimación de pobecu con los nacimientos y las defunciones registrados por el INEC; no son cifras oficiales. Ver ?pob_escenarios y ?pob_mortalidad. (Este aviso se muestra una vez por sesión.)
 serie[c("anio", "edad", "poblacion", "origen_poblacion")]
 #>   anio edad poblacion origen_poblacion
 #> 1 2022  0-4   1433411  estimacion_inec
@@ -872,7 +890,7 @@ citation("pobecu")
 #>
 #>   Salas Guerrero, R. F. (2026). pobecu: Population of Ecuador by Province, Canton
 #>   and Parish (Población del Ecuador por Provincia, Cantón y Parroquia). R package
-#>   version 0.4.0.9000. https://doi.org/10.32614/CRAN.package.pobecu
+#>   version 0.4.0.9001. https://doi.org/10.32614/CRAN.package.pobecu
 #>
 #>   INEC (2024). Estimaciones y Proyecciones de Población del Ecuador, Revisión
 #>   2024. Quito: Instituto Nacional de Estadística y Censos.
@@ -1160,7 +1178,9 @@ ggplot(nacional_ext, aes(anio, poblacion / 1e6)) +
        caption = "Banda: cuantiles 2,5%–97,5% de 200 simulaciones condicionales. Semilla 2026.\nNo incluye incertidumbre de las fuentes ni de parámetros; los extremos no son cifras oficiales.") + tema_pob
 ```
 
-![](reference/figures/README-modelo-nacional-1.png)
+![Evolución de la población nacional y bandas del modelo para los años
+reconstruidos y
+proyectados.](reference/figures/README-modelo-nacional-1.png)
 
 Las líneas verticales delimitan el soporte nacional publicado. Dentro de
 ese periodo, la ausencia de banda significa que no se ha cuantificado la
@@ -1197,7 +1217,8 @@ ggplot(ejemplos, aes(anio, poblacion)) +
   tema_pob + theme(legend.position = "bottom")
 ```
 
-![](reference/figures/README-modelo-territorios-1.png)
+![Población nacional y territorial con escenarios de reconstrucción y
+proyección.](reference/figures/README-modelo-territorios-1.png)
 
 Los paneles permiten comparar tendencias, no tamaños visuales entre
 escalas diferentes. Antes del primer año de referencia local, la
@@ -1237,7 +1258,8 @@ ggplot(sensibilidad, aes(anio, poblacion / 1e6, color = phi)) +
        caption = "Trayectorias centrales, sin bandas. φ = 1 mantiene la pendiente; φ < 1 la atenúa.\nEstas diferencias no constituyen probabilidades de escenarios ni validación de 1900 o 2100.") + tema_pob
 ```
 
-![](reference/figures/README-modelo-sensibilidad-1.png)
+![Sensibilidad de las estimaciones nacionales a cuatro supuestos de
+amortiguación.](reference/figures/README-modelo-sensibilidad-1.png)
 
 Para estudiar la asignación territorial también debe variarse
 `phi_partes`, por ejemplo con
@@ -2830,10 +2852,10 @@ Referencias del contraste con bayesTFR:
 
 ## 15. Scripts listos para usar
 
-El paquete instala cinco scripts comentados que resuelven tareas
-frecuentes de salud pública. Cada uno funciona sin cambios con datos de
-ejemplo; basta con cambiar las variables del inicio y reemplazar los
-datos ficticios por los propios.
+La versión de GitHub instala seis scripts comentados que resuelven
+tareas frecuentes de salud pública. Cada uno funciona sin cambios con
+datos de ejemplo; basta con cambiar las variables del inicio y
+reemplazar los datos ficticios por los propios.
 
 ``` r
 
@@ -2851,16 +2873,17 @@ file.copy(dir(system.file("scripts", package = "pobecu"), full.names = TRUE), ".
 | Script | Para qué sirve | Entradas | Salidas |
 |----|----|----|----|
 | `01_coberturas_vacunacion.R` | Cobertura de vacunación en menores de 1 año por provincia, con el denominador oficial y con el escenario central | Dosis aplicadas por provincia | CSV con ambas coberturas, aviso de coberturas mayores al 100 % y gráfico de pesas |
-| `02_tasas_parroquiales.R` | Tasas por parroquia con intervalos de confianza exactos de Poisson y tasa cantonal correcta (suma de casos y de población, no promedio de tasas) | CSV de casos con código parroquial de 6 dígitos (acepta códigos urbanos y del CONALI) | CSV de tasas y resumen cantonal |
+| `02_tasas_parroquiales.R` | Agrupa los casos por código homologado y año, calcula intervalos de Poisson y comprueba la cobertura antes de usar el denominador cantonal | CSV de casos con código parroquial de 6 dígitos (acepta códigos urbanos y del CONALI) | CSV de tasas y resumen cantonal |
 | `03_escenarios_territorio.R` | Escenarios de una provincia o cantón, con una banda aproximada para población total y menores de 5 años | Nombre del territorio y años | Tabla, gráfico y PNG |
 | `04_exportar_poblacion.R` | Exporta los cuatro niveles territoriales por sexo y grupos de edad, con procedencia por fila y control de coherencia parroquia–cantón | Años, escenario y mortalidad | CSV en UTF-8 legible en Excel y, si está `writexl`, un .xlsx; listos para Power BI, Looker Studio o QGIS |
 | `05_menores_un_anio.R` | Menores de 1 año: proyección oficial frente a los escenarios, con una banda aproximada, los nacimientos registrados y la diferencia por provincia o cantón | País o provincia, años (2020–2030) y años de corte | CSV de la serie y del detalle territorial, y dos gráficos PNG |
+| `06_tasa_ajustada_edad.R` | Ajuste directo por edad en Cuenca y Loja | Casos ficticios por grupo quinquenal y población estándar de Ecuador en 2025 | Tabla con tasas crudas y ajustadas por 100.000 |
 
-Un ejemplo de por qué conviene el script 01: en Azuay, el escenario
-central tiene un 31 % menos de menores de 1 año en 2025 que la
-proyección oficial, así que una cobertura del 63 % con el denominador
-oficial sube al 91 % con el central. Reportar ambas cifras evita
-declarar como bajas coberturas que no lo son.
+En el ejemplo ficticio de Azuay, la cobertura pasa del 63 % al 91 % con
+el mismo numerador. El escenario central estima un 31 % menos de menores
+de un año en 2025. La comparación mide la sensibilidad al denominador
+elegido. La cobertura real requiere verificar tanto los registros como
+la población objetivo.
 
 ### Ejemplos de los scripts
 
@@ -3292,8 +3315,9 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 #### Tasas por parroquia con intervalos de confianza (`02_tasas_parroquiales.R`)
 
 Tasas por 100 000 habitantes de las parroquias de un cantón y la tasa
-cantonal, calculada con la suma de casos y de población (casos de
-ejemplo).
+cantonal con la población oficial del cantón. Si faltan reportes, la
+tasa cantonal queda en `NA`. El control verifica unidades censales.
+Comprueba que los códigos de origen cubran la cabecera y no se solapen.
 
 ``` R
  dpa_parroq  parroquia  canton anio casos poblacion  tasa
@@ -3303,69 +3327,183 @@ ejemplo).
      111054 Mercadillo Puyango 2025     2      1344 148.8
      111052  El Arenal Puyango 2025     1      1213  82.4
      111055  Vicentino Puyango 2025     0      1013   0.0
- dpa_canton  canton anio casos poblacion tasa
-       1110 Puyango 2025    26     16559  157
+ dpa_canton  canton anio casos reportadas esperadas poblacion tasa
+       1110 Puyango 2025    26          6         6     16559  157
 ```
 
 **Ver el script** `02_tasas_parroquiales.R`
 
 ``` r
 
-# ==============================================================================
-# pobecu · Tasas por parroquia a partir de una tabla de casos
-# ==============================================================================
-# Lee una tabla de casos (CSV con columnas dpa_parroq, anio, casos), une la
-# población de cada parroquia y calcula la tasa por 100 000 habitantes. Agrega
-# también la tasa cantonal (sumando casos y población, no promediando tasas).
+# pobecu · Tasas parroquiales y cantonales por 100 000 habitantes
 #
-# Códigos: 6 dígitos del Censo 2022. Las parroquias urbanas se agrupan en la
-# cabecera (sufijo 50): si tus datos usan códigos urbanos o del CONALI 2026,
-# conviértelos antes con homologar_parroquia().
+# El CSV debe tener un recuento anual de toda la población por código de
+# origen. Escribe 0 para un reporte sin casos y NA para un dato desconocido.
+# Usa unidades disjuntas y comprueba que los códigos urbanos cubran toda la
+# cabecera. El control automático solo verifica las unidades del Censo 2022.
 #
-# Abrir una copia editable:
-#   file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"), ".")
-# ==============================================================================
+# Para abrir una copia editable en RStudio:
+# file.copy(system.file("scripts", "02_tasas_parroquiales.R", package = "pobecu"), ".")
 
 library(pobecu)
 
-archivo_casos  <- NULL             # p. ej. "casos_parroquia.csv"; NULL usa un ejemplo
+archivo_casos  <- NULL  # Sustituye NULL por la ruta a tu CSV.
 por            <- 1e5
 archivo_salida <- "tasas_parroquia.csv"
 
-# ---- 1. Casos ------------------------------------------------------------------
+calcular_tasas_parroquiales <- function(casos, por = 1e5) {
+  # 1. Verificar las claves antes de agregar para conservar los faltantes.
+  claves <- c("dpa_parroq", "anio")
+  if (!nrow(casos) || !all(c(claves, "casos") %in% names(casos))) {
+    stop("Se requiere una tabla con dpa_parroq, anio y casos.")
+  }
+  if (any(c("sexo", "edad", "area") %in% names(casos))) {
+    stop("Usa recuentos de toda la población, sin desagregar por sexo, edad o área.")
+  }
+  if (!is.numeric(casos$anio) || !all(casos$anio %in% 2010:2035)) {
+    stop("Cada anio debe ser un entero de 2010 a 2035.")
+  }
+  # read.csv() puede interpretar una columna llena de NA como lógica.
+  if (is.logical(casos$casos) && all(is.na(casos$casos))) casos$casos <- NA_real_
+  n <- casos$casos
+  if (!is.numeric(n) || any(is.nan(n)) ||
+      any(!is.na(n) & (!is.finite(n) | n < 0 | n != trunc(n)))) {
+    stop("Los casos deben ser recuentos enteros no negativos o NA.")
+  }
+  casos$dpa_parroq <- pobecu::formatear_codigo(casos$dpa_parroq, "parroquia")
+  if (anyDuplicated(casos[claves])) stop("Revisa los códigos de origen repetidos por año.")
+
+  # 2. Varios códigos de origen pueden corresponder a una sola cabecera.
+  # Sumar los casos primero permite asignar su población una sola vez.
+  casos$dpa_parroq <- homologar_parroquia(casos$dpa_parroq)
+  if (any(!casos$dpa_parroq %in% dpa_pob$dpa_parroq)) {
+    stop("Hay códigos sin unidad parroquial de referencia. Revisa los DPA.")
+  }
+  grupos <- aggregate(casos ~ dpa_parroq + anio, casos, sum, na.action = na.pass)
+  tasas <- pob_tasa(grupos, "casos", nivel = "parroquia", por = por)
+  i <- match(tasas$dpa_parroq, dpa_pob$dpa_parroq)
+  tasas$parroquia  <- dpa_pob$parroquia[i]
+  tasas$dpa_canton <- dpa_pob$dpa_canton[i]
+  tasas$canton     <- dpa_pob$canton[i]
+
+  # 3. Intervalos exactos de Poisson del 95 % con la población como referencia fija.
+  # Para cero casos, el límite inferior es cero y el superior es positivo.
+  base <- tasas$poblacion
+  base[base == 0] <- NA_real_
+  tasas$li95 <- stats::qchisq(0.025, 2 * tasas$casos) / (2 * base) * por
+  tasas$ls95 <- stats::qchisq(0.975, 2 * (tasas$casos + 1)) / (2 * base) * por
+
+  # 4. Contrastar los reportes con el catálogo completo para cada cantón y año.
+  tasas$reportadas <- as.integer(!is.na(tasas$casos))
+  canton <- aggregate(cbind(casos, reportadas) ~ dpa_canton + canton + anio,
+                      tasas, sum, na.action = na.pass)
+  tasas$reportadas <- NULL
+  esperadas <- table(dpa_pob$dpa_canton)
+  canton$esperadas <- as.integer(esperadas[canton$dpa_canton])
+  incompleto <- canton$reportadas < canton$esperadas
+  if (any(incompleto)) {
+    canton$casos[incompleto] <- NA_real_
+    warning("Cobertura incompleta. Los casos y la tasa cantonal quedan en NA donde faltan reportes.")
+  }
+  # El denominador es la población oficial del cantón completo en ese año.
+  canton <- pob_tasa(canton, "casos", nivel = "canton", por = por)
+  list(parroquia = tasas, canton = canton)
+}
+
 if (is.null(archivo_casos)) {
-  # Ejemplo FICTICIO con las parroquias de Puyango (Loja)
+  # Casos ficticios de Puyango (Loja).
   casos <- data.frame(dpa_parroq = c("111050", "111051", "111052", "111053", "111054", "111055"),
                       anio = 2025, casos = c(14, 3, 1, 6, 2, 0))
 } else {
-  casos <- utils::read.csv(archivo_casos, colClasses = c(dpa_parroq = "character"))
+  casos <- utils::read.csv(archivo_casos, colClasses = c(dpa_parroq = "character"),
+                           na.strings = c("", "NA"))
 }
-casos$dpa_parroq <- homologar_parroquia(casos$dpa_parroq)   # completa ceros y convierte urbanas/CONALI
 
-# ---- 2. Tasas parroquiales ------------------------------------------------------
-tasas <- pob_tasa(casos, "casos", nivel = "parroquia", por = por)
-nombres <- poblacion("parroquia", anio = unique(casos$anio)[1])
-i <- match(tasas$dpa_parroq, nombres$dpa_parroq)
-tasas$parroquia  <- nombres$parroquia[i]
-tasas$dpa_canton <- nombres$dpa_canton[i]
-tasas$canton     <- nombres$canton[i]
-tasas$tasa <- round(tasas$tasa, 1)
-print(tasas[order(-tasas$tasa), c("dpa_parroq", "parroquia", "canton", "anio", "casos", "poblacion", "tasa")],
-      row.names = FALSE)
-
-# ---- 3. Tasa cantonal: sumar primero numeradores y denominadores ----------------
-canton <- stats::aggregate(cbind(casos, poblacion) ~ dpa_canton + canton + anio, data = tasas, FUN = sum)
-canton$tasa <- round(canton$casos / canton$poblacion * por, 1)
-print(canton, row.names = FALSE)
-
-# Con pocos casos la tasa parroquial es inestable: muestra también los casos y,
-# si hace falta, agrupa varios años o usa intervalos de confianza exactos.
-tasas$li95 <- round(stats::qchisq(0.025, 2 * tasas$casos) / 2 / tasas$poblacion * por, 1)
-tasas$ls95 <- round(stats::qchisq(0.975, 2 * (tasas$casos + 1)) / 2 / tasas$poblacion * por, 1)
-
+resultado <- calcular_tasas_parroquiales(casos, por)
+tasas <- resultado$parroquia
+canton <- resultado$canton
+# Redondear solo al presentar los resultados. El CSV conserva la precisión.
+columnas <- c("dpa_parroq", "parroquia", "canton", "anio", "casos", "poblacion", "tasa")
+print(transform(tasas[order(-tasas$tasa), columnas], tasa = round(tasa, 1)), row.names = FALSE)
+print(transform(canton, tasa = round(tasa, 1)), row.names = FALSE)
 utils::write.csv(tasas, archivo_salida, row.names = FALSE)
-message("Guardado: ", normalizePath(archivo_salida),
-        "\nLas cifras parroquiales son estimaciones de pobecu, no proyecciones oficiales del INEC.")
+message("Tasas parroquiales guardadas en ", normalizePath(archivo_salida),
+        "\nLas cifras parroquiales son estimaciones de pobecu.")
+```
+
+#### Ajuste directo por edad en dos cantones (`06_tasa_ajustada_edad.R`)
+
+Con casos ficticios de Cuenca y Loja, el script multiplica cada tasa
+específica por la proporción del mismo grupo en la población nacional de
+2025. La suma de los aportes es la tasa ajustada por 100.000.
+
+``` R
+Casos ficticios. Tasas por 100 000 habitantes. Estándar nacional de 2025.
+ dpa_canton canton anio casos poblacion tasa_cruda tasa_ajustada
+       0101 Cuenca 2025   535    624053      85.73         84.76
+       1101   Loja 2025   252    258514      97.48         98.87
+```
+
+**Ver el script** `06_tasa_ajustada_edad.R`
+
+``` r
+
+# pobecu · Ajuste directo por edad para comparar dos cantones
+#
+# Los casos de Cuenca y Loja son ficticios. La población estándar elegida es
+# la proyección del INEC para Ecuador al 30 de junio de 2025, ambos sexos.
+# La tasa ajustada compara los cantones con una distribución de edad común.
+# Para describir la frecuencia en cada población se utiliza la tasa cruda.
+# Método: https://www.cdc.gov/nchs/hus/sources-definitions/age-adjustment.htm
+#
+# Para abrir una copia editable en RStudio:
+# file.copy(system.file("scripts", "06_tasa_ajustada_edad.R", package = "pobecu"), ".")
+
+library(pobecu)
+
+# 1. Cada peso es la fracción de la población nacional en el grupo de edad.
+estandar <- poblacion("nacional", anio = 2025, edad = "quinquenal")
+estandar$peso <- estandar$poblacion / sum(estandar$poblacion)
+
+# 2. Una fila por cantón, año y edad. Los 21 grupos van de 0-4 a 100+.
+# Al usar datos reales, indica los ceros registrados y conserva los faltantes.
+casos <- data.frame(
+  dpa_canton = rep(c("0101", "1101"), each = nrow(estandar)),
+  anio = 2025,
+  edad = rep(estandar$edad, 2),
+  casos = c(
+    12, 8, 9, 10, 15, 19, 21, 25, 31, 36, 40, 43, 47, 51, 49, 43, 36, 21, 12, 5, 2,
+     5, 4, 3,  5,  6,  8, 10, 12, 16, 18, 20, 21, 22, 24, 23, 20, 16, 10,  6, 2, 1
+  )
+)
+
+# 3. Calcular tasas específicas y multiplicarlas por los pesos de la misma edad.
+# Evitar un ajuste parcial si falta un grupo o un denominador es cero.
+por <- 100000
+casos$dpa_canton <- pobecu::formatear_codigo(casos$dpa_canton, "canton")
+grupo <- interaction(casos$dpa_canton, casos$anio, drop = TRUE)
+if (anyNA(casos) || anyDuplicated(casos[c("dpa_canton", "anio", "edad")]) ||
+    any(!casos$edad %in% estandar$edad) || any(table(grupo) != nrow(estandar))) {
+  stop("Cada cantón y año requiere un recuento por cada grupo de edad del estándar.")
+}
+tasas_edad <- pob_tasa(casos, "casos", nivel = "canton", edad = "quinquenal", por = por)
+if (any(!is.finite(tasas_edad$tasa))) stop("Revisa las tasas específicas y sus denominadores.")
+tasas_edad$peso <- estandar$peso[match(tasas_edad$edad, estandar$edad)]
+tasas_edad$aporte <- tasas_edad$tasa * tasas_edad$peso
+
+# 4. Sumar los aportes sin redondear. La tasa cruda usa los totales locales.
+resumen <- aggregate(cbind(casos, poblacion, peso, aporte) ~ dpa_canton + anio,
+                     data = tasas_edad, FUN = sum)
+stopifnot(all(abs(resumen$peso - 1) < 1e-10))
+resumen$canton <- dpa_pob$canton[match(resumen$dpa_canton, dpa_pob$dpa_canton)]
+resumen$tasa_cruda <- resumen$casos / resumen$poblacion * por
+resumen$tasa_ajustada <- resumen$aporte
+resumen <- resumen[c("dpa_canton", "canton", "anio", "casos", "poblacion",
+                     "tasa_cruda", "tasa_ajustada")]
+
+cat("Casos ficticios. Tasas por 100 000 habitantes. Estándar nacional de 2025.\n")
+print(transform(resumen, tasa_cruda = round(tasa_cruda, 2),
+                tasa_ajustada = round(tasa_ajustada, 2)), row.names = FALSE)
 ```
 
 #### Exportar la población a Excel, Power BI o QGIS (`04_exportar_poblacion.R`)
@@ -3395,12 +3533,12 @@ Primeras filas de la tabla provincial:
  Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
  Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
  version_pobecu
-     0.4.0.9000
-     0.4.0.9000
-     0.4.0.9000
-     0.4.0.9000
-     0.4.0.9000
-     0.4.0.9000
+     0.4.0.9001
+     0.4.0.9001
+     0.4.0.9001
+     0.4.0.9001
+     0.4.0.9001
+     0.4.0.9001
 ```
 
 **Ver el script** `04_exportar_poblacion.R`
