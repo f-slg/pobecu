@@ -41,6 +41,11 @@ unen en su cabecera cantonal (por ejemplo, las 15 de Cuenca).
 Las unidades que no existen en pobecu, como las zonas en estudio, se
 conservan con sus datos originales. \code{agrupar_cabeceras()} es el nombre
 anterior de esta función y se mantiene por compatibilidad.
+
+Agrupa antes de filtrar por código. Por ejemplo, para reconstruir el
+cantón censal Eloy Alfaro se necesitan tanto \code{0802} como \code{0809}. Si la
+capa incluye solo una parte, el área resultante también será parcial.
+\code{\link[=pob_mapa]{pob_mapa()}} resuelve estos filtros al leer las geometrías.
 }
 \examples{
 \dontshow{if (requireNamespace("geoecu", quietly = TRUE) && geoecu::geoecu_datos_disponibles()) withAutoprint(\{ # examplesIf}

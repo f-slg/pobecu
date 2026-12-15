@@ -27,6 +27,9 @@
 #'   [poblacion()] (`anio`, `poblacion` y las desagregaciones pedidas) y
 #'   `densidad` (habitantes por km²). Con varios años o desagregaciones, cada
 #'   polígono se repite una vez por combinación (útil para `facet_wrap()`).
+#'   Con `procedencia = TRUE` se incluyen las columnas de procedencia de
+#'   [poblacion()]. En zonas sin población asignada quedan en `NA`.
+#'   Para cualquier estrato, la densidad usa el área total de la unidad censal.
 #' @seealso [agrupar_unidades()], [pob_tasa()].
 #' @export
 #' @examplesIf requireNamespace("geoecu", quietly = TRUE) && geoecu::geoecu_datos_disponibles()
@@ -38,7 +41,8 @@
 pob_mapa <- function(nivel = c("canton", "provincia", "parroquia"), anio = NULL,
                      provincia = NULL, canton = NULL, sexo = FALSE, area = FALSE,
                      edad = NULL, resolucion = c("baja", "alta"), crs = 4326,
-                     escenario = "oficial", mortalidad = "oficial") {
+                     escenario = "oficial", mortalidad = "oficial",
+                     procedencia = FALSE) {
   .exigir_geoecu()
   nivel <- match.arg(nivel)
   resolucion <- match.arg(resolucion)
@@ -50,7 +54,7 @@ pob_mapa <- function(nivel = c("canton", "provincia", "parroquia"), anio = NULL,
 
   pob <- poblacion(nivel, anio = anio, provincia = provincia, canton = canton,
                    sexo = sexo, area = area, edad = edad, escenario = escenario,
-                   mortalidad = mortalidad)
+                   mortalidad = mortalidad, procedencia = procedencia)
   # Los filtros se resuelven con el catalogo de pobecu (unidades del censo) y
   # la capa se lee por provincia: un canton del censo puede tener partes que
   # en geoecu son otro canton
@@ -85,9 +89,11 @@ pob_mapa <- function(nivel = c("canton", "provincia", "parroquia"), anio = NULL,
   # Las unidades sin poblacion (zonas en estudio) se repiten en cada
   # combinacion de anio y desagregacion, para que filtrar o usar
   # facet_wrap() no las pierda
-  combos <- unique(pob[, setdiff(names(pob), c(clave, "poblacion")), drop = FALSE])
   sin <- is.na(res$anio)
   if (any(sin)) {
+    # La procedencia describe una cifra concreta y no define nuevos estratos.
+    estratos <- intersect(c("anio", "sexo", "area", "edad"), names(pob))
+    combos <- unique(pob[, estratos, drop = FALSE])
     vacias <- res[rep(which(sin), each = nrow(combos)), ]
     for (v in names(combos)) vacias[[v]] <- rep(combos[[v]], times = sum(sin))
     res <- rbind(res[!sin, ], vacias)
@@ -123,6 +129,11 @@ pob_mapa <- function(nivel = c("canton", "provincia", "parroquia"), anio = NULL,
 #' Las unidades que no existen en pobecu, como las zonas en estudio, se
 #' conservan con sus datos originales. `agrupar_cabeceras()` es el nombre
 #' anterior de esta función y se mantiene por compatibilidad.
+#'
+#' Agrupa antes de filtrar por código. Por ejemplo, para reconstruir el
+#' cantón censal Eloy Alfaro se necesitan tanto `0802` como `0809`. Si la
+#' capa incluye solo una parte, el área resultante también será parcial.
+#' [pob_mapa()] resuelve estos filtros al leer las geometrías.
 #'
 #' @param capa Un objeto `sf` con una columna `dpa_parroq` (parroquias) o
 #'   `dpa_canton` (cantones). Si existen, se usan también `tipo` y `area_km2`.

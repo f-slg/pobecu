@@ -12,7 +12,10 @@ pob_unir(
   sexo = FALSE,
   edad = NULL,
   escenario = "oficial",
-  mortalidad = "oficial"
+  mortalidad = "oficial",
+  area = FALSE,
+  procedencia = FALSE,
+  estricto = FALSE
 )
 }
 \arguments{
@@ -25,7 +28,8 @@ defecto se usa \code{dpa_provin}, \code{dpa_canton} o \code{dpa_parroq} según e
 
 \item{anio}{Nombre de la columna de \code{datos} con el año, o un año fijo
 (número) para toda la tabla. Por defecto se usa la columna \code{anio} si
-existe. Acepta columnas numéricas, de texto o factor con años enteros.}
+existe. Acepta columnas numéricas, de texto o factor con años enteros.
+Un año fijo que difiera de la columna \code{anio} genera una advertencia.}
 
 \item{sexo, edad}{Desagregación de la población, como en \code{\link[=poblacion]{poblacion()}}. Si
 la usas, \code{datos} debe tener columnas \code{sexo} (\code{"hombre"}/\code{"mujer"}) y/o
@@ -36,6 +40,18 @@ la usas, \code{datos} debe tener columnas \code{sexo} (\code{"hombre"}/\code{"mu
 
 \item{mortalidad}{Mortalidad, como en \code{\link[=poblacion]{poblacion()}}: \code{"oficial"} (por
 defecto) o \code{"registrada"} (\code{\link[=pob_mortalidad]{pob_mortalidad()}}).}
+
+\item{area}{Con \code{TRUE} une por la columna \code{area} de residencia (\code{"urbana"}
+o \code{"rural"}). Disponible para provincias y cantones de 2010 a 2035.}
+
+\item{procedencia}{Con \code{TRUE} añade \code{anio_denominador} y la procedencia
+por fila de \code{\link[=poblacion]{poblacion()}}. Estas columnas quedan en \code{NA} cuando falta
+una coincidencia. Sus nombres deben estar libres en \code{datos}.}
+
+\item{estricto}{Con \code{TRUE} exige una sola fila por combinación de código,
+año y estratos solicitados. También convierte en errores las advertencias
+por columnas de estrato ignoradas (\code{sexo}, \code{edad}, \code{area}), por año fijo
+discordante o por filas sin correspondencia.}
 }
 \value{
 \code{datos} con una columna adicional \code{poblacion}. Las filas sin
@@ -48,6 +64,13 @@ población correspondiente, usando el código DPA y, si existe, el año.
 Los códigos se limpian con \code{\link[=formatear_codigo]{formatear_codigo()}}, así que funcionan aunque
 vengan de Excel sin ceros a la izquierda.
 }
+\details{
+Para evitar repetir denominadores al calcular tasas, agrupa primero los casos
+por código censal, año y estratos. Si corresponde, usa \code{\link[=homologar_canton]{homologar_canton()}}
+o \code{\link[=homologar_parroquia]{homologar_parroquia()}} antes de agrupar. Usa \code{estricto = TRUE} para
+comprobar la unicidad de esas claves. Por defecto se admiten varias filas
+por clave, por ejemplo para distintos eventos de una misma población.
+}
 \examples{
 casos <- data.frame(dpa_canton = c(1101, 1102, 701), anio = 2024,
                     casos = c(120, 8, 40))
@@ -57,4 +80,10 @@ pob_unir(casos)
 casos_sexo <- data.frame(dpa_provin = "11", anio = 2025,
                          sexo = c("hombre", "mujer"), casos = c(10, 14))
 pob_unir(casos_sexo, nivel = "provincia", sexo = TRUE)
+
+# Dos denominadores distintos para una provincia y un año
+residencia <- data.frame(dpa_provin = "11", anio = 2025,
+                         area = c("rural", "urbana"))
+pob_unir(residencia, "provincia", area = TRUE, procedencia = TRUE,
+         estricto = TRUE)
 }

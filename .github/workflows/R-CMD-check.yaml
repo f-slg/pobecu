@@ -38,8 +38,17 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck, any::pkgload
           needs: check
+
+      - name: Preparar mapas y edades simples para las pruebas de integración
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
+        shell: Rscript {0}
+        run: |
+          pkgload::load_all(quiet = TRUE)
+          invisible(geoecu::read_provincias())
+          invisible(pobecu::poblacion("nacional", anio = 2025, edad = "simple"))
+          stopifnot(geoecu::geoecu_datos_disponibles(), pobecu::pobecu_datos_disponibles())
 
       - uses: r-lib/actions/check-r-package@v2
         with:

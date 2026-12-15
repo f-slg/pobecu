@@ -39,6 +39,7 @@ e1 <- correr("01_coberturas_vacunacion.R", 6)
 figura(e1$g, "01", h = 4)
 
 correr("02_tasas_parroquiales.R", 30)
+correr("06_tasa_ajustada_edad.R", 10)
 
 e3 <- correr("03_escenarios_territorio.R", 8)
 figura(e3$g, "03")

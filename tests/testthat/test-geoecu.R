@@ -67,3 +67,33 @@ test_that("agrupar_cabeceras() sigue funcionando", {
   p <- suppressMessages(pob_mapa("parroquia", anio = 2030, canton = "Cuenca"))
   expect_equal(sum(p$poblacion), poblacion("canton", anio = 2030, canton = "Cuenca")$poblacion)
 })
+
+test_that("la procedencia del mapa corresponde a la cifra de cada estrato", {
+  skip_if_not_installed("geoecu", "0.4.1")
+  skip_if_not_installed("sf")
+  skip_if_not(geoecu::geoecu_datos_disponibles())
+  m <- suppressMessages(pob_mapa("provincia", anio = c(2022, 2025),
+                                 edad = c(0, 5), area = TRUE, procedencia = TRUE,
+                                 escenario = "fecundidad_central"))
+  zona <- m$tipo == "zona en estudio"
+  expect_equal(sum(zona), 8)
+  expect_true(all(is.na(m$origen_poblacion[zona])))
+  expect_true(all(is.na(m$escenario[zona])))
+  loja <- m$dpa_provin == "11" & m$area == "rural"
+  expect_identical(m$origen_poblacion[loja],
+                   c("estimacion_inec", "estimacion_inec", "escenario_pobecu", "proyeccion_inec"))
+  expect_equal(m$densidad[loja], m$poblacion[loja] / m$area_km2[loja])
+})
+
+test_that("las densidades de Eloy Alfaro y Morona usan sus áreas censales completas", {
+  skip_if_not_installed("geoecu", "0.4.1")
+  skip_if_not_installed("sf")
+  skip_if_not(geoecu::geoecu_datos_disponibles())
+  capa <- geoecu::read_cantones(provincia = c("08", "14"))
+  m <- pob_mapa("canton", canton = c("0802", "1401"), anio = 2026)
+  areas <- c(sum(capa$area_km2[capa$dpa_canton %in% c("0802", "0809")]),
+             sum(capa$area_km2[capa$dpa_canton %in% c("1401", "1413")]))
+  expect_equal(m$dpa_canton, c("0802", "1401"))
+  expect_equal(m$area_km2, areas)
+  expect_equal(m$densidad, c(52520, 61155) / areas)
+})

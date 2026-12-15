@@ -18,12 +18,14 @@ based on the 2010 and 2022 censuses and the official canton projection.
 [Maps](#territorial-codes-and-maps-with-geoecu) ·
 [Scenarios](#fertility-adjusted-scenarios) · [Scripts](#ready-to-use-scripts)
 
+![Age distribution by sex in Ecuador in 2025 and 2050. Older age groups account for a larger share of the projected population in 2050.](man/figures/README-piramide-portada-en.png)
+
 ## What's new
 
 | Version | Features |
 |---|---|
 | **CRAN 0.4.0** | Official population, parish estimates, rates, DPA code harmonisation, maps, 1900–2100 territorial scenarios and three deterministic fertility scenarios. |
-| **GitHub 0.4.0.9000** | Row-level provenance, bayesTFR-based scenarios, optional registered mortality and fertility weights by age, sex and area. |
+| **GitHub 0.4.0.9001** | Rates by urban/rural residence, strict checks, provenance in tables and maps, bayesTFR-based scenarios, optional registered mortality and fertility weights by age, sex and area. |
 
 The default `escenario = "oficial"` uses the INEC baseline. For parish queries,
 it uses pobecu's estimate based on the official canton projection.
@@ -73,12 +75,33 @@ sum of counts by the sum of their compatible denominators. Unmatched records
 and zero denominators produce `NA` and a warning.
 [Age-specific rates and coverage](https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md#joining-denominators-and-computing-rates)
 
+### A rural rate in Loja
+
+**GitHub 0.4.0.9001**. In a fresh session, [install the development version](#test-the-github-version-before-cran).
+These three cases are synthetic.
+
+```r
+rural <- data.frame(dpa_provin = "11", anio = 2025, area = "rural", casos = 3)
+resultado <- pob_tasa(rural, "casos", nivel = "provincia", area = TRUE,
+                      procedencia = TRUE, estricto = TRUE)
+resultado[c("area", "anio_denominador", "poblacion", "tasa", "origen_poblacion")]
+```
+
+The 2025 rural denominator is **194,948** and the rate is **1.54 per 100,000**.
+With CRAN 0.4.0, obtain the breakdown with `poblacion("provincia", anio = 2025,
+area = TRUE)` and join by DPA code, year and area. The CRAN rate function
+uses the full province if you pass a table with an `area` column.
+
+Development builds warn about unused strata and conflicting years.
+`estricto = TRUE` turns those warnings, unmatched keys and duplicate
+denominators into errors. Select `sexo = TRUE` or an age breakdown as needed.
+
 ## Parishes: estimate and consistency
 
 The 1,042 units of the 2022 Census comprise 221 canton seats and 821 rural
 parishes. pobecu allocates each official canton projection using census
-shares and adjusts its age and sex structure. The estimates add up to their
-parent canton. Their local accuracy needs separate evidence; this method
+shares and adjusts its age and sex structure. Under the official baseline, estimates add up exactly to the parent canton.
+Adjusted scenarios can differ by a few people because of rounding. Their local accuracy needs separate evidence; this method
 provides no parish-level uncertainty intervals.
 [Parish estimation](https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md#parishes-estimate-and-consistency)
 
@@ -88,13 +111,31 @@ provides no parish-level uncertainty intervals.
 units. Harmonise the event codes before aggregating. For example, add
 Borbón (`0809`) to Eloy Alfaro (`0802`) to match its census denominator.
 
+The example uses one synthetic count per source canton and year.
+
 ```r
-events <- data.frame(dpa_canton = c("0809", "0802"),
-                     anio = 2025, casos = c(8, 17))  # Synthetic counts
-events$dpa_canton <- homologar_canton(events$dpa_canton)
-events <- aggregate(casos ~ dpa_canton + anio, events, sum)
-pob_tasa(events, "casos", por = 100000)
+eventos <- data.frame(dpa_canton = c("0809", "0802"), anio = 2025,
+                      casos = c(8, 17))
+stopifnot(!anyNA(eventos[c("dpa_canton", "anio")]),
+          !anyDuplicated(eventos[c("dpa_canton", "anio")]))
+eventos$dpa_canton <- pobecu::homologar_canton(eventos$dpa_canton)
+stopifnot(!anyNA(eventos$dpa_canton))
+agrupados <- aggregate(casos ~ dpa_canton + anio, eventos,
+                       FUN = sum, na.action = na.pass)
+tasas <- pobecu::pob_tasa(agrupados, "casos", por = 100000)
+tasas
 ```
+
+The 25 cases correspond to 52,040 residents, **48.04 per 100,000**.
+Check reporting completeness first. `na.pass` preserves an unknown
+count as `NA`. An absent row requires a separate check against the list
+of expected units.
+
+For population maps, `pob_mapa()` groups the polygons before computing
+density. The census unit includes Borbón. In 2026 its 52,520 residents
+occupy 4,477.30 km², giving 11.73 residents per km². A direct join on
+the smaller current polygon would give 112.94. Combine Sevilla Don Bosco
+(`1413`) and Morona (`1401`) on the same principle.
 
 ```r
 install.packages(c("geoecu", "sf"))
@@ -112,10 +153,21 @@ into geoecu's separate cache. [Maps with geoecu](https://f-slg.github.io/pobecu/
 |---|---|---|
 | `"oficial"` | INEC baseline for official comparisons. | CRAN and GitHub |
 | `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"` | Three planning assumptions for cohorts born since 2023, adjusted using registered births. | CRAN 0.4.0 and GitHub |
-| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Median and two percentile paths for total fertility, with approximate population bounds. | GitHub 0.4.0.9000 |
-| `mortalidad = "registrada"` | Optional adjustment for ages 65 and older, combinable with fertility scenarios. | GitHub 0.4.0.9000 |
+| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Median and two percentile paths for total fertility, with approximate population bounds. | GitHub 0.4.0.9001 |
+| `mortalidad = "registrada"` | Optional adjustment for ages 65 and older, combinable with fertility scenarios. | GitHub 0.4.0.9001 |
 
 ![Percentage difference in the 2030 population aged 0–4 relative to the official projection for six provinces. The central scenario is lower in all six.](man/figures/README-menores-2030-en.png)
+
+For all of Ecuador the official projection gives **1,273,862** children
+under five. The central scenario gives **1,064,178**. The dashed line
+shows the national change of **−16.5%**, calculated from both totals.
+
+<details>
+<summary>Compare all 24 provinces</summary>
+
+![Percentage changes for 24 provinces, ranging from −33.8% in Azuay to −3.8% in Zamora Chinchipe.](man/figures/README-menores-2030-provincias-en.png)
+
+</details>
 
 With **CRAN 0.4.0**, the official projection gives **35,513** children aged
 0–4 in Loja province in 2030. The central scenario gives **26,067**,
@@ -170,7 +222,7 @@ parameter uncertainty, changes to boundaries and future assumptions.
 
 With the **GitHub version**, `system.file("scripts", package = "pobecu")`
 locates examples for vaccination coverage, parish rates, territorial
-scenarios, population exports and children under one.
+scenarios, population exports, children under one and [direct age standardisation](https://github.com/f-slg/pobecu/blob/main/inst/scripts/06_tasa_ajustada_edad.R).
 [Worked scripts](https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md#ready-to-use-scripts)
 
 ## Methodology, citation and contributing

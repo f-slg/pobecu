@@ -15,7 +15,8 @@ pob_mapa(
   resolucion = c("baja", "alta"),
   crs = 4326,
   escenario = "oficial",
-  mortalidad = "oficial"
+  mortalidad = "oficial",
+  procedencia = FALSE
 )
 }
 \arguments{
@@ -71,12 +72,19 @@ Son escenarios de pobecu. Ver \code{\link[=pob_escenarios]{pob_escenarios()}}.}
 proyección del INEC, o \code{"registrada"} para corregir la mortalidad de 65 y
 más años con las defunciones registradas (desde 2023). Se combina con
 cualquier \code{escenario}. No son cifras oficiales; ver \code{\link[=pob_mortalidad]{pob_mortalidad()}}.}
+
+\item{procedencia}{Si es \code{TRUE}, agrega a cada fila la procedencia de la
+cifra y los parámetros de la consulta, como columnas que se conservan
+al exportar a CSV o Excel.}
 }
 \value{
 Un objeto \code{sf} con las columnas de \code{\link[=agrupar_unidades]{agrupar_unidades()}}, las de
 \code{\link[=poblacion]{poblacion()}} (\code{anio}, \code{poblacion} y las desagregaciones pedidas) y
 \code{densidad} (habitantes por km²). Con varios años o desagregaciones, cada
 polígono se repite una vez por combinación (útil para \code{facet_wrap()}).
+Con \code{procedencia = TRUE} se incluyen las columnas de procedencia de
+\code{\link[=poblacion]{poblacion()}}. En zonas sin población asignada quedan en \code{NA}.
+Para cualquier estrato, la densidad usa el área total de la unidad censal.
 }
 \description{
 Devuelve la capa geográfica del nivel indicado (del paquete
