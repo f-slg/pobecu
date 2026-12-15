@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,7 @@
 <p>This is an independent package. National, provincial and cantonal figures come from <strong>INEC</strong> (National Institute of Statistics and Censuses), <strong>Revision 2024, updated with areas in 2025</strong>. Parish figures are <strong>pobecu’s own estimates</strong>, not official INEC projections.</p>
 <div class="section level2">
 <h2 id="whats-new">What’s new<a class="anchor" aria-label="anchor" href="#whats-new"></a></h2>
-<p><strong>Development version 0.4.0.9001 · GitHub.</strong></p>
+<p><strong>Release candidate 0.5.0-rc1 · GitHub.</strong></p>
 <ul><li>
 <strong>Consistency by age, sex and area.</strong> Fertility scenarios now weight each five-year age group using the single-age population within each sex and area. For rural girls aged 0 to 4 in 2025, the difference between a direct query and the sum of its parts fell from 289 to one person. The remaining difference comes from rounding. <a href="#checking-consistency-between-age-groups">Reproduce the example</a>.</li>
 <li>
@@ -69,7 +69,7 @@
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="va">test_library</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"pobecu-github-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">test_library</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, lib <span class="op">=</span> <span class="va">test_library</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"v0.5.0-rc1"</span>, lib <span class="op">=</span> <span class="va">test_library</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span>, lib.loc <span class="op">=</span> <span class="va">test_library</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"pobecu"</span>, lib.loc <span class="op">=</span> <span class="va">test_library</span><span class="op">)</span></span>
 <span></span>
@@ -123,7 +123,7 @@ View a reproducible series for children under one
 <span></span>
 <span><span class="co"># Development version, from GitHub</span></span>
 <span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="co"># remotes::install_github("f-slg/pobecu")</span></span>
+<span><span class="co"># remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")</span></span>
 <span></span>
 <span><span class="co"># For the plots and maps in this guide</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, <span class="st">"scales"</span>, <span class="st">"geoecu"</span>, <span class="st">"sf"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -217,7 +217,7 @@ View a reproducible series for children under one
 <span><span class="va">cobertura</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_unir.html">pob_unir</a></span><span class="op">(</span><span class="va">vacunas</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, edad <span class="op">=</span> <span class="st">"simple"</span><span class="op">)</span></span>
 <span><span class="va">cobertura</span><span class="op">$</span><span class="va">cobertura_pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">cobertura</span><span class="op">$</span><span class="va">vacunados</span> <span class="op">/</span> <span class="va">cobertura</span><span class="op">$</span><span class="va">poblacion</span></span></code></pre></div>
 <p><code><a href="reference/pob_unir.html">pob_unir()</a></code> adds the <code>poblacion</code> column; <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> also adds <code>tasa</code>. Both keep the original row order and codes. Unmatched rows give <code>NA</code> with a warning that says how many fail because of the code, the year, or the sex or age, and a zero denominator gives <code>NA</code> (not <code>Inf</code> or <code>NaN</code>). Do not add or average rates: add the cases and compatible denominators first.</p>
-<p>With <strong>GitHub 0.4.0.9001</strong>, use <code>area = TRUE</code> for urban or rural rates at the province or canton level in 2010–2035. Use a separate analysis for each event type when checking the uniqueness of denominator keys.</p>
+<p>With <strong>GitHub 0.5.0-rc1</strong>, use <code>area = TRUE</code> for urban or rural rates at the province or canton level in 2010–2035. Use a separate analysis for each event type when checking the uniqueness of denominator keys.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, area <span class="op">=</span> <span class="st">"rural"</span>, casos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">resultado</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">rural</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span>

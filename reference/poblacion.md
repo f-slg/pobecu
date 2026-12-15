@@ -700,10 +700,10 @@ poblacion("nacional", anio = 2022:2025, escenario = "fecundidad_central",
 #> 3 2024  17940109 escenario_pobecu Revisión 2024 (actualización con áreas, 2025)
 #> 4 2025  18042744 escenario_pobecu Revisión 2024 (actualización con áreas, 2025)
 #>            escenario mortalidad version_pobecu
-#> 1 fecundidad_central    oficial     0.4.0.9001
-#> 2 fecundidad_central    oficial     0.4.0.9001
-#> 3 fecundidad_central    oficial     0.4.0.9001
-#> 4 fecundidad_central    oficial     0.4.0.9001
+#> 1 fecundidad_central    oficial       0.4.99.1
+#> 2 fecundidad_central    oficial       0.4.99.1
+#> 3 fecundidad_central    oficial       0.4.99.1
+#> 4 fecundidad_central    oficial       0.4.99.1
 
 # Edades simples (se descargan la primera vez)
 poblacion("provincia", anio = 2025, provincia = "Pichincha", edad = "simple")

@@ -31,7 +31,7 @@ oficiales del INEC.
 
 ## Novedades
 
-**Versión de desarrollo 0.4.0.9001 · GitHub.**
+**Candidata 0.5.0-rc1 · GitHub.**
 
 - **Coherencia por edad, sexo y área.** Los escenarios de fecundidad
   ponderan los grupos quinquenales usando las edades simples de cada
@@ -81,7 +81,7 @@ Así puedes probar las novedades junto a tu instalación habitual.
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 biblioteca <- tempfile("pobecu-github-")
 dir.create(biblioteca)
-remotes::install_github("f-slg/pobecu", lib = biblioteca, upgrade = "never")
+remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = biblioteca, upgrade = "never")
 library(pobecu, lib.loc = biblioteca)
 packageVersion("pobecu", lib.loc = biblioteca)
 
@@ -138,7 +138,7 @@ install.packages("pobecu")
 
 # Versión de desarrollo, desde GitHub
 # install.packages("remotes")
-# remotes::install_github("f-slg/pobecu")
+# remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")
 
 # Para reproducir los gráficos de esta guía
 install.packages(c("ggplot2", "scales"))
@@ -173,7 +173,7 @@ Para ver la cobertura disponible:
 ``` r
 
 pob_fuentes()
-#> pobecu 0.4.0.9001 · datos datos-v0.1.0
+#> pobecu 0.4.99.1 · datos datos-v0.1.0
 #> Estimaciones hasta 2022 y proyecciones desde 2023, al 30 de junio de cada año.
 #>
 #>      nivel   periodo      area        edad              tipo
@@ -475,7 +475,7 @@ originales de la tabla. Una fila sin correspondencia deja `NA` y genera
 una advertencia que indica cuántas fallan por el código, por el año o
 por el sexo o la edad.
 
-En **GitHub 0.4.0.9001**, para calcular tasas de residencia urbana o
+En **GitHub 0.5.0-rc1**, para calcular tasas de residencia urbana o
 rural en provincias y cantones entre 2010 y 2035, usa `area = TRUE`. El
 modo estricto comprueba la unicidad del denominador por clave. Si la
 población se reutiliza para eventos distintos, separa los análisis por
@@ -890,7 +890,7 @@ citation("pobecu")
 #>
 #>   Salas Guerrero, R. F. (2026). pobecu: Population of Ecuador by Province, Canton
 #>   and Parish (Población del Ecuador por Provincia, Cantón y Parroquia). R package
-#>   version 0.4.0.9001. https://doi.org/10.32614/CRAN.package.pobecu
+#>   version 0.4.99.1. https://doi.org/10.32614/CRAN.package.pobecu
 #>
 #>   INEC (2024). Estimaciones y Proyecciones de Población del Ecuador, Revisión
 #>   2024. Quito: Instituto Nacional de Estadística y Censos.
@@ -3533,12 +3533,12 @@ Primeras filas de la tabla provincial:
  Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
  Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
  version_pobecu
-     0.4.0.9001
-     0.4.0.9001
-     0.4.0.9001
-     0.4.0.9001
-     0.4.0.9001
-     0.4.0.9001
+     0.4.99.1
+     0.4.99.1
+     0.4.99.1
+     0.4.99.1
+     0.4.99.1
+     0.4.99.1
 ```
 
 **Ver el script** `04_exportar_poblacion.R`

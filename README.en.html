@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,17 +43,18 @@
 
 <p><strong>Ecuadorian population denominators for rates, coverage indicators and maps in R.</strong> Query population by territory, year, sex, age and urban or rural residence. National, provincial and canton figures come from <strong>INEC’s 2024 Revision, including the 2025 urban/rural update</strong>. Parish figures are pobecu estimates based on the 2010 and 2022 censuses and the official canton projection.</p>
 <p><a href="https://cran.r-project.org/package=pobecu" class="external-link"><img src="https://www.r-pkg.org/badges/version/pobecu" alt="CRAN"></a> <a href="https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://doi.org/10.32614/CRAN.package.pobecu" class="external-link">DOI</a> · <a href="https://f-slg.github.io/pobecu/">Documentation</a> · <a href="https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md" class="external-link">Detailed English guide</a> · <a href="https://github.com/f-slg/pobecu/blob/main/README.md" class="external-link">Español</a></p>
-<p><a href="#installation-and-first-query">Install</a> · <a href="#coverage">Coverage</a> · <a href="#joining-denominators-and-computing-rates">Rates</a> · <a href="#territorial-codes-and-maps-with-geoecu">Maps</a> · <a href="#fertility-adjusted-scenarios">Scenarios</a> · <a href="#ready-to-use-scripts">Scripts</a></p>
+<p><a href="#installation-and-first-query">Install</a> · <a href="#coverage">Coverage</a> · <a href="#joining-denominators-and-computing-rates">Rates</a> · <a href="#territorial-codes-and-maps-with-geoecu">Maps</a> · <a href="#fertility-adjusted-scenarios">Scenarios</a> · <a href="#population-gallery">Gallery</a> · <a href="#ready-to-use-scripts">Scripts</a></p>
 <div class="float">
 <img src="reference/figures/README-piramide-portada-en.png" alt="Age distribution by sex in Ecuador in 2025 and 2050. Older age groups account for a larger share of the projected population in 2050."><div class="figcaption">Age distribution by sex in Ecuador in 2025 and 2050. Older age groups account for a larger share of the projected population in 2050.</div>
 </div>
 <div class="section level2">
 <h2 id="whats-new">What’s new<a class="anchor" aria-label="anchor" href="#whats-new"></a></h2>
+<p><strong>Release candidate 0.5.0-rc1</strong> is available on GitHub for testing. R displays <code>0.4.99.1</code> so the final <code>0.5.0</code> will sort above this build. The stable release on CRAN is <code>0.4.0</code>.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Version</th>
 <th>Features</th>
 </tr></thead><tbody><tr><td><strong>CRAN 0.4.0</strong></td>
 <td>Official population, parish estimates, rates, DPA code harmonisation, maps, 1900–2100 territorial scenarios and three deterministic fertility scenarios.</td>
-</tr><tr><td><strong>GitHub 0.4.0.9001</strong></td>
+</tr><tr><td><strong>GitHub 0.5.0-rc1</strong></td>
 <td>Rates by urban/rural residence, strict checks, provenance in tables and maps, bayesTFR-based scenarios, optional registered mortality and fertility weights by age, sex and area.</td>
 </tr></tbody></table><p>The default <code>escenario = "oficial"</code> uses the INEC baseline. For parish queries, it uses pobecu’s estimate based on the official canton projection. <a href="https://github.com/f-slg/pobecu/blob/main/NEWS.md" class="external-link">Changelog</a></p>
 </div>
@@ -106,7 +107,7 @@
 <p>Match the territory, year and population group for counts and denominators. Request age and sex breakdowns explicitly. For a combined rate, divide the sum of counts by the sum of their compatible denominators. Unmatched records and zero denominators produce <code>NA</code> and a warning. <a href="https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md#joining-denominators-and-computing-rates" class="external-link">Age-specific rates and coverage</a></p>
 <div class="section level3">
 <h3 id="a-rural-rate-in-loja">A rural rate in Loja<a class="anchor" aria-label="anchor" href="#a-rural-rate-in-loja"></a></h3>
-<p><strong>GitHub 0.4.0.9001</strong>. In a fresh session, <a href="#test-the-github-version-before-cran">install the development version</a>. These three cases are synthetic.</p>
+<p><strong>GitHub 0.5.0-rc1</strong>. In a fresh session, <a href="#test-the-github-version-before-cran">install the development version</a>. These three cases are synthetic.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, area <span class="op">=</span> <span class="st">"rural"</span>, casos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">resultado</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">rural</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -160,10 +161,10 @@
 <code>"fecundidad_bayesiana"</code>, <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana_p90"</code>
 </td>
 <td>Median and two percentile paths for total fertility, with approximate population bounds.</td>
-<td>GitHub 0.4.0.9001</td>
+<td>GitHub 0.5.0-rc1</td>
 </tr><tr><td><code>mortalidad = "registrada"</code></td>
 <td>Optional adjustment for ages 65 and older, combinable with fertility scenarios.</td>
-<td>GitHub 0.4.0.9001</td>
+<td>GitHub 0.5.0-rc1</td>
 </tr></tbody></table><div class="float">
 <img src="reference/figures/README-menores-2030-en.png" alt="Percentage difference in the 2030 population aged 0–4 relative to the official projection for six provinces. The central scenario is lower in all six."><div class="figcaption">Percentage difference in the 2030 population aged 0–4 relative to the official projection for six provinces. The central scenario is lower in all six.</div>
 </div>
@@ -192,7 +193,7 @@ Compare all 24 provinces
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="va">test_library</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"pobecu-github-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">test_library</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, lib <span class="op">=</span> <span class="va">test_library</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"v0.5.0-rc1"</span>, lib <span class="op">=</span> <span class="va">test_library</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span>, lib.loc <span class="op">=</span> <span class="va">test_library</span><span class="op">)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2022</span>, <span class="fl">2025</span><span class="op">)</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>                    escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span>, procedencia <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -203,6 +204,31 @@ Compare all 24 provinces
 <h2 id="reconstruction-and-scenarios-19002100">Reconstruction and scenarios 1900–2100<a class="anchor" aria-label="anchor" href="#reconstruction-and-scenarios-19002100"></a></h2>
 <p><code><a href="reference/pob_ajustar.html">pob_ajustar()</a></code> and <code><a href="reference/pob_estimar.html">pob_estimar()</a></code> extend territorial totals on 2022 Census units. Figures outside the reference years are conditional scenarios or reconstructions. Their bands describe simulated innovations and exclude parameter uncertainty, changes to boundaries and future assumptions. <a href="https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md#reconstruction-and-scenarios-19002100" class="external-link">Model and validation</a></p>
 </div>
+<div class="section level2">
+<h2 id="population-gallery">Population gallery<a class="anchor" aria-label="anchor" href="#population-gallery"></a></h2>
+<p>Open a group to view the figures with Spanish labels. INEC provides the national, provincial and canton series. Parish estimates, reconstructions and alternative scenarios come from pobecu.</p>
+<details><summary><strong>National population and provincial comparisons</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-principal.png" width="100%" alt="Ecuador from 1950 to 2050, age pyramids in 2025 and 2050 and density in 221 census cantons"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-serie-1.png" width="100%" alt="INEC national estimates through 2022 and projections from 2023"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-provincias-1.png" width="100%" alt="The ten most populous provinces in 2025"></p>
+</details><details><summary><strong>Population pyramids, ageing and urban or rural residence</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-piramides.png" width="100%" alt="Age and sex distribution over time as a share of the population"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-piramide-1.png" width="100%" alt="Population by age and sex in 2025 and 2050"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-estructura.png" width="100%" alt="Ageing in Ecuador and urban and rural population structure in Chimborazo"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-areas-1.png" width="100%" alt="Urban and rural shares in three provinces in 2025"></p>
+</details><details><summary><strong>Canton density and parish estimates</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-mapa-1.png" width="100%" alt="Population density in Loja’s cantons in 2025 using census boundaries"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-parroquias.png" width="100%" alt="Estimated parish growth from 2025 to 2035 and parish population shares in Salinas"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-parroquias-1.png" width="100%" alt="Parish estimates for Puyango from pobecu"></p>
+</details><details><summary><strong>Historical reconstruction and scenarios to 2100</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-nacional-1.png" width="100%" alt="National series and simulation bands from the pobecu model"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-territorios-1.png" width="100%" alt="Reconstruction and scenarios for Ecuador and its territories"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-sensibilidad-1.png" width="100%" alt="Sensitivity of national totals to four model assumptions"></p>
+</details><details><summary><strong>Fertility and children under five</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-bayestfr.png" width="100%" alt="Fertility trajectories from bayesTFR and pobecu compared with INEC and United Nations series"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-nacional-1.png" width="100%" alt="National INEC projection compared with fertility-adjusted scenarios"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-provincias-1.png" width="100%" alt="Provincial differences in the number of children under five in 2030 between the central scenario and official projection"></p>
+</details></div>
 <div class="section level2">
 <h2 id="ready-to-use-scripts">Ready-to-use scripts<a class="anchor" aria-label="anchor" href="#ready-to-use-scripts"></a></h2>
 <p>With the <strong>GitHub version</strong>, <code>system.file("scripts", package = "pobecu")</code> locates examples for vaccination coverage, parish rates, territorial scenarios, population exports, children under one and <a href="https://github.com/f-slg/pobecu/blob/main/inst/scripts/06_tasa_ajustada_edad.R" class="external-link">direct age standardisation</a>. <a href="https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md#ready-to-use-scripts" class="external-link">Worked scripts</a></p>

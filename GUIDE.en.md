@@ -40,7 +40,7 @@ are **pobecu’s own estimates**, not official INEC projections.
 
 ## What’s new
 
-**Development version 0.4.0.9001 · GitHub.**
+**Release candidate 0.5.0-rc1 · GitHub.**
 
 - **Consistency by age, sex and area.** Fertility scenarios now weight
   each five-year age group using the single-age population within each
@@ -88,7 +88,7 @@ installation.
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 test_library <- tempfile("pobecu-github-")
 dir.create(test_library)
-remotes::install_github("f-slg/pobecu", lib = test_library, upgrade = "never")
+remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = test_library, upgrade = "never")
 library(pobecu, lib.loc = test_library)
 packageVersion("pobecu", lib.loc = test_library)
 
@@ -145,7 +145,7 @@ install.packages("pobecu")
 
 # Development version, from GitHub
 # install.packages("remotes")
-# remotes::install_github("f-slg/pobecu")
+# remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")
 
 # For the plots and maps in this guide
 install.packages(c("ggplot2", "scales", "geoecu", "sf"))
@@ -264,9 +264,9 @@ code, the year, or the sex or age, and a zero denominator gives `NA`
 (not `Inf` or `NaN`). Do not add or average rates: add the cases and
 compatible denominators first.
 
-With **GitHub 0.4.0.9001**, use `area = TRUE` for urban or rural rates
-at the province or canton level in 2010–2035. Use a separate analysis
-for each event type when checking the uniqueness of denominator keys.
+With **GitHub 0.5.0-rc1**, use `area = TRUE` for urban or rural rates at
+the province or canton level in 2010–2035. Use a separate analysis for
+each event type when checking the uniqueness of denominator keys.
 
 ``` r
 

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.99.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,12 +73,13 @@
 <p><img src="reference/figures/logo.png" align="right" height="120" alt="Logotipo de pobecu"></p>
 <p><strong>Población del Ecuador para calcular tasas, coberturas y mapas en R.</strong> Consulta denominadores por año, territorio, sexo, edad y área de residencia. Las cifras nacionales, provinciales y cantonales proceden del <strong>INEC, Revisión 2024 con áreas de 2025</strong>. Las cifras parroquiales son estimaciones de pobecu a partir de los censos de 2010 y 2022 y de la proyección cantonal.</p>
 <p><a href="https://cran.r-project.org/package=pobecu" class="external-link"><img src="https://www.r-pkg.org/badges/version/pobecu" alt="CRAN"></a> <a href="https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/f-slg/pobecu/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://doi.org/10.32614/CRAN.package.pobecu" class="external-link">DOI</a> · <a href="https://f-slg.github.io/pobecu/">Documentación</a> · <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md" class="external-link">Guía completa</a> · <a href="https://github.com/f-slg/pobecu/blob/main/README.en.md" class="external-link">English</a></p>
-<p><a href="#instalaci%C3%B3n-y-primera-consulta">Instalación</a> · <a href="#consultar-territorios-y-a%C3%B1os">Cobertura</a> · <a href="#unir-denominadores-y-calcular-tasas">Tasas</a> · <a href="#c%C3%B3digos-territoriales-y-mapas-con-geoecu">Mapas y códigos DPA</a> · <a href="#escenarios-ajustados-por-la-fecundidad-registrada">Escenarios</a> · <a href="#scripts-listos-para-usar">Scripts</a></p>
+<p><a href="#instalaci%C3%B3n-y-primera-consulta">Instalación</a> · <a href="#consultar-territorios-y-a%C3%B1os">Cobertura</a> · <a href="#unir-denominadores-y-calcular-tasas">Tasas</a> · <a href="#c%C3%B3digos-territoriales-y-mapas-con-geoecu">Mapas y códigos DPA</a> · <a href="#escenarios-ajustados-por-la-fecundidad-registrada">Escenarios</a> · <a href="#galer%C3%ADa-demogr%C3%A1fica">Galería</a> · <a href="#scripts-listos-para-usar">Scripts</a></p>
 <figure><img src="reference/figures/README-piramide-portada.png" alt="Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporción de población en los grupos de mayor edad."><figcaption aria-hidden="true">
 Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporción de población en los grupos de mayor edad.
 </figcaption></figure><div class="section level2">
 <h2 id="novedades">Novedades<a class="anchor" aria-label="anchor" href="#novedades"></a>
 </h2>
+<p><strong>La candidata 0.5.0-rc1</strong> está disponible para pruebas en GitHub. R muestra <code>0.4.99.1</code> para que la versión final <code>0.5.0</code> se reconozca como una actualización. La versión estable en CRAN es <code>0.4.0</code>.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -94,7 +95,7 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <td>Estimaciones y proyecciones oficiales, estimación parroquial, tasas, homologación DPA, mapas, escenarios territoriales 1900–2100 y tres ajustes deterministas por fecundidad registrada.</td>
 </tr>
 <tr>
-<td><strong>GitHub 0.4.0.9001</strong></td>
+<td><strong>GitHub 0.5.0-rc1</strong></td>
 <td>Añade tasas por área de residencia, validación estricta, procedencia en tablas y mapas, escenarios basados en bayesTFR, ajuste opcional de mortalidad registrada y ponderaciones de fecundidad por edad, sexo y área.</td>
 </tr>
 </tbody>
@@ -193,7 +194,7 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <div class="section level3">
 <h3 id="una-tasa-rural-en-loja">Una tasa rural en Loja<a class="anchor" aria-label="anchor" href="#una-tasa-rural-en-loja"></a>
 </h3>
-<p><strong>GitHub 0.4.0.9001</strong>. En una sesión nueva, <a href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran">instala la versión de desarrollo</a>. Los tres casos son ficticios.</p>
+<p><strong>GitHub 0.5.0-rc1</strong>. En una sesión nueva, <a href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran">instala la versión de desarrollo</a>. Los tres casos son ficticios.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, area <span class="op">=</span> <span class="st">"rural"</span>, casos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">resultado</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">rural</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -246,7 +247,7 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <div class="section level3">
 <h3 id="procedencia-de-cada-cifra">Procedencia de cada cifra<a class="anchor" aria-label="anchor" href="#procedencia-de-cada-cifra"></a>
 </h3>
-<p><strong>GitHub 0.4.0.9001.</strong> Usa <code>procedencia = TRUE</code> en <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> para conservar el origen de cada cifra, la revisión del INEC, los escenarios solicitados y la versión del paquete al exportar. La opción solicitada puede ser la misma para todas las filas y el origen puede cambiar según el año y la cohorte.</p>
+<p><strong>GitHub 0.5.0-rc1.</strong> Usa <code>procedencia = TRUE</code> en <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> para conservar el origen de cada cifra, la revisión del INEC, los escenarios solicitados y la versión del paquete al exportar. La opción solicitada puede ser la misma para todas las filas y el origen puede cambiar según el año y la cohorte.</p>
 </div>
 <div class="section level3">
 <h3 id="prueba-la-versión-de-github-antes-de-cran">Prueba la versión de GitHub antes de CRAN<a class="anchor" aria-label="anchor" href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran"></a>
@@ -255,7 +256,7 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="va">biblioteca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"pobecu-github-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">biblioteca</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, lib <span class="op">=</span> <span class="va">biblioteca</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"v0.5.0-rc1"</span>, lib <span class="op">=</span> <span class="va">biblioteca</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span>, lib.loc <span class="op">=</span> <span class="va">biblioteca</span><span class="op">)</span></span>
 <span><span class="va">prueba</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2022</span>, <span class="fl">2025</span><span class="op">)</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>                    escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span>, procedencia <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -303,12 +304,12 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <code>"fecundidad_bayesiana"</code>, <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana_p90"</code>
 </td>
 <td>Mediana y dos trayectorias de los percentiles de la tasa global de fecundidad. Los límites derivados para población son aproximados.</td>
-<td>GitHub 0.4.0.9001</td>
+<td>GitHub 0.5.0-rc1</td>
 </tr>
 <tr>
 <td><code>mortalidad = "registrada"</code></td>
 <td>Ajuste opcional para personas de 65 años o más, combinable con el escenario de fecundidad.</td>
-<td>GitHub 0.4.0.9001</td>
+<td>GitHub 0.5.0-rc1</td>
 </tr>
 </tbody>
 </table>
@@ -333,7 +334,33 @@ Diferencias en 24 provincias, desde −33,8 % en Azuay hasta −3,8 % en Zamora 
 <span><span class="co">#&gt;   oficial central diferencia_pct</span></span>
 <span><span class="co">#&gt; 1   35513   26067          -26.6</span></span></code></pre></div>
 <p>El escenario central es un supuesto de planificación cuyo desempeño prospectivo queda por evaluar. Las cifras de nacimientos de 2025 usadas para el ajuste son provisionales. El intervalo calibrado de fecundidad de bayesTFR cubrió 3 de 7 observaciones evaluadas de Ecuador. Conviene leer sus trayectorias como sensibilidad del resultado. <a href="https://f-slg.github.io/pobecu/articles/fecundidad-registrada.html">Método y validación</a> · <a href="https://github.com/f-slg/pobecu/blob/main/difusion/pobecu-prueba-github.pdf" class="external-link">Nota técnica</a> · <a href="https://github.com/f-slg/pobecu/blob/main/data-raw/15_figura_escenarios_readme.R" class="external-link">Código de la figura</a></p>
-<p><a id="15-scripts-listos-para-usar"></a></p>
+</div>
+<div class="section level2">
+<h2 id="galería-demográfica">Galería demográfica<a class="anchor" aria-label="anchor" href="#galer%C3%ADa-demogr%C3%A1fica"></a>
+</h2>
+<p>Abre un grupo para ver las figuras. Las series nacionales, provinciales y cantonales proceden del INEC. Las estimaciones parroquiales, las reconstrucciones y los escenarios alternativos son de pobecu.</p>
+<details><summary><strong>Población nacional y comparación provincial</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-principal.png" width="100%" alt="Ecuador entre 1950 y 2050, pirámides de 2025 y 2050 y densidad en 221 cantones censales"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-serie-1.png" width="100%" alt="Serie nacional del INEC con estimaciones hasta 2022 y proyecciones a partir de 2023"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-provincias-1.png" width="100%" alt="Las diez provincias más pobladas en 2025"></p>
+</details><details><summary><strong>Pirámides, envejecimiento y residencia urbana o rural</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-piramides.png" width="100%" alt="Distribución porcentual por edad y sexo a lo largo del tiempo"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-piramide-1.png" width="100%" alt="Población nacional por sexo y edad en 2025 y 2050"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-estructura.png" width="100%" alt="Envejecimiento en Ecuador y estructura urbana y rural en Chimborazo"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-areas-1.png" width="100%" alt="Composición urbana y rural de tres provincias en 2025"></p>
+</details><details><summary><strong>Densidad cantonal y estimaciones parroquiales</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-mapa-1.png" width="100%" alt="Densidad de los cantones de Loja en 2025 con límites agrupados a unidades censales"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-parroquias.png" width="100%" alt="Crecimiento parroquial estimado entre 2025 y 2035 y participación de las parroquias de Salinas"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-parroquias-1.png" width="100%" alt="Estimaciones de pobecu para las parroquias de Puyango"></p>
+</details><details><summary><strong>Reconstrucción histórica y escenarios hasta 2100</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-nacional-1.png" width="100%" alt="Serie nacional y bandas de simulación del modelo de pobecu"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-territorios-1.png" width="100%" alt="Reconstrucción y escenarios para Ecuador y sus territorios"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-modelo-sensibilidad-1.png" width="100%" alt="Sensibilidad de las cifras nacionales a cuatro supuestos del modelo"></p>
+</details><details><summary><strong>Fecundidad y población menor de cinco años</strong>
+</summary><p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-bayestfr.png" width="100%" alt="Tasa global de fecundidad de bayesTFR, variantes de pobecu y referencias del INEC y de Naciones Unidas"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-nacional-1.png" width="100%" alt="Proyección nacional del INEC comparada con escenarios ajustados por fecundidad"></p>
+<p><img src="https://raw.githubusercontent.com/f-slg/pobecu/5e387596f7c7285e1a301e021469b5bca3bece9e/man/figures/README-escenarios-provincias-1.png" width="100%" alt="Diferencia provincial en la población de 0 a 4 años en 2030 entre el escenario central y la proyección oficial"></p>
+</details><p><a id="15-scripts-listos-para-usar"></a></p>
 </div>
 <div class="section level2">
 <h2 id="scripts-listos-para-usar">Scripts listos para usar<a class="anchor" aria-label="anchor" href="#scripts-listos-para-usar"></a>

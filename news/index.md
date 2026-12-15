@@ -1,6 +1,11 @@
 # Changelog
 
-## pobecu (development version)
+## pobecu 0.4.99.1
+
+Primera candidata a 0.5.0, etiqueta `v0.5.0-rc1`. La versión estable de
+CRAN sigue siendo 0.4.0. Los gráficos exclusivos de la web y de las
+guías externas se conservan en GitHub y se excluyen del archivo fuente
+para R.
 
 - [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md) y
   [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md)
