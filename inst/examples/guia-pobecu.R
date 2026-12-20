@@ -43,7 +43,7 @@
 #'
 #' ## Novedades
 #'
-#' **Candidata 0.5.0-rc1 · GitHub.**
+#' **Versión 0.5.0.**
 #'
 #' - **Coherencia por edad, sexo y área.** Los escenarios de fecundidad ponderan
 #'   los grupos quinquenales usando las edades simples de cada sexo y área. En
@@ -53,12 +53,12 @@
 #' - **Procedencia en CSV y Excel.** `poblacion(procedencia = TRUE)` incluye el
 #'   origen de cada cifra, la revisión del INEC, las opciones de fecundidad y
 #'   mortalidad, y la versión del paquete. [Consulta y exporta con procedencia](#procedencia-de-cada-cifra).
-#' - **Escenarios para planificar.** La versión de desarrollo incluye un
+#' - **Escenarios para planificar.** La versión 0.5.0 incluye un
 #'   ajuste con defunciones registradas. La guía muestra cómo comparar
 #'   escenarios para un mismo indicador y explica cómo leer las bandas de
 #'   población derivadas de los percentiles de fecundidad. [Método y ejemplos](#14-escenarios-ajustados-por-la-fecundidad-registrada).
 #'
-#' **Versión estable 0.4.0 · CRAN.** Incluye tres escenarios ajustados por los
+#' **Versión 0.4.0.** Incluye tres escenarios ajustados por los
 #' nacimientos registrados en `poblacion()`, `pob_unir()`, `pob_tasa()` y
 #' `pob_mapa()`. La proyección oficial del INEC es la opción por defecto.
 #'
@@ -80,7 +80,7 @@
 # if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 # biblioteca <- tempfile("pobecu-github-")
 # dir.create(biblioteca)
-# remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = biblioteca, upgrade = "never")
+# remotes::install_github("f-slg/pobecu", ref = "main", lib = biblioteca, upgrade = "never")
 # library(pobecu, lib.loc = biblioteca)
 # packageVersion("pobecu", lib.loc = biblioteca)
 #
@@ -124,7 +124,7 @@
 #
 # # Versión de desarrollo, desde GitHub
 # # install.packages("remotes")
-# # remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")
+# # remotes::install_github("f-slg/pobecu", ref = "main")
 #
 # # Para reproducir los gráficos de esta guía
 # install.packages(c("ggplot2", "scales"))
@@ -341,7 +341,7 @@ stopifnot(all.equal(tasas$tasa, tasas$casos / tasas$poblacion * 100000))
 #' Una fila sin correspondencia deja `NA` y genera una advertencia que indica
 #' cuántas fallan por el código, por el año o por el sexo o la edad.
 #'
-#' En **GitHub 0.5.0-rc1**, para calcular tasas de residencia urbana o rural
+#' En **0.5.0**, para calcular tasas de residencia urbana o rural
 #' en provincias y cantones entre 2010 y 2035, usa `area = TRUE`. El modo
 #' estricto comprueba la unicidad del denominador por clave. Si la población
 #' se reutiliza para eventos distintos, separa los análisis por evento.
@@ -496,7 +496,7 @@ head(detalle_mapa[c("canton", "poblacion", "area_km2", "densidad")])
 #'
 #' ### Procedencia de cada cifra
 #'
-#' En la versión de desarrollo, `poblacion(procedencia = TRUE)` añade cinco
+#' Desde la versión 0.5.0, `poblacion(procedencia = TRUE)` añade cinco
 #' columnas que se conservan al exportar. Si omites el argumento, recibes las
 #' columnas habituales de la consulta.
 #'
@@ -1425,7 +1425,7 @@ m80
 #' mediana y los intervalos de probabilidad. La corrida usa la configuración de
 #' la ONU (62 000 iteraciones por cadena) y convergió. Sus percentiles 10, 50 y
 #' 90 forman los escenarios `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana"`
-#' y `"fecundidad_bayesiana_p90"` (versión de desarrollo, hacia la 0.5.0).
+#' y `"fecundidad_bayesiana_p90"` (desde la versión 0.5.0).
 #'
 #' #### Flujo de cálculo
 #'
@@ -2142,7 +2142,7 @@ round(0.95 * denominador[c("oficial", "fecundidad_central")] - dosis)
 #'    intervalo del 80 % en las 24 provincias (menores de 5 años, 2030 y 2035),
 #'    así que el diferencial fijo de 2024–2025 se mantiene; bayesTFR aporta los
 #'    intervalos.
-#' 5. ~~**Escenario `"fecundidad_bayesiana"`**~~ (hecho, versión de desarrollo):
+#' 5. ~~**Escenario `"fecundidad_bayesiana"`**~~ (hecho, versión 0.5.0):
 #'    trayectorias basadas en la mediana y los percentiles 10 y 90 de la TGF.
 #'    La población de cada trayectoria se puede sumar entre territorios.
 #'    ~~Calibración~~ (hecho): el límite inferior se ensancha con el factor 1,24
