@@ -34,7 +34,7 @@ oficiales del INEC.
 
 ## Novedades
 
-**Candidata 0.5.0-rc1 · GitHub.**
+**Versión 0.5.0.**
 
 - **Coherencia por edad, sexo y área.** Los escenarios de fecundidad
   ponderan los grupos quinquenales usando las edades simples de cada
@@ -46,13 +46,13 @@ oficiales del INEC.
   incluye el origen de cada cifra, la revisión del INEC, las opciones de
   fecundidad y mortalidad, y la versión del paquete. [Consulta y exporta
   con procedencia](#procedencia-de-cada-cifra).
-- **Escenarios para planificar.** La versión de desarrollo incluye un
+- **Escenarios para planificar.** La versión 0.5.0 incluye un
   ajuste con defunciones registradas. La guía muestra cómo comparar
   escenarios para un mismo indicador y explica cómo leer las bandas de
   población derivadas de los percentiles de fecundidad. [Método y
   ejemplos](#14-escenarios-ajustados-por-la-fecundidad-registrada).
 
-**Versión estable 0.4.0 · CRAN.** Incluye tres escenarios ajustados por
+**Versión 0.4.0.** Incluye tres escenarios ajustados por
 los nacimientos registrados en `poblacion()`, `pob_unir()`, `pob_tasa()`
 y `pob_mapa()`. La proyección oficial del INEC es la opción por defecto.
 
@@ -77,7 +77,7 @@ Así puedes probar las novedades junto a tu instalación habitual.
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 biblioteca <- tempfile("pobecu-github-")
 dir.create(biblioteca)
-remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = biblioteca, upgrade = "never")
+remotes::install_github("f-slg/pobecu", ref = "main", lib = biblioteca, upgrade = "never")
 library(pobecu, lib.loc = biblioteca)
 packageVersion("pobecu", lib.loc = biblioteca)
 
@@ -139,7 +139,7 @@ install.packages("pobecu")
 
 # Versión de desarrollo, desde GitHub
 # install.packages("remotes")
-# remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")
+# remotes::install_github("f-slg/pobecu", ref = "main")
 
 # Para reproducir los gráficos de esta guía
 install.packages(c("ggplot2", "scales"))
@@ -172,7 +172,7 @@ Para ver la cobertura disponible:
 
 ``` r
 pob_fuentes()
-#> pobecu 0.4.99.1 · datos datos-v0.1.0
+#> pobecu 0.5.0 · datos datos-v0.1.0
 #> Estimaciones hasta 2022 y proyecciones desde 2023, al 30 de junio de cada año.
 #>
 #>      nivel   periodo      area        edad              tipo
@@ -484,7 +484,7 @@ tabla. Una fila sin correspondencia deja `NA` y genera una advertencia
 que indica cuántas fallan por el código, por el año o por el sexo o la
 edad.
 
-En **GitHub 0.5.0-rc1**, para calcular tasas de residencia urbana o
+En **0.5.0**, para calcular tasas de residencia urbana o
 rural en provincias y cantones entre 2010 y 2035, usa `area = TRUE`. El
 modo estricto comprueba la unicidad del denominador por clave. Si la
 población se reutiliza para eventos distintos, separa los análisis por
@@ -730,7 +730,7 @@ head(detalle_mapa[c("canton", "poblacion", "area_km2", "densidad")])
 
 ### Procedencia de cada cifra
 
-En la versión de desarrollo, `poblacion(procedencia = TRUE)` añade cinco
+Desde la versión 0.5.0, `poblacion(procedencia = TRUE)` añade cinco
 columnas que se conservan al exportar. Si omites el argumento, recibes
 las columnas habituales de la consulta.
 
@@ -891,7 +891,7 @@ citation("pobecu")
 #>
 #>   Salas Guerrero, R. F. (2026). pobecu: Population of Ecuador by Province, Canton
 #>   and Parish (Población del Ecuador por Provincia, Cantón y Parroquia). R package
-#>   version 0.4.99.1. https://doi.org/10.32614/CRAN.package.pobecu
+#>   version 0.5.0. https://doi.org/10.32614/CRAN.package.pobecu
 #>
 #>   INEC (2024). Estimaciones y Proyecciones de Población del Ecuador, Revisión
 #>   2024. Quito: Instituto Nacional de Estadística y Censos.
@@ -1895,7 +1895,7 @@ posibles, de las que salen la mediana y los intervalos de probabilidad.
 La corrida usa la configuración de la ONU (62 000 iteraciones por
 cadena) y convergió. Sus percentiles 10, 50 y 90 forman los escenarios
 `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana"` y
-`"fecundidad_bayesiana_p90"` (versión de desarrollo, hacia la 0.5.0).
+`"fecundidad_bayesiana_p90"` (desde la versión 0.5.0).
 
 #### Flujo de cálculo
 
@@ -3563,12 +3563,12 @@ Los cuatro niveles territoriales por sexo y grupos de edad, en CSV y
      Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
      Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
      version_pobecu
-         0.4.99.1
-         0.4.99.1
-         0.4.99.1
-         0.4.99.1
-         0.4.99.1
-         0.4.99.1
+         0.5.0
+         0.5.0
+         0.5.0
+         0.5.0
+         0.5.0
+         0.5.0
 
 <details>
 

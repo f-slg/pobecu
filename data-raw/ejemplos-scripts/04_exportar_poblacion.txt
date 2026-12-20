@@ -19,9 +19,9 @@ Primeras filas de la tabla provincial:
  Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
  Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
  version_pobecu
-     0.4.99.1
-     0.4.99.1
-     0.4.99.1
-     0.4.99.1
-     0.4.99.1
-     0.4.99.1
+     0.5.0
+     0.5.0
+     0.5.0
+     0.5.0
+     0.5.0
+     0.5.0
