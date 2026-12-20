@@ -40,7 +40,7 @@ are **pobecu’s own estimates**, not official INEC projections.
 
 ## What’s new
 
-**Release candidate 0.5.0-rc1 · GitHub.**
+**Version 0.5.0.**
 
 - **Consistency by age, sex and area.** Fertility scenarios now weight
   each five-year age group using the single-age population within each
@@ -52,14 +52,14 @@ are **pobecu’s own estimates**, not official INEC projections.
   records the origin, INEC revision, fertility and mortality settings,
   and package version. [Query and export with
   provenance](#exporting-figures-with-their-provenance).
-- **Scenarios for planning.** The development version includes an
-  adjustment for registered deaths. The guide shows how to compare
-  scenarios for a single indicator and how to interpret population bands
-  derived from fertility percentiles. [Methods and
+- **Scenarios for planning.** Version 0.5.0 includes an adjustment for
+  registered deaths. The guide shows how to compare scenarios for a
+  single indicator and how to interpret population bands derived from
+  fertility percentiles. [Methods and
   examples](#fertility-adjusted-scenarios).
 
-**Stable version 0.4.0 · CRAN.** It includes three scenarios adjusted
-for registered births in
+**Version 0.4.0.** It includes three scenarios adjusted for registered
+births in
 [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
 [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),
 [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) and
@@ -88,7 +88,7 @@ installation.
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 test_library <- tempfile("pobecu-github-")
 dir.create(test_library)
-remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = test_library, upgrade = "never")
+remotes::install_github("f-slg/pobecu", ref = "main", lib = test_library, upgrade = "never")
 library(pobecu, lib.loc = test_library)
 packageVersion("pobecu", lib.loc = test_library)
 
@@ -145,7 +145,7 @@ install.packages("pobecu")
 
 # Development version, from GitHub
 # install.packages("remotes")
-# remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")
+# remotes::install_github("f-slg/pobecu", ref = "main")
 
 # For the plots and maps in this guide
 install.packages(c("ggplot2", "scales", "geoecu", "sf"))
@@ -161,8 +161,8 @@ pob_fuentes()                                   # available coverage
 
 ### Exporting figures with their provenance
 
-In the development version, `poblacion(procedencia = TRUE)` includes
-five columns that travel with the data in CSV and Excel.
+Since version 0.5.0, `poblacion(procedencia = TRUE)` includes five
+columns that travel with the data in CSV and Excel.
 
 | Column | Meaning |
 |----|----|
@@ -264,9 +264,9 @@ code, the year, or the sex or age, and a zero denominator gives `NA`
 (not `Inf` or `NaN`). Do not add or average rates: add the cases and
 compatible denominators first.
 
-With **GitHub 0.5.0-rc1**, use `area = TRUE` for urban or rural rates at
-the province or canton level in 2010–2035. Use a separate analysis for
-each event type when checking the uniqueness of denominator keys.
+With **0.5.0**, use `area = TRUE` for urban or rural rates at the
+province or canton level in 2010–2035. Use a separate analysis for each
+event type when checking the uniqueness of denominator keys.
 
 ``` r
 
@@ -527,7 +527,7 @@ thousands of possible trajectories instead of a single value. The run
 uses the UN configuration and has converged; its 10th, 50th and 90th
 percentiles are the `"fecundidad_bayesiana_p10"`,
 `"fecundidad_bayesiana"` and `"fecundidad_bayesiana_p90"` scenarios
-(development version, towards 0.5.0).
+(since version 0.5.0).
 
 ``` mermaid
 flowchart LR
@@ -1325,10 +1325,10 @@ children per woman or less; a second full 62,000-iteration run
 reproduced the first within 0.015) and ~~provinces~~ (done: the central
 scenario falls inside bayesTFR’s 80% interval for under-5s in all 24
 provinces in 2030 and 2035) and ~~the `"fecundidad_bayesiana"`
-scenarios~~ (done, development version), with ~~calibrated intervals~~
-(done: across 112 low-fertility countries, 13.5% of out-of-sample values
-fell below the 10th percentile, so its distance to the median is scaled
-by 1.24; the 90th percentile is kept). ~~Parishes~~ (diagnosis done): in
+scenarios~~ (done, version 0.5.0), with ~~calibrated intervals~~ (done:
+across 112 low-fertility countries, 13.5% of out-of-sample values fell
+below the 10th percentile, so its distance to the median is scaled by
+1.24; the 90th percentile is kept). ~~Parishes~~ (diagnosis done): in
 2025, cantonal seats register 6% more births than pobecu estimates and
 rural parishes 13% fewer. The gap already existed in 2023, the year
 after the census, so it mostly reflects the mother’s declared residence,

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.99.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.png" class="logo" alt=""><h1>pobecu</h1>
-      <small class="dont-index">Source: <a href="https://github.com/f-slg/pobecu/blob/v0.5.0-rc1/GUIA.md" class="external-link"><code>GUIA.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/f-slg/pobecu/blob/main/GUIA.md" class="external-link"><code>GUIA.md</code></a></small>
     </div>
 
 <div id="pobecu" class="section level1">
@@ -49,14 +49,14 @@
 <p>Este es un paquete independiente. Las cifras nacionales, provinciales y cantonales proceden del <strong>Instituto Nacional de Estadística y Censos (INEC), Revisión 2024, actualización con áreas de 2025</strong>. Las cifras parroquiales son <strong>estimaciones propias de pobecu</strong>, no proyecciones oficiales del INEC.</p>
 <div class="section level2">
 <h2 id="novedades">Novedades<a class="anchor" aria-label="anchor" href="#novedades"></a></h2>
-<p><strong>Candidata 0.5.0-rc1 · GitHub.</strong></p>
+<p><strong>Versión 0.5.0.</strong></p>
 <ul><li>
 <strong>Coherencia por edad, sexo y área.</strong> Los escenarios de fecundidad ponderan los grupos quinquenales usando las edades simples de cada sexo y área. En el ejemplo de niñas rurales de 0 a 4 años en 2025, la diferencia entre consultar el grupo y sumar sus partes bajó de 289 personas a una por redondeo. <a href="#comprobar-la-coherencia-entre-grupos-de-edad">Reproduce el ejemplo</a>.</li>
 <li>
 <strong>Procedencia en CSV y Excel.</strong> <code>poblacion(procedencia = TRUE)</code> incluye el origen de cada cifra, la revisión del INEC, las opciones de fecundidad y mortalidad, y la versión del paquete. <a href="#procedencia-de-cada-cifra">Consulta y exporta con procedencia</a>.</li>
 <li>
-<strong>Escenarios para planificar.</strong> La versión de desarrollo incluye un ajuste con defunciones registradas. La guía muestra cómo comparar escenarios para un mismo indicador y explica cómo leer las bandas de población derivadas de los percentiles de fecundidad. <a href="#id_14-escenarios-ajustados-por-la-fecundidad-registrada">Método y ejemplos</a>.</li>
-</ul><p><strong>Versión estable 0.4.0 · CRAN.</strong> Incluye tres escenarios ajustados por los nacimientos registrados en <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code>. La proyección oficial del INEC es la opción por defecto.</p>
+<strong>Escenarios para planificar.</strong> La versión 0.5.0 incluye un ajuste con defunciones registradas. La guía muestra cómo comparar escenarios para un mismo indicador y explica cómo leer las bandas de población derivadas de los percentiles de fecundidad. <a href="#id_14-escenarios-ajustados-por-la-fecundidad-registrada">Método y ejemplos</a>.</li>
+</ul><p><strong>Versión 0.4.0.</strong> Incluye tres escenarios ajustados por los nacimientos registrados en <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code>. La proyección oficial del INEC es la opción por defecto.</p>
 <p><a href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran">Prueba GitHub</a> · <a href="https://github.com/f-slg/pobecu#instalaci%C3%B3n-y-primera-consulta" class="external-link">Instalación en R</a> · <a href="https://github.com/f-slg/pobecu/blob/main/NEWS.md" class="external-link">Historial de cambios</a></p>
 <div class="section level3">
 <h3 id="prueba-la-versión-de-github-antes-de-cran">Prueba la versión de GitHub antes de CRAN<a class="anchor" aria-label="anchor" href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran"></a></h3>
@@ -67,7 +67,7 @@
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="va">biblioteca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"pobecu-github-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">biblioteca</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"v0.5.0-rc1"</span>, lib <span class="op">=</span> <span class="va">biblioteca</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"main"</span>, lib <span class="op">=</span> <span class="va">biblioteca</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span>, lib.loc <span class="op">=</span> <span class="va">biblioteca</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"pobecu"</span>, lib.loc <span class="op">=</span> <span class="va">biblioteca</span><span class="op">)</span></span>
 <span></span>
@@ -92,7 +92,7 @@ Población menor de un año en Ecuador de 2020 a 2030. Se muestra la proyección
 <span></span>
 <span><span class="co"># Versión de desarrollo, desde GitHub</span></span>
 <span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="co"># remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")</span></span>
+<span><span class="co"># remotes::install_github("f-slg/pobecu", ref = "main")</span></span>
 <span></span>
 <span><span class="co"># Para reproducir los gráficos de esta guía</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, <span class="st">"scales"</span><span class="op">)</span><span class="op">)</span></span>
@@ -115,7 +115,7 @@ Población menor de un año en Ecuador de 2020 a 2030. Se muestra la proyección
 <p>Para ver la cobertura disponible:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/pob_fuentes.html">pob_fuentes</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; pobecu 0.4.99.1 · datos datos-v0.1.0</span></span>
+<span><span class="co">#&gt; pobecu 0.5.0 · datos datos-v0.1.0</span></span>
 <span><span class="co">#&gt; Estimaciones hasta 2022 y proyecciones desde 2023, al 30 de junio de cada año.</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt;      nivel   periodo      area        edad              tipo</span></span>
@@ -383,7 +383,7 @@ Composición urbana y rural de tres provincias en 2025. Fuente: INEC.
 <span><span class="co"># Comprobación de la fórmula: casos / habitantes × base</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">tasas</span><span class="op">$</span><span class="va">tasa</span>, <span class="va">tasas</span><span class="op">$</span><span class="va">casos</span> <span class="op">/</span> <span class="va">tasas</span><span class="op">$</span><span class="va">poblacion</span> <span class="op">*</span> <span class="fl">100000</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><code>pob_unir(casos)</code> agrega solo <code>poblacion</code>. <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> agrega además <code>tasa</code>. Las funciones conservan el orden y los códigos originales de la tabla. Una fila sin correspondencia deja <code>NA</code> y genera una advertencia que indica cuántas fallan por el código, por el año o por el sexo o la edad.</p>
-<p>En <strong>GitHub 0.5.0-rc1</strong>, para calcular tasas de residencia urbana o rural en provincias y cantones entre 2010 y 2035, usa <code>area = TRUE</code>. El modo estricto comprueba la unicidad del denominador por clave. Si la población se reutiliza para eventos distintos, separa los análisis por evento.</p>
+<p>En <strong>0.5.0</strong>, para calcular tasas de residencia urbana o rural en provincias y cantones entre 2010 y 2035, usa <code>area = TRUE</code>. El modo estricto comprueba la unicidad del denominador por clave. Si la población se reutiliza para eventos distintos, separa los análisis por evento.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, area <span class="op">=</span> <span class="st">"rural"</span>, casos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">resultado</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">rural</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -552,7 +552,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <h2 id="id_10-guardar-resultados-y-trabajar-sin-conexión">10. Guardar resultados y trabajar sin conexión<a class="anchor" aria-label="anchor" href="#id_10-guardar-resultados-y-trabajar-sin-conexi%C3%B3n"></a></h2>
 <div class="section level3">
 <h3 id="procedencia-de-cada-cifra">Procedencia de cada cifra<a class="anchor" aria-label="anchor" href="#procedencia-de-cada-cifra"></a></h3>
-<p>En la versión de desarrollo, <code>poblacion(procedencia = TRUE)</code> añade cinco columnas que se conservan al exportar. Si omites el argumento, recibes las columnas habituales de la consulta.</p>
+<p>Desde la versión 0.5.0, <code>poblacion(procedencia = TRUE)</code> añade cinco columnas que se conservan al exportar. Si omites el argumento, recibes las columnas habituales de la consulta.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Columna</th>
 <th>Qué registra</th>
 </tr></thead><tbody><tr><td><code>origen_poblacion</code></td>
@@ -760,7 +760,7 @@ Densidad por cantón de Loja en 2025. Población: INEC; geometrías: geoecu, agr
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt;   Salas Guerrero, R. F. (2026). pobecu: Population of Ecuador by Province, Canton</span></span>
 <span><span class="co">#&gt;   and Parish (Población del Ecuador por Provincia, Cantón y Parroquia). R package</span></span>
-<span><span class="co">#&gt;   version 0.4.99.1. https://doi.org/10.32614/CRAN.package.pobecu</span></span>
+<span><span class="co">#&gt;   version 0.5.0. https://doi.org/10.32614/CRAN.package.pobecu</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt;   INEC (2024). Estimaciones y Proyecciones de Población del Ecuador, Revisión</span></span>
 <span><span class="co">#&gt;   2024. Quito: Instituto Nacional de Estadística y Censos.</span></span>
@@ -1536,7 +1536,7 @@ Diferencia de la población menor de 5 años en 2030 entre el escenario central 
 </div>
 <div class="section level3">
 <h3 id="contraste-con-el-modelo-de-fecundidad-de-la-onu-bayestfr">Contraste con el modelo de fecundidad de la ONU (bayesTFR)<a class="anchor" aria-label="anchor" href="#contraste-con-el-modelo-de-fecundidad-de-la-onu-bayestfr"></a></h3>
-<p>Los pisos de las variantes central y baja (1,20 y 1,00) son supuestos de pobecu. Para contrastarlos se proyectó la tasa global de fecundidad (TGF) de Ecuador con <strong>bayesTFR</strong>, el modelo bayesiano jerárquico con el que la División de Población de la ONU proyecta la fecundidad de todos los países en <em>World Population Prospects</em> (WPP). El modelo aprende de la evolución de la fecundidad de unos 200 países y la combina con la serie de cada uno. En lugar de un valor produce miles de trayectorias posibles, de las que salen la mediana y los intervalos de probabilidad. La corrida usa la configuración de la ONU (62 000 iteraciones por cadena) y convergió. Sus percentiles 10, 50 y 90 forman los escenarios <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana"</code> y <code>"fecundidad_bayesiana_p90"</code> (versión de desarrollo, hacia la 0.5.0).</p>
+<p>Los pisos de las variantes central y baja (1,20 y 1,00) son supuestos de pobecu. Para contrastarlos se proyectó la tasa global de fecundidad (TGF) de Ecuador con <strong>bayesTFR</strong>, el modelo bayesiano jerárquico con el que la División de Población de la ONU proyecta la fecundidad de todos los países en <em>World Population Prospects</em> (WPP). El modelo aprende de la evolución de la fecundidad de unos 200 países y la combina con la serie de cada uno. En lugar de un valor produce miles de trayectorias posibles, de las que salen la mediana y los intervalos de probabilidad. La corrida usa la configuración de la ONU (62 000 iteraciones por cadena) y convergió. Sus percentiles 10, 50 y 90 forman los escenarios <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana"</code> y <code>"fecundidad_bayesiana_p90"</code> (desde la versión 0.5.0).</p>
 <div class="section level4">
 <h4 id="flujo-de-cálculo">Flujo de cálculo<a class="anchor" aria-label="anchor" href="#flujo-de-c%C3%A1lculo"></a></h4>
 <pre class="mermaid"><code>flowchart LR
@@ -2872,12 +2872,12 @@ Trayectorias de población total y de menores de cinco años para Azuay según l
 <span id="cb76-19"><a href="#cb76-19" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
 <span id="cb76-20"><a href="#cb76-20" tabindex="-1"></a> Revisión <span class="dv">2024</span> (actualización con áreas, <span class="dv">2025</span>)   oficial    oficial</span>
 <span id="cb76-21"><a href="#cb76-21" tabindex="-1"></a> version_pobecu</span>
-<span id="cb76-22"><a href="#cb76-22" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">99.1</span></span>
-<span id="cb76-23"><a href="#cb76-23" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">99.1</span></span>
-<span id="cb76-24"><a href="#cb76-24" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">99.1</span></span>
-<span id="cb76-25"><a href="#cb76-25" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">99.1</span></span>
-<span id="cb76-26"><a href="#cb76-26" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">99.1</span></span>
-<span id="cb76-27"><a href="#cb76-27" tabindex="-1"></a>     <span class="dv">0</span>.<span class="dv">4</span>.<span class="fl">99.1</span></span></code></pre></div>
+<span id="cb76-22"><a href="#cb76-22" tabindex="-1"></a>     <span class="dv">0</span>.<span class="fl">5.0</span></span>
+<span id="cb76-23"><a href="#cb76-23" tabindex="-1"></a>     <span class="dv">0</span>.<span class="fl">5.0</span></span>
+<span id="cb76-24"><a href="#cb76-24" tabindex="-1"></a>     <span class="dv">0</span>.<span class="fl">5.0</span></span>
+<span id="cb76-25"><a href="#cb76-25" tabindex="-1"></a>     <span class="dv">0</span>.<span class="fl">5.0</span></span>
+<span id="cb76-26"><a href="#cb76-26" tabindex="-1"></a>     <span class="dv">0</span>.<span class="fl">5.0</span></span>
+<span id="cb76-27"><a href="#cb76-27" tabindex="-1"></a>     <span class="dv">0</span>.<span class="fl">5.0</span></span></code></pre></div>
 <details><summary><b>Ver el script</b> <code>04_exportar_poblacion.R</code>
 </summary><div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ==============================================================================</span></span>

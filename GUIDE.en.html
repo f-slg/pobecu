@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.99.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.png" class="logo" alt=""><h1>pobecu </h1>
-      <small class="dont-index">Source: <a href="https://github.com/f-slg/pobecu/blob/v0.5.0-rc1/GUIDE.en.md" class="external-link"><code>GUIDE.en.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md" class="external-link"><code>GUIDE.en.md</code></a></small>
     </div>
 
 <div id="pobecu-" class="section level1">
@@ -51,14 +51,14 @@
 <p>This is an independent package. National, provincial and cantonal figures come from <strong>INEC</strong> (National Institute of Statistics and Censuses), <strong>Revision 2024, updated with areas in 2025</strong>. Parish figures are <strong>pobecu’s own estimates</strong>, not official INEC projections.</p>
 <div class="section level2">
 <h2 id="whats-new">What’s new<a class="anchor" aria-label="anchor" href="#whats-new"></a></h2>
-<p><strong>Release candidate 0.5.0-rc1 · GitHub.</strong></p>
+<p><strong>Version 0.5.0.</strong></p>
 <ul><li>
 <strong>Consistency by age, sex and area.</strong> Fertility scenarios now weight each five-year age group using the single-age population within each sex and area. For rural girls aged 0 to 4 in 2025, the difference between a direct query and the sum of its parts fell from 289 to one person. The remaining difference comes from rounding. <a href="#checking-consistency-between-age-groups">Reproduce the example</a>.</li>
 <li>
 <strong>Provenance in CSV and Excel.</strong> <code>poblacion(procedencia = TRUE)</code> records the origin, INEC revision, fertility and mortality settings, and package version. <a href="#exporting-figures-with-their-provenance">Query and export with provenance</a>.</li>
 <li>
-<strong>Scenarios for planning.</strong> The development version includes an adjustment for registered deaths. The guide shows how to compare scenarios for a single indicator and how to interpret population bands derived from fertility percentiles. <a href="#fertility-adjusted-scenarios">Methods and examples</a>.</li>
-</ul><p><strong>Stable version 0.4.0 · CRAN.</strong> It includes three scenarios adjusted for registered births in <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> and <code><a href="reference/pob_mapa.html">pob_mapa()</a></code>. The official INEC projection is the default.</p>
+<strong>Scenarios for planning.</strong> Version 0.5.0 includes an adjustment for registered deaths. The guide shows how to compare scenarios for a single indicator and how to interpret population bands derived from fertility percentiles. <a href="#fertility-adjusted-scenarios">Methods and examples</a>.</li>
+</ul><p><strong>Version 0.4.0.</strong> It includes three scenarios adjusted for registered births in <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> and <code><a href="reference/pob_mapa.html">pob_mapa()</a></code>. The official INEC projection is the default.</p>
 <p><a href="#test-the-github-version-before-cran">Test GitHub</a> · <a href="#installation-and-first-query">Installation in R</a> · <a href="NEWS.html">Changelog</a></p>
 <div class="section level3">
 <h3 id="test-the-github-version-before-cran">Test the GitHub version before CRAN<a class="anchor" aria-label="anchor" href="#test-the-github-version-before-cran"></a></h3>
@@ -69,7 +69,7 @@
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="va">test_library</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"pobecu-github-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">test_library</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"v0.5.0-rc1"</span>, lib <span class="op">=</span> <span class="va">test_library</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"main"</span>, lib <span class="op">=</span> <span class="va">test_library</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span>, lib.loc <span class="op">=</span> <span class="va">test_library</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"pobecu"</span>, lib.loc <span class="op">=</span> <span class="va">test_library</span><span class="op">)</span></span>
 <span></span>
@@ -123,7 +123,7 @@ View a reproducible series for children under one
 <span></span>
 <span><span class="co"># Development version, from GitHub</span></span>
 <span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="co"># remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1")</span></span>
+<span><span class="co"># remotes::install_github("f-slg/pobecu", ref = "main")</span></span>
 <span></span>
 <span><span class="co"># For the plots and maps in this guide</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, <span class="st">"scales"</span>, <span class="st">"geoecu"</span>, <span class="st">"sf"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -134,7 +134,7 @@ View a reproducible series for children under one
 <span><span class="fu"><a href="reference/pob_fuentes.html">pob_fuentes</a></span><span class="op">(</span><span class="op">)</span>                                   <span class="co"># available coverage</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="exporting-figures-with-their-provenance">Exporting figures with their provenance<a class="anchor" aria-label="anchor" href="#exporting-figures-with-their-provenance"></a></h3>
-<p>In the development version, <code>poblacion(procedencia = TRUE)</code> includes five columns that travel with the data in CSV and Excel.</p>
+<p>Since version 0.5.0, <code>poblacion(procedencia = TRUE)</code> includes five columns that travel with the data in CSV and Excel.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Column</th>
 <th>Meaning</th>
 </tr></thead><tbody><tr><td><code>origen_poblacion</code></td>
@@ -217,7 +217,7 @@ View a reproducible series for children under one
 <span><span class="va">cobertura</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_unir.html">pob_unir</a></span><span class="op">(</span><span class="va">vacunas</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, edad <span class="op">=</span> <span class="st">"simple"</span><span class="op">)</span></span>
 <span><span class="va">cobertura</span><span class="op">$</span><span class="va">cobertura_pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">cobertura</span><span class="op">$</span><span class="va">vacunados</span> <span class="op">/</span> <span class="va">cobertura</span><span class="op">$</span><span class="va">poblacion</span></span></code></pre></div>
 <p><code><a href="reference/pob_unir.html">pob_unir()</a></code> adds the <code>poblacion</code> column; <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> also adds <code>tasa</code>. Both keep the original row order and codes. Unmatched rows give <code>NA</code> with a warning that says how many fail because of the code, the year, or the sex or age, and a zero denominator gives <code>NA</code> (not <code>Inf</code> or <code>NaN</code>). Do not add or average rates: add the cases and compatible denominators first.</p>
-<p>With <strong>GitHub 0.5.0-rc1</strong>, use <code>area = TRUE</code> for urban or rural rates at the province or canton level in 2010–2035. Use a separate analysis for each event type when checking the uniqueness of denominator keys.</p>
+<p>With <strong>0.5.0</strong>, use <code>area = TRUE</code> for urban or rural rates at the province or canton level in 2010–2035. Use a separate analysis for each event type when checking the uniqueness of denominator keys.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, area <span class="op">=</span> <span class="st">"rural"</span>, casos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">resultado</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">rural</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -424,7 +424,7 @@ View a reproducible series for children under one
 </tr></tbody></table><p><strong>Registered mortality (ages 65+).</strong> <code>mortalidad = "registrada"</code> corrects the projection’s mortality at ages 65 and over: following cohorts from one year to the next, registered deaths in 2022–2024 (after calibrating under-registration on 2015–2019) are about 8% fewer than the projection assumes. The gap is halved every 5 years, since only two post-COVID years are available. It adds 2.4% to the population aged 80+ in 2030 and 2.2% in 2035, and under 0.1% to the total. It combines with any fertility scenario. The five-year mortality factors are weighted using national single-age figures and give an approximation by territory and area. See <code><a href="reference/pob_mortalidad.html">?pob_mortalidad</a></code>.</p>
 <div class="section level3">
 <h3 id="comparison-with-the-un-fertility-model-bayestfr">Comparison with the UN fertility model (bayesTFR)<a class="anchor" aria-label="anchor" href="#comparison-with-the-un-fertility-model-bayestfr"></a></h3>
-<p>The floors of the central and low scenarios (1.20 and 1.00) are pobecu assumptions. To check them, Ecuador’s TFR was projected with <strong>bayesTFR</strong>, the Bayesian hierarchical model the United Nations (UN) Population Division uses in <em>World Population Prospects</em> (WPP). It learns from the fertility history of about 200 countries and returns thousands of possible trajectories instead of a single value. The run uses the UN configuration and has converged; its 10th, 50th and 90th percentiles are the <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana"</code> and <code>"fecundidad_bayesiana_p90"</code> scenarios (development version, towards 0.5.0).</p>
+<p>The floors of the central and low scenarios (1.20 and 1.00) are pobecu assumptions. To check them, Ecuador’s TFR was projected with <strong>bayesTFR</strong>, the Bayesian hierarchical model the United Nations (UN) Population Division uses in <em>World Population Prospects</em> (WPP). It learns from the fertility history of about 200 countries and returns thousands of possible trajectories instead of a single value. The run uses the UN configuration and has converged; its 10th, 50th and 90th percentiles are the <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana"</code> and <code>"fecundidad_bayesiana_p90"</code> scenarios (since version 0.5.0).</p>
 <pre class="mermaid"><code>flowchart LR
   A["WPP 2024&lt;br/&gt;annual TFR, ~200 countries&lt;br/&gt;1950-2023"] --&gt; C
   B["INEC live births&lt;br/&gt;registered TFR 2013-2025&lt;br/&gt;2020-2021 excluded"] --&gt; E["Ecuador splice&lt;br/&gt;WPP up to 2019, registered&lt;br/&gt;change from 2022"]
@@ -991,7 +991,7 @@ View a reproducible series for children under one
 </div>
 <div class="section level3">
 <h3 id="roadmap-and-references">Roadmap and references<a class="anchor" aria-label="anchor" href="#roadmap-and-references"></a></h3>
-<p><strong>Roadmap</strong> (<a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">issue #21</a>): <del>standard convergence</del>, <del>out-of-sample validation</del>, <del>sensitivity</del> (done: alternative choices for the splice, 2020–2021, the provisional 2025 figure and late registration move the 2030 and 2050 median by 0.03 children per woman or less; a second full 62,000-iteration run reproduced the first within 0.015) and <del>provinces</del> (done: the central scenario falls inside bayesTFR’s 80% interval for under-5s in all 24 provinces in 2030 and 2035) and <del>the <code>"fecundidad_bayesiana"</code> scenarios</del> (done, development version), with <del>calibrated intervals</del> (done: across 112 low-fertility countries, 13.5% of out-of-sample values fell below the 10th percentile, so its distance to the median is scaled by 1.24; the 90th percentile is kept). <del>Parishes</del> (diagnosis done): in 2025, cantonal seats register 6% more births than pobecu estimates and rural parishes 13% fewer. The gap already existed in 2023, the year after the census, so it mostly reflects the mother’s declared residence, and parishes keep their canton’s factor. Next: annual updates. Changes go to GitHub first; the next CRAN release will not be submitted before June 2027.</p>
+<p><strong>Roadmap</strong> (<a href="https://github.com/f-slg/pobecu/issues/21" class="external-link">issue #21</a>): <del>standard convergence</del>, <del>out-of-sample validation</del>, <del>sensitivity</del> (done: alternative choices for the splice, 2020–2021, the provisional 2025 figure and late registration move the 2030 and 2050 median by 0.03 children per woman or less; a second full 62,000-iteration run reproduced the first within 0.015) and <del>provinces</del> (done: the central scenario falls inside bayesTFR’s 80% interval for under-5s in all 24 provinces in 2030 and 2035) and <del>the <code>"fecundidad_bayesiana"</code> scenarios</del> (done, version 0.5.0), with <del>calibrated intervals</del> (done: across 112 low-fertility countries, 13.5% of out-of-sample values fell below the 10th percentile, so its distance to the median is scaled by 1.24; the 90th percentile is kept). <del>Parishes</del> (diagnosis done): in 2025, cantonal seats register 6% more births than pobecu estimates and rural parishes 13% fewer. The gap already existed in 2023, the year after the census, so it mostly reflects the mother’s declared residence, and parishes keep their canton’s factor. Next: annual updates. Changes go to GitHub first; the next CRAN release will not be submitted before June 2027.</p>
 <blockquote>
 <p><strong>Article in English:</strong> <a href="https://f-slg.github.io/pobecu/articles/registered-fertility.html">Scenarios adjusted to registered fertility: method and validation</a>. The full equations of the bayesTFR model and the list of validation scripts are in the <a href="GUIA.html#14-escenarios-ajustados-por-la-fecundidad-registrada">Spanish README</a> and in <code>validacion/estadisticas-vitales/</code>.</p>
 </blockquote>

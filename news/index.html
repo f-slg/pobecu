@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.99.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,12 +36,12 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/f-slg/pobecu/blob/v0.5.0-rc1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/f-slg/pobecu/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.99.1" id="pobecu-04991">pobecu 0.4.99.1<a class="anchor" aria-label="anchor" href="#pobecu-04991"></a></h2>
-<p>Primera candidata a 0.5.0, etiqueta <code>v0.5.0-rc1</code>. La versión estable de CRAN sigue siendo 0.4.0. Los gráficos exclusivos de la web y de las guías externas se conservan en GitHub y se excluyen del archivo fuente para R.</p>
+<h2 class="pkg-version" data-toc-text="0.5.0" id="pobecu-050">pobecu 0.5.0<a class="anchor" aria-label="anchor" href="#pobecu-050"></a></h2>
+<p>Los gráficos exclusivos de la web y de las guías externas se conservan en GitHub y se excluyen del archivo fuente para R.</p>
 <ul><li><p><code><a href="../reference/pob_unir.html">pob_unir()</a></code> y <code><a href="../reference/pob_tasa.html">pob_tasa()</a></code> admiten <code>area = TRUE</code> para denominadores urbanos y rurales de provincias y cantones de 2010 a 2035. Advierten cuando la tabla contiene estratos sin usar o el año fijo difiere de la columna <code>anio</code>. Con <code>estricto = TRUE</code> se rechazan también las claves duplicadas y las filas sin correspondencia.</p></li>
 <li><p><code>procedencia = TRUE</code> permite rastrear el origen de cada denominador en <code><a href="../reference/pob_unir.html">pob_unir()</a></code>, <code><a href="../reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="../reference/pob_mapa.html">pob_mapa()</a></code>. Las uniones y tasas incluyen <code>anio_denominador</code>. Las filas sin población asignada conservan <code>NA</code> en los campos de procedencia.</p></li>
 <li><p>El ejemplo de tasas parroquiales agrupa casos tras homologar códigos y verifica las unidades censales reportadas antes de calcular la tasa cantonal. Un sexto script y la viñeta de metodología ilustran el ajuste directo por edad con casos ficticios y el estándar nacional de 2025.</p></li>

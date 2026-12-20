@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pobecu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.99.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,7 +79,7 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 </figcaption></figure><div class="section level2">
 <h2 id="novedades">Novedades<a class="anchor" aria-label="anchor" href="#novedades"></a>
 </h2>
-<p><strong>La candidata 0.5.0-rc1</strong> está disponible para pruebas en GitHub. R muestra <code>0.4.99.1</code> para que la versión final <code>0.5.0</code> se reconozca como una actualización. La versión estable en CRAN es <code>0.4.0</code>.</p>
+<p>La versión actual es la <strong>0.5.0</strong>. La tabla indica desde qué versión está disponible cada función. Con <code>packageVersion("pobecu")</code> compruebas la que tienes instalada.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -91,11 +91,11 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 </tr></thead>
 <tbody>
 <tr>
-<td><strong>CRAN 0.4.0</strong></td>
+<td><strong>0.4.0</strong></td>
 <td>Estimaciones y proyecciones oficiales, estimación parroquial, tasas, homologación DPA, mapas, escenarios territoriales 1900–2100 y tres ajustes deterministas por fecundidad registrada.</td>
 </tr>
 <tr>
-<td><strong>GitHub 0.5.0-rc1</strong></td>
+<td><strong>0.5.0</strong></td>
 <td>Añade tasas por área de residencia, validación estricta, procedencia en tablas y mapas, escenarios basados en bayesTFR, ajuste opcional de mortalidad registrada y ponderaciones de fecundidad por edad, sexo y área.</td>
 </tr>
 </tbody>
@@ -194,7 +194,7 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <div class="section level3">
 <h3 id="una-tasa-rural-en-loja">Una tasa rural en Loja<a class="anchor" aria-label="anchor" href="#una-tasa-rural-en-loja"></a>
 </h3>
-<p><strong>GitHub 0.5.0-rc1</strong>. En una sesión nueva, <a href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran">instala la versión de desarrollo</a>. Los tres casos son ficticios.</p>
+<p><strong>0.5.0</strong>. En una sesión nueva, <a href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran">instala la versión de desarrollo</a>. Los tres casos son ficticios.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dpa_provin <span class="op">=</span> <span class="st">"11"</span>, anio <span class="op">=</span> <span class="fl">2025</span>, area <span class="op">=</span> <span class="st">"rural"</span>, casos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">resultado</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pob_tasa.html">pob_tasa</a></span><span class="op">(</span><span class="va">rural</span>, <span class="st">"casos"</span>, nivel <span class="op">=</span> <span class="st">"provincia"</span>, area <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -202,8 +202,8 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <span><span class="va">resultado</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"area"</span>, <span class="st">"anio_denominador"</span>, <span class="st">"poblacion"</span>, <span class="st">"tasa"</span>, <span class="st">"origen_poblacion"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    area anio_denominador poblacion     tasa origen_poblacion</span></span>
 <span><span class="co">#&gt; 1 rural             2025    194948 1.538872  proyeccion_inec</span></span></code></pre></div>
-<p>La población rural de Loja en 2025 es <strong>194.948</strong> y la tasa es <strong>1,54 por 100.000</strong>. En CRAN 0.4.0 consulta <code>poblacion("provincia", anio = 2025, area = TRUE)</code> y une por DPA, año y área. En esa versión <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> usa el total provincial aunque la tabla contenga una columna <code>area</code>.</p>
-<p>La versión de desarrollo avisa si hay estratos sin usar o si el año fijo difiere del año registrado. <code>estricto = TRUE</code> detiene el cálculo en esos casos y ante claves duplicadas o sin correspondencia. Para tasas por sexo o edad solicita también los estratos que correspondan.</p>
+<p>La población rural de Loja en 2025 es <strong>194.948</strong> y la tasa es <strong>1,54 por 100.000</strong>. En 0.4.0 consulta <code>poblacion("provincia", anio = 2025, area = TRUE)</code> y une por DPA, año y área. En esa versión <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> usa el total provincial aunque la tabla contenga una columna <code>area</code>.</p>
+<p>La versión 0.5.0 avisa si hay estratos sin usar o si el año fijo difiere del año registrado. <code>estricto = TRUE</code> detiene el cálculo en esos casos y ante claves duplicadas o sin correspondencia. Para tasas por sexo o edad solicita también los estratos que correspondan.</p>
 <p><a id="8-parroquias-estimación-y-coherencia"></a></p>
 </div>
 </div>
@@ -247,7 +247,7 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <div class="section level3">
 <h3 id="procedencia-de-cada-cifra">Procedencia de cada cifra<a class="anchor" aria-label="anchor" href="#procedencia-de-cada-cifra"></a>
 </h3>
-<p><strong>GitHub 0.5.0-rc1.</strong> Usa <code>procedencia = TRUE</code> en <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> para conservar el origen de cada cifra, la revisión del INEC, los escenarios solicitados y la versión del paquete al exportar. La opción solicitada puede ser la misma para todas las filas y el origen puede cambiar según el año y la cohorte.</p>
+<p><strong>0.5.0.</strong> Usa <code>procedencia = TRUE</code> en <code><a href="reference/poblacion.html">poblacion()</a></code>, <code><a href="reference/pob_unir.html">pob_unir()</a></code>, <code><a href="reference/pob_tasa.html">pob_tasa()</a></code> y <code><a href="reference/pob_mapa.html">pob_mapa()</a></code> para conservar el origen de cada cifra, la revisión del INEC, los escenarios solicitados y la versión del paquete al exportar. La opción solicitada puede ser la misma para todas las filas y el origen puede cambiar según el año y la cohorte.</p>
 </div>
 <div class="section level3">
 <h3 id="prueba-la-versión-de-github-antes-de-cran">Prueba la versión de GitHub antes de CRAN<a class="anchor" aria-label="anchor" href="#prueba-la-versi%C3%B3n-de-github-antes-de-cran"></a>
@@ -256,7 +256,7 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="va">biblioteca</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"pobecu-github-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">biblioteca</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"v0.5.0-rc1"</span>, lib <span class="op">=</span> <span class="va">biblioteca</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"f-slg/pobecu"</span>, ref <span class="op">=</span> <span class="st">"main"</span>, lib <span class="op">=</span> <span class="va">biblioteca</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://f-slg.github.io/pobecu/">pobecu</a></span>, lib.loc <span class="op">=</span> <span class="va">biblioteca</span><span class="op">)</span></span>
 <span><span class="va">prueba</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"nacional"</span>, anio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2022</span>, <span class="fl">2025</span><span class="op">)</span>, edad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>                    escenario <span class="op">=</span> <span class="st">"fecundidad_central"</span>, procedencia <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -297,19 +297,19 @@ Estructura por edad y sexo en Ecuador en 2025 y 2050. En 2050 aumenta la proporc
 <code>"fecundidad_constante"</code>, <code>"fecundidad_central"</code>, <code>"fecundidad_baja"</code>
 </td>
 <td>Tres supuestos para las cohortes nacidas desde 2023, ajustados con los nacimientos registrados.</td>
-<td>CRAN 0.4.0 y GitHub</td>
+<td>0.4.0</td>
 </tr>
 <tr>
 <td>
 <code>"fecundidad_bayesiana"</code>, <code>"fecundidad_bayesiana_p10"</code>, <code>"fecundidad_bayesiana_p90"</code>
 </td>
 <td>Mediana y dos trayectorias de los percentiles de la tasa global de fecundidad. Los límites derivados para población son aproximados.</td>
-<td>GitHub 0.5.0-rc1</td>
+<td>0.5.0</td>
 </tr>
 <tr>
 <td><code>mortalidad = "registrada"</code></td>
 <td>Ajuste opcional para personas de 65 años o más, combinable con el escenario de fecundidad.</td>
-<td>GitHub 0.5.0-rc1</td>
+<td>0.5.0</td>
 </tr>
 </tbody>
 </table>
@@ -320,7 +320,7 @@ Diferencia porcentual de la población de 0 a 4 años en 2030 respecto de la pro
 Comparar las 24 provincias
 </summary><figure><img src="reference/figures/README-menores-2030-provincias.png" alt="Diferencias en 24 provincias, desde −33,8 % en Azuay hasta −3,8 % en Zamora Chinchipe."><figcaption aria-hidden="true">
 Diferencias en 24 provincias, desde −33,8 % en Azuay hasta −3,8 % en Zamora Chinchipe.
-</figcaption></figure></details><p>Este ejemplo funciona en <strong>CRAN 0.4.0</strong>. El corte <code>c(0, 5)</code> permite consultar los dos grupos con las tablas incluidas.</p>
+</figcaption></figure></details><p>Este ejemplo funciona en <strong>0.4.0</strong>. El corte <code>c(0, 5)</code> permite consultar los dos grupos con las tablas incluidas.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">menores</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">escenario</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/poblacion.html">poblacion</a></span><span class="op">(</span><span class="st">"provincia"</span>, provincia <span class="op">=</span> <span class="st">"Loja"</span>, anio <span class="op">=</span> <span class="fl">2030</span>,</span>

@@ -90,5 +90,5 @@ pob_tasa(rural, "casos", nivel = "provincia", area = TRUE,
 #>                                   revision_inec escenario mortalidad
 #> 1 Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
 #>   version_pobecu     tasa
-#> 1       0.4.99.1 1.538872
+#> 1          0.5.0 1.538872
 ```

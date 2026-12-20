@@ -135,6 +135,6 @@ pob_unir(residencia, "provincia", area = TRUE, procedencia = TRUE,
 #> 1 Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
 #> 2 Revisión 2024 (actualización con áreas, 2025)   oficial    oficial
 #>   version_pobecu
-#> 1       0.4.99.1
-#> 2       0.4.99.1
+#> 1          0.5.0
+#> 2          0.5.0
 ```

@@ -33,14 +33,14 @@ proporción de población en los grupos de mayor edad.
 
 ## Novedades
 
-**La candidata 0.5.0-rc1** está disponible para pruebas en GitHub. R
-muestra `0.4.99.1` para que la versión final `0.5.0` se reconozca como
-una actualización. La versión estable en CRAN es `0.4.0`.
+La versión actual es la **0.5.0**. La tabla indica desde qué versión
+está disponible cada función. Con `packageVersion("pobecu")` compruebas
+la que tienes instalada.
 
 | Versión | Qué incluye |
 |----|----|
-| **CRAN 0.4.0** | Estimaciones y proyecciones oficiales, estimación parroquial, tasas, homologación DPA, mapas, escenarios territoriales 1900–2100 y tres ajustes deterministas por fecundidad registrada. |
-| **GitHub 0.5.0-rc1** | Añade tasas por área de residencia, validación estricta, procedencia en tablas y mapas, escenarios basados en bayesTFR, ajuste opcional de mortalidad registrada y ponderaciones de fecundidad por edad, sexo y área. |
+| **0.4.0** | Estimaciones y proyecciones oficiales, estimación parroquial, tasas, homologación DPA, mapas, escenarios territoriales 1900–2100 y tres ajustes deterministas por fecundidad registrada. |
+| **0.5.0** | Añade tasas por área de residencia, validación estricta, procedencia en tablas y mapas, escenarios basados en bayesTFR, ajuste opcional de mortalidad registrada y ponderaciones de fecundidad por edad, sexo y área. |
 
 `escenario = "oficial"` es la opción predeterminada. Al consultar
 parroquias, usa la estimación parroquial de pobecu con base en la
@@ -118,7 +118,7 @@ coberturas](https://github.com/f-slg/pobecu/blob/main/GUIA.md#7-unir-denominador
 
 ### Una tasa rural en Loja
 
-**GitHub 0.5.0-rc1**. En una sesión nueva, [instala la versión de
+**0.5.0**. En una sesión nueva, [instala la versión de
 desarrollo](#prueba-la-versi%C3%B3n-de-github-antes-de-cran). Los tres
 casos son ficticios.
 
@@ -133,16 +133,16 @@ resultado[c("area", "anio_denominador", "poblacion", "tasa", "origen_poblacion")
 ```
 
 La población rural de Loja en 2025 es **194.948** y la tasa es **1,54
-por 100.000**. En CRAN 0.4.0 consulta
+por 100.000**. En 0.4.0 consulta
 `poblacion("provincia", anio = 2025, area = TRUE)` y une por DPA, año y
 área. En esa versión
 [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) usa
 el total provincial aunque la tabla contenga una columna `area`.
 
-La versión de desarrollo avisa si hay estratos sin usar o si el año fijo
-difiere del año registrado. `estricto = TRUE` detiene el cálculo en esos
-casos y ante claves duplicadas o sin correspondencia. Para tasas por
-sexo o edad solicita también los estratos que correspondan.
+La versión 0.5.0 avisa si hay estratos sin usar o si el año fijo difiere
+del año registrado. `estricto = TRUE` detiene el cálculo en esos casos y
+ante claves duplicadas o sin correspondencia. Para tasas por sexo o edad
+solicita también los estratos que correspondan.
 
 ## Estimación parroquial y coherencia
 
@@ -220,7 +220,7 @@ locales](https://github.com/f-slg/pobecu/blob/main/GUIA.md#10-guardar-resultados
 
 ### Procedencia de cada cifra
 
-**GitHub 0.5.0-rc1.** Usa `procedencia = TRUE` en
+**0.5.0.** Usa `procedencia = TRUE` en
 [`poblacion()`](https://f-slg.github.io/pobecu/reference/poblacion.md),
 [`pob_unir()`](https://f-slg.github.io/pobecu/reference/pob_unir.md),
 [`pob_tasa()`](https://f-slg.github.io/pobecu/reference/pob_tasa.md) y
@@ -237,7 +237,7 @@ cambiar según el año y la cohorte.
 install.packages("remotes")
 biblioteca <- tempfile("pobecu-github-")
 dir.create(biblioteca)
-remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = biblioteca, upgrade = "never")
+remotes::install_github("f-slg/pobecu", ref = "main", lib = biblioteca, upgrade = "never")
 library(pobecu, lib.loc = biblioteca)
 prueba <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5),
                     escenario = "fecundidad_central", procedencia = TRUE)
@@ -271,9 +271,9 @@ denominador.
 | Opción | Interpretación | Disponible en |
 |----|----|----|
 | `"oficial"` | Base del INEC. | CRAN y GitHub |
-| `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"` | Tres supuestos para las cohortes nacidas desde 2023, ajustados con los nacimientos registrados. | CRAN 0.4.0 y GitHub |
-| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Mediana y dos trayectorias de los percentiles de la tasa global de fecundidad. Los límites derivados para población son aproximados. | GitHub 0.5.0-rc1 |
-| `mortalidad = "registrada"` | Ajuste opcional para personas de 65 años o más, combinable con el escenario de fecundidad. | GitHub 0.5.0-rc1 |
+| `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"` | Tres supuestos para las cohortes nacidas desde 2023, ajustados con los nacimientos registrados. | 0.4.0 |
+| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Mediana y dos trayectorias de los percentiles de la tasa global de fecundidad. Los límites derivados para población son aproximados. | 0.5.0 |
+| `mortalidad = "registrada"` | Ajuste opcional para personas de 65 años o más, combinable con el escenario de fecundidad. | 0.5.0 |
 
 ![Diferencia porcentual de la población de 0 a 4 años en 2030 respecto
 de la proyección oficial, para seis provincias. El escenario central da
@@ -296,8 +296,8 @@ Zamora Chinchipe.](reference/figures/README-menores-2030-provincias.png)
 Diferencias en 24 provincias, desde −33,8 % en Azuay hasta −3,8 % en
 Zamora Chinchipe.
 
-Este ejemplo funciona en **CRAN 0.4.0**. El corte `c(0, 5)` permite
-consultar los dos grupos con las tablas incluidas.
+Este ejemplo funciona en **0.4.0**. El corte `c(0, 5)` permite consultar
+los dos grupos con las tablas incluidas.
 
 ``` r
 

@@ -29,14 +29,14 @@ account for a larger share of the projected population in 2050.
 
 ## What’s new
 
-**Release candidate 0.5.0-rc1** is available on GitHub for testing. R
-displays `0.4.99.1` so the final `0.5.0` will sort above this build. The
-stable release on CRAN is `0.4.0`.
+The current version is **0.5.0**. The table shows the version in which
+each feature became available. Run `packageVersion("pobecu")` to see the
+one you have installed.
 
 | Version | Features |
 |----|----|
-| **CRAN 0.4.0** | Official population, parish estimates, rates, DPA code harmonisation, maps, 1900–2100 territorial scenarios and three deterministic fertility scenarios. |
-| **GitHub 0.5.0-rc1** | Rates by urban/rural residence, strict checks, provenance in tables and maps, bayesTFR-based scenarios, optional registered mortality and fertility weights by age, sex and area. |
+| **0.4.0** | Official population, parish estimates, rates, DPA code harmonisation, maps, 1900–2100 territorial scenarios and three deterministic fertility scenarios. |
+| **0.5.0** | Rates by urban/rural residence, strict checks, provenance in tables and maps, bayesTFR-based scenarios, optional registered mortality and fertility weights by age, sex and area. |
 
 The default `escenario = "oficial"` uses the INEC baseline. For parish
 queries, it uses pobecu’s estimate based on the official canton
@@ -95,7 +95,7 @@ coverage](https://github.com/f-slg/pobecu/blob/main/GUIDE.en.md#joining-denomina
 
 ### A rural rate in Loja
 
-**GitHub 0.5.0-rc1**. In a fresh session, [install the development
+**0.5.0**. In a fresh session, [install the development
 version](#test-the-github-version-before-cran). These three cases are
 synthetic.
 
@@ -108,7 +108,7 @@ resultado[c("area", "anio_denominador", "poblacion", "tasa", "origen_poblacion")
 ```
 
 The 2025 rural denominator is **194,948** and the rate is **1.54 per
-100,000**. With CRAN 0.4.0, obtain the breakdown with
+100,000**. With 0.4.0, obtain the breakdown with
 `poblacion("provincia", anio = 2025, area = TRUE)` and join by DPA code,
 year and area. The CRAN rate function uses the full province if you pass
 a table with an `area` column.
@@ -182,9 +182,9 @@ geoecu](https://f-slg.github.io/pobecu/articles/pobecu-geoecu.html)
 | Option | Interpretation | Version |
 |----|----|----|
 | `"oficial"` | INEC baseline for official comparisons. | CRAN and GitHub |
-| `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"` | Three planning assumptions for cohorts born since 2023, adjusted using registered births. | CRAN 0.4.0 and GitHub |
-| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Median and two percentile paths for total fertility, with approximate population bounds. | GitHub 0.5.0-rc1 |
-| `mortalidad = "registrada"` | Optional adjustment for ages 65 and older, combinable with fertility scenarios. | GitHub 0.5.0-rc1 |
+| `"fecundidad_constante"`, `"fecundidad_central"`, `"fecundidad_baja"` | Three planning assumptions for cohorts born since 2023, adjusted using registered births. | 0.4.0 |
+| `"fecundidad_bayesiana"`, `"fecundidad_bayesiana_p10"`, `"fecundidad_bayesiana_p90"` | Median and two percentile paths for total fertility, with approximate population bounds. | 0.5.0 |
+| `mortalidad = "registrada"` | Optional adjustment for ages 65 and older, combinable with fertility scenarios. | 0.5.0 |
 
 ![Percentage difference in the 2030 population aged 0–4 relative to the
 official projection for six provinces. The central scenario is lower in
@@ -207,10 +207,9 @@ Chinchipe.](reference/figures/README-menores-2030-provincias-en.png)
 Percentage changes for 24 provinces, ranging from −33.8% in Azuay to
 −3.8% in Zamora Chinchipe.
 
-With **CRAN 0.4.0**, the official projection gives **35,513** children
-aged 0–4 in Loja province in 2030. The central scenario gives
-**26,067**, **26.6%** fewer. The calculation uses the bundled five-year
-groups.
+With **0.4.0**, the official projection gives **35,513** children aged
+0–4 in Loja province in 2030. The central scenario gives **26,067**,
+**26.6%** fewer. The calculation uses the bundled five-year groups.
 
 ``` r
 
@@ -242,7 +241,7 @@ library.
 install.packages("remotes")
 test_library <- tempfile("pobecu-github-")
 dir.create(test_library)
-remotes::install_github("f-slg/pobecu", ref = "v0.5.0-rc1", lib = test_library, upgrade = "never")
+remotes::install_github("f-slg/pobecu", ref = "main", lib = test_library, upgrade = "never")
 library(pobecu, lib.loc = test_library)
 result <- poblacion("nacional", anio = c(2022, 2025), edad = c(0, 5),
                     escenario = "fecundidad_central", procedencia = TRUE)
